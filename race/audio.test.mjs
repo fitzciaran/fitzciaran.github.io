@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createRaceAudio, readAudioSettings } from "./audio.mjs";
+import { createRacer, PICKUP_COOLDOWN } from "./circuit.mjs";
+
+test("audio volumes are independent, persist at zero, and validate saved values", () => {
+  let saved = JSON.stringify({ music: 2, effects: "bad" });
+  const preferences = (_, value) => value === undefined ? saved : (saved = value);
+  assert.deepEqual(readAudioSettings(preferences), { music: 1, effects: .65 });
+  const audio = createRaceAudio(preferences);
+  audio.setVolume("music", 0);
+  audio.setVolume("effects", .48);
+  assert.deepEqual(readAudioSettings(preferences), { music: 0, effects: .48 });
+  saved = "corrupt";
+  assert.deepEqual(readAudioSettings(preferences), { music: .36, effects: .65 });
+});
+
+test("strip entry and confirmed trail pickups play distinct cues once per event", t => {
+  const pitches = [];
+  const node = {
+    connect: () => node,
+    gain: { setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
+  };
+  class SilentAudioContext {
+    state = "running";
+    currentTime = 0;
+    sampleRate = 1;
+    createGain() { return node; }
+    createDynamicsCompressor() { return node; }
+    createBuffer() { return { getChannelData: () => new Float32Array(1) }; }
+    createOscillator() {
+      return {
+        connect: () => node, start() {}, stop() {},
+        frequency: { setValueAtTime: pitch => pitches.push(pitch), exponentialRampToValueAtTime() {} },
+      };
+    }
+  }
+  globalThis.window = { AudioContext: SilentAudioContext, setInterval() {} };
+  t.after(() => { delete globalThis.window; });
+  const audio = createRaceAudio(() => null);
+  audio.unlock();
+  audio.beginRace();
+  const confirmed = createRacer();
+  const player = { ...confirmed, recharging: true, pickupReady: PICKUP_COOLDOWN + 1, armed: true };
+  audio.updateRace("", player, confirmed, false);
+  audio.updateRace("", player, confirmed, false);
+  assert.deepEqual(pitches, [185, 370]);
+  confirmed.pickupReady = player.pickupReady;
+  audio.updateRace("", player, confirmed, false);
+  audio.updateRace("", player, confirmed, false);
+  assert.deepEqual(pitches, [185, 370, 659, 988, 1318]);
+});

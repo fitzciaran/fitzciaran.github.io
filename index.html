@@ -1,27 +1,324 @@
-<!DOCTYPE html>
-  <head>
-    <link rel="stylesheet" type="text/css" href="main.css" />  
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-    <!-- <link rel="icon" type="image/ico" sizes="48x48" href="/images/favicon.ico"> -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
-    <link rel="manifest" href="/images/site.webmanifest">
-  </head>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1017">
+  <title>Slipstream — Orbital racing</title>
+  <link rel="icon" href="images/favicon-32x32.png">
+  <link rel="stylesheet" href="race/style.css">
+</head>
+<body>
+  <canvas id="world" aria-label="Orbital race circuit"></canvas>
+  <div id="shell">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Slipstream home"><span class="brand-mark" aria-hidden="true"></span>SLIPSTREAM</a>
+      <div class="masthead-actions">
+        <button data-audio-settings type="button">Settings</button>
+        <a class="classic" href="classic.html">Classic Arena <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="menu" class="menu">
+      <section class="brief" aria-labelledby="game-title">
+        <header class="circuit-heading">
+          <p class="eyebrow">Race circuit</p>
+          <h1 id="game-title">Faraday Loop</h1>
+          <p class="course-meta" id="track-description">Lift off the accelerator over the lime pads. Recharge on the bends.</p>
+        </header>
 
-  <body>
-    <script src="https://unpkg.com/peerjs@1.3.2/dist/peerjs.min.js"></script>
-    <canvas id="gameCanvas" width="1200" height="600"></canvas>
-    <canvas id="minimapCanvas" width="100" height="100"></canvas>
-    <canvas id="carrot1Canvas" width="100" height="130"></canvas>
-    <canvas id="carrot2Canvas" width="100" height="130"></canvas>
-    <canvas id="carrot3Canvas" width="100" height="130"></canvas>
-    <canvas id="carrot4Canvas" width="100" height="130"></canvas>
+        <div id="quick-start" class="quick-start">
+          <button id="race-now" class="primary" type="button">Race now</button>
+          <p id="quick-start-detail">Faraday Loop · Nova · 3 laps</p>
+        </div>
+        <button id="open-missions" type="button">Mission board</button>
+        <section class="circuit-tour" aria-labelledby="tour-title">
+          <h2 id="tour-title">Circuit Tour</h2>
+          <p><span id="tour-count">—</span> medals</p>
+          <p id="tour-target"></p>
+          <button id="tour-play" type="button" aria-describedby="tour-target">Start tour</button>
+          <details id="tour-board">
+            <summary>Medal board</summary>
+            <table aria-label="Circuit medal targets">
+              <thead><tr><th scope="col">Circuit</th><th scope="col">Bronze</th><th scope="col">Silver</th><th scope="col">Gold</th></tr></thead>
+              <tbody id="tour-board-rows"></tbody>
+            </table>
+          </details>
+        </section>
 
-    <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase-firestore.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.2.1/firebase-auth.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.0.3/pako.min.js"></script>
-    <!-- <script type="module" src="main.js"></script> -->
-    <script src="dist/bundle.js"></script>
-  </body>
+        <div class="track-picker">
+          <label class="field-label" for="track-select">Choose a circuit</label>
+          <select id="track-select"></select>
+          <dl class="track-records" aria-label="Time trial records">
+            <div><dt>Best race</dt><dd id="track-best-finish">—</dd></div>
+            <div><dt>Best lap</dt><dd id="track-best-lap">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="ghost-picker">
+          <label class="field-label" for="ghost-select">Time trial ghost</label>
+          <select id="ghost-select" aria-describedby="ghost-preview"></select>
+          <p id="ghost-preview" aria-live="polite"></p>
+        </div>
+
+        <div class="garage">
+          <label class="field-label" for="pilot-name">Pilot name</label>
+          <input id="pilot-name" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
+          <div class="field-label" id="pilot-label">Choose your pilot</div>
+          <div class="pilots" role="group" aria-labelledby="pilot-label">
+            <button type="button" data-pilot="0" aria-pressed="true"><canvas aria-hidden="true"></canvas><span>Nova</span><span class="pilot-role"></span><span class="pilot-check" aria-hidden="true">✓</span></button>
+            <button type="button" data-pilot="1" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Ember</span><span class="pilot-role"></span><span class="pilot-check" aria-hidden="true">✓</span></button>
+            <button type="button" data-pilot="2" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Moss</span><span class="pilot-role"></span><span class="pilot-check" aria-hidden="true">✓</span></button>
+            <button type="button" data-pilot="3" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Violet</span><span class="pilot-role"></span><span class="pilot-check" aria-hidden="true">✓</span></button>
+          </div>
+          <dl class="pilot-stats" aria-label="Selected pilot ship stats">
+            <div><dt>Acceleration</dt><dd id="stat-acceleration"></dd></div>
+            <div><dt>Top speed</dt><dd id="stat-speed"></dd></div>
+            <div><dt>Boost alone</dt><dd id="stat-boost"></dd></div>
+            <div><dt>Weight</dt><dd id="stat-weight"></dd></div>
+          </dl>
+        </div>
+
+        <div class="actions">
+          <button id="solo" type="button">Solo time trial</button>
+          <button id="host" type="button">Host multiplayer</button>
+        </div>
+        <form id="join-form">
+          <label class="field-label" for="room-code">Join with a room code</label>
+          <div class="join">
+            <input id="room-code" placeholder="5 characters" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+            <button type="submit">Join room</button>
+          </div>
+        </form>
+        <p id="menu-notice" class="notice" role="status"></p>
+      </section>
+
+      <aside class="controls-card" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controls</h2>
+        <dl class="desktop-help">
+          <div><dt>Thrust</dt><dd><kbd>W</kbd></dd></div>
+          <div><dt>Steer</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd></div>
+          <div><dt>Brake</dt><dd><kbd>S</kbd></dd></div>
+          <div><dt>Boost</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>Switch polarity</dt><dd><kbd>Q</kbd></dd></div>
+          <div><dt>Drop hazard in multiplayer</dt><dd><kbd>X</kbd></dd></div>
+          <div><dt>Restart time trial</dt><dd><kbd>R</kbd></dd></div>
+          <div><dt>Return to checkpoint</dt><dd><kbd>C</kbd></dd></div>
+        </dl>
+        <p class="touch-help">Drag to aim and thrust. Hold Boost for a burst of speed.</p>
+        <p class="strip-help"><span aria-hidden="true"></span> Cyan strips refill energy.</p>
+        <p class="strip-help">Lime chevrons give a speed burst.</p>
+        <p class="strip-help">Release the accelerator over lime pads to carry the speed burst. Pressing it above top speed adds engine braking.</p>
+        <p class="strip-help pickup-help"><span aria-hidden="true"></span> In multiplayer, collect amber diamonds to arm a trail. Use X or Hazard to drop it.</p>
+      </aside>
+    </main>
+    <main id="mission-board" class="mission-board" aria-labelledby="mission-board-title" hidden>
+      <header class="mission-header">
+        <div>
+          <button id="mission-back" type="button">← Circuits</button>
+          <h1 id="mission-board-title" tabindex="-1">Mission board</h1>
+        </div>
+        <dl class="mission-summary">
+          <div><dt>Cleared</dt><dd id="mission-completed">—</dd></div>
+          <div><dt>Medals</dt><dd id="mission-medals">0</dd></div>
+          <div><dt>Flight set PB</dt><dd id="mission-set-best">—</dd></div>
+        </dl>
+      </header>
+      <section aria-labelledby="flight-title">
+        <div class="mission-section-heading">
+          <div><h2 id="flight-title">Flight set</h2><p>Run all <span id="mission-set-count"></span> missions in order. Retry time counts toward your total.</p></div>
+          <button id="start-flight-set" class="primary" type="button">Speedrun Flight set</button>
+        </div>
+        <ul class="mission-list" id="flight-missions"></ul>
+      </section>
+      <section aria-labelledby="puzzle-title">
+        <div class="mission-section-heading"><h2 id="puzzle-title">Puzzles</h2></div>
+        <ul class="mission-list" id="puzzle-missions"></ul>
+      </section>
+      <section aria-labelledby="sprint-title">
+        <div class="mission-section-heading"><h2 id="sprint-title">Sprints</h2></div>
+        <ul class="mission-list" id="sprint-missions"></ul>
+      </section>
+    </main>
+    <section id="lobby" class="panel" aria-labelledby="lobby-title" hidden>
+      <p class="eyebrow">MULTIPLAYER</p><h2 id="lobby-title">Faraday Loop</h2>
+      <label class="field-label" for="room-display">Room code</label>
+      <div class="join"><input id="room-display" readonly><button id="copy-code" type="button">Copy code</button></div>
+      <button id="copy-invite" class="share-challenge" type="button">Copy invite link</button>
+      <ol id="roster" class="roster"></ol>
+      <p id="lobby-notice" class="notice" role="status"></p>
+      <div class="actions"><button id="start" class="primary" type="button">Start race</button><button data-leave type="button">Leave room</button></div>
+    </section>
+  </div>
+  <section id="hud" class="hud" aria-label="Race dashboard" hidden>
+    <div class="hud-top">
+      <figure class="race-pilot">
+        <canvas id="race-portrait" width="168" height="126" aria-hidden="true"></canvas>
+        <figcaption><strong id="race-pilot-name"></strong><span id="race-pilot-role"></span></figcaption>
+      </figure>
+      <div class="speed-gauge">
+        <svg viewBox="0 0 120 116" aria-hidden="true">
+          <path class="gauge-track" d="M 28 94 A 48 48 0 1 1 92 94"/>
+          <path id="speed-arc" class="gauge-speed" pathLength="100" d="M 28 94 A 48 48 0 1 1 92 94"/>
+          <path class="gauge-ticks" d="M 23 94 A 52 52 0 1 1 97 94" pathLength="100"/>
+        </svg>
+        <div id="speed" class="speed" aria-label="Speed">0 <small>u/s</small></div>
+      </div>
+      <div class="boost-readout">
+        <label for="energy-level">Energy</label>
+        <strong id="energy-percent">50%</strong>
+        <meter id="energy-level" min="0" max="1" value="0.5"></meter>
+        <span id="boost-status" hidden></span><kbd id="boost-shortcut" class="desktop-shortcut">Space</kbd>
+      </div>
+      <div class="hud-data">
+        <div><span>Time</span><strong id="time">0:00.000</strong></div>
+        <div id="lap-data"><span>Lap <b id="lap">1 / 3</b></span><strong id="lap-time">—</strong></div>
+        <div id="sector-data"><span>Sector <b id="sector">1 / 3</b></span><strong id="sector-time">—</strong></div>
+        <div id="mission-gates-data" hidden><span>Gates</span><strong id="mission-gates"></strong></div>
+        <div id="mission-run-data" hidden><span>Set time</span><strong id="mission-run-time"></strong></div>
+        <div id="ghost-data" hidden><span>Ghost gap</span><strong id="ghost-gap" aria-live="polite">—</strong></div>
+        <div id="position-data" hidden><span>Position</span><strong id="position">1 / 1</strong></div>
+      </div>
+      <div class="hud-buttons">
+        <button id="restart" type="button" title="Restart time trial (R)" aria-keyshortcuts="R" hidden>Restart</button>
+        <button id="reset" type="button" title="Return to checkpoint (C)" aria-label="Return to checkpoint" aria-keyshortcuts="C">Reset</button>
+        <button id="pause" type="button" title="Pause time trial (Esc)" aria-label="Pause time trial" aria-keyshortcuts="Escape" hidden>Ⅱ</button>
+        <button id="live-exit" data-leave type="button">Exit</button>
+        <button data-audio-settings class="race-settings" type="button" aria-label="Audio settings" title="Audio settings">⚙</button>
+      </div>
+    </div>
+    <div class="hud-feedback">
+      <div id="gate-warning" class="gate-warning" role="status" hidden></div>
+      <div id="race-notice" class="race-notice" role="status"></div>
+      <p id="ghost-label" class="race-cue" hidden></p>
+      <p id="race-guide" class="race-cue" hidden></p>
+      <p id="mission-hint" class="race-cue" hidden></p>
+      <p id="mission-ability" class="race-cue" hidden></p>
+      <p id="drag-telemetry" class="race-cue" hidden></p>
+      <div id="power-status" class="power-status" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 23 12 12 23 1 12Z M5 14l4-4 3 3 5-5"/></svg><span id="hazard-label"></span> <kbd id="hazard-shortcut" class="desktop-shortcut">X</kbd></div>
+      <section id="split" class="split" aria-label="Latest completed sector" hidden>
+        <div class="split-heading"><span id="split-sector"></span><strong id="split-time"></strong></div>
+        <dl>
+          <div><dt title="Personal-best lap">vs. PB</dt><dd id="split-best"></dd></div>
+          <div id="split-gold-row"><dt>vs. Gold</dt><dd id="split-gold"></dd></div>
+        </dl>
+      </section>
+    </div>
+    <canvas id="minimap" width="186" height="110" aria-label="Circuit map"></canvas>
+    <div class="touch-controls">
+      <button id="brake" type="button">Brake</button>
+      <button id="boost" type="button">Boost</button>
+      <button id="hazard" type="button" disabled>Hazard</button>
+      <button id="mission-polarity" type="button" hidden>Switch</button>
+      <button id="mission-phase" type="button" hidden>Phase</button>
+    </div>
+  </section>
+  <div id="countdown" class="countdown" hidden></div>
+  <dialog id="pause-menu" aria-labelledby="pause-title">
+    <h2 id="pause-title">Time trial paused</h2>
+    <div class="pause-actions">
+      <button id="resume" class="primary" type="button" autofocus>Resume</button>
+      <button id="pause-restart" type="button">Restart trial</button>
+      <button data-leave type="button">Exit to menu</button>
+    </div>
+  </dialog>
+  <section id="mission-results" class="panel results-panel" aria-labelledby="mission-result-title" hidden>
+    <p class="eyebrow" id="mission-result-name"></p>
+    <h2 id="mission-result-title" tabindex="-1"></h2>
+    <p id="mission-result-award" class="record-celebration" hidden></p>
+    <dl class="results-data">
+      <div><dt>Time</dt><dd id="mission-result-time"></dd></div>
+      <div><dt>Resets</dt><dd id="mission-result-resets"></dd></div>
+      <div id="mission-result-pb-box" hidden><dt>Mission PB</dt><dd id="mission-result-pb"></dd></div>
+      <div id="mission-result-total-box" hidden><dt>Set time</dt><dd id="mission-result-total"></dd></div>
+      <div id="drag-peak-box" hidden><dt>Peak speed</dt><dd id="drag-peak"></dd></div>
+      <div id="drag-acceleration-box" hidden><dt>0–400 u/s</dt><dd id="drag-acceleration"></dd></div>
+    </dl>
+    <section id="mission-medal-results" class="medals" aria-labelledby="mission-medal-title">
+      <h3 id="mission-medal-title">Medal targets</h3>
+      <ul id="mission-medal-targets" class="medal-targets"></ul>
+    </section>
+    <details id="mission-ghost-splits" class="ghost-splits" hidden>
+      <summary>Ghost checkpoint splits</summary>
+      <table class="lap-table">
+        <caption></caption>
+        <thead><tr><th scope="col">Checkpoint</th><th scope="col">Time</th><th scope="col">Gap</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <table id="mission-set-splits" class="lap-table" hidden>
+      <caption>Flight set splits</caption>
+      <thead><tr><th scope="col">Mission</th><th scope="col">Split</th><th scope="col">Total</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="actions">
+      <button id="mission-next" class="primary" type="button">Next mission</button>
+      <button id="mission-retry" class="primary" type="button">Retry</button>
+      <button id="mission-result-board" type="button">Mission board</button>
+    </div>
+  </section>
+  <section id="results" class="panel results-panel" aria-labelledby="results-title" hidden>
+    <header class="results-heading">
+      <p class="eyebrow" id="results-track">Faraday Loop</p>
+      <h2 id="results-title" tabindex="-1">Race complete</h2>
+      <p id="knockout-result" hidden></p>
+    </header>
+    <p id="record-celebration" class="record-celebration" role="status" hidden></p>
+    <p id="challenge-result" class="challenge-result" hidden></p>
+    <dl class="results-data">
+      <div id="finish-stat"><dt>Finish time</dt><dd id="final-time"></dd><dd id="race-record-badge" class="record-badge" hidden>New record</dd></div>
+      <div id="lap-stat"><dt>Best lap</dt><dd id="best-lap"></dd><dd id="lap-record-badge" class="record-badge" hidden>New record</dd></div>
+      <div id="personal-best" hidden><dt>Track record</dt><dd></dd></div>
+      <div id="personal-best-lap" hidden><dt>Lap record</dt><dd></dd></div>
+    </dl>
+    <section id="medals" class="medals" aria-labelledby="medal-result" hidden>
+      <h3 id="medal-result">Time trial medals</h3>
+      <ul id="medal-targets" class="medal-targets"></ul>
+    </section>
+    <table class="lap-table">
+      <caption>Lap and sector times</caption>
+      <thead><tr><th scope="col">Lap</th><th scope="col">Sector 1 <span>(s)</span></th><th scope="col">Sector 2 <span>(s)</span></th><th scope="col">Sector 3 <span>(s)</span></th><th scope="col">Total</th></tr></thead>
+      <tbody id="lap-breakdown"></tbody>
+    </table>
+    <section id="standings-section" aria-labelledby="standings-title" hidden>
+      <h3 id="standings-title">Standings</h3>
+      <ol id="standings" class="roster"></ol>
+    </section>
+    <details id="trial-ghost-splits" class="ghost-splits" hidden>
+      <summary>Ghost checkpoint splits</summary>
+      <table class="lap-table">
+        <caption></caption>
+        <thead><tr><th scope="col">Checkpoint</th><th scope="col">Time</th><th scope="col">Gap</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <div class="actions"><button id="tour-next" class="primary" type="button" hidden>Next tour target</button><button id="again" type="button">Race again</button><button data-leave type="button">Exit</button></div>
+    <button id="share-challenge" class="share-challenge" type="button" hidden>Challenge a friend</button>
+    <p id="results-notice" class="notice" role="status"></p>
+  </section>
+  <dialog id="share-link" aria-labelledby="share-title">
+    <form method="dialog">
+      <h2 id="share-title">Share link</h2>
+      <label class="field-label" for="share-url">Link</label>
+      <input id="share-url" type="url" readonly>
+      <p id="share-status" class="notice" role="status"></p>
+      <button class="primary">Done</button>
+    </form>
+  </dialog>
+  <dialog id="audio-settings" aria-labelledby="audio-settings-title">
+    <form method="dialog">
+      <h2 id="audio-settings-title">Audio settings</h2>
+      <p id="settings-race-note" hidden>The race continues while settings are open.</p>
+      <div class="volume-control">
+        <label for="music-volume">Music</label><output for="music-volume" id="music-level"></output>
+        <input id="music-volume" type="range" min="0" max="100" step="1" value="36">
+      </div>
+      <div class="volume-control">
+        <label for="effects-volume">Sound effects</label><output for="effects-volume" id="effects-level"></output>
+        <input id="effects-volume" type="range" min="0" max="100" step="1" value="65">
+      </div>
+      <button class="primary" autofocus>Done</button>
+    </form>
+  </dialog>
+  <script type="module" src="race/app.mjs"></script>
+</body>
 </html>

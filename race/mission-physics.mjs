@@ -1,0 +1,102 @@
+export const PHASE_DURATION = 1.05;
+export const PHASE_COOLDOWN = 3;
+export const SHIP_CLEARANCE = 14;
+export const FALL_DURATION = .62;
+
+export function missionRespawn(course, crossed) {
+  const progress = crossed ? course.gateOrigin + (crossed - 1) * course.gateSpacing + 24 : course.gateOrigin - 65;
+  const point = course.pointAt(progress);
+  const gap = course.gaps.find(gap => point.x > gap.resetX && point.x <= gap.end + 24);
+  return gap ? course.pointAt(course.nearestTrack(gap.resetX, gap.y).progress) : point;
+}
+
+export function withinSurface(x, y, area, length = area.length, width = area.width) {
+  const dx = x - area.x;
+  const dy = y - area.y;
+  return Math.abs(dx * area.cos + dy * area.sin) < length / 2 &&
+    Math.abs(dy * area.cos - dx * area.sin) < width / 2;
+}
+
+export function polarityZoneAt(course, racer) {
+  return course.zones.find(zone => zone.start === undefined ? withinSurface(racer.x, racer.y, zone) :
+    racer.x >= zone.start && racer.x < zone.end);
+}
+
+export function updateCourseAbilities(racer, input, elapsed, course) {
+  if (input.polarity && course.zones.length) racer.polarity = racer.polarity === "amber" ? "cyan" : "amber";
+  if (input.phase && course.shutters.length && elapsed >= racer.phaseReadyAt) {
+    racer.phaseUntil = elapsed + PHASE_DURATION;
+    racer.phaseReadyAt = elapsed + PHASE_COOLDOWN;
+  }
+  const zone = polarityZoneAt(course, racer);
+  racer.polarityMismatch = Boolean(zone && zone.polarity !== racer.polarity);
+  return racer.polarityMismatch ? .6 : 1;
+}
+
+function alongGap(x, y, gap) {
+  return gap.angle === undefined ? x : (x - gap.x) * gap.cos + (y - gap.y) * gap.sin;
+}
+
+function acrossGap(x, y, gap) {
+  return gap.angle === undefined ? y - gap.y : (y - gap.y) * gap.cos - (x - gap.x) * gap.sin;
+}
+
+export function updateJump(racer, previousX, previousY, nearest, course, elapsed, dt) {
+  if (racer.jump) {
+    const jump = racer.jump;
+    const gap = course.gaps[jump.gap];
+    const position = alongGap(racer.x, racer.y, gap);
+    const before = alongGap(previousX, previousY, gap);
+    const reachesDeck = position >= gap.end;
+    if (!reachesDeck && elapsed < jump.landBy) return;
+    const deckAt = reachesDeck ? elapsed - dt * (position - gap.end) / (position - before) : Infinity;
+    racer.jump = null;
+    if (deckAt <= jump.landBy && nearest.distance <= course.radius - SHIP_CLEARANCE) return;
+    racer.fall = { at: elapsed, reason: deckAt > jump.landBy ? "Short jump · Boost before the ramp" : "Missed landing" };
+    const overshoot = Math.max(0, position - gap.end + 1);
+    racer.x -= overshoot * (gap.cos ?? 1);
+    racer.y -= overshoot * (gap.sin ?? 0);
+    return;
+  }
+  const index = course.gaps.findIndex(gap => {
+    const position = alongGap(racer.x, racer.y, gap);
+    return position >= gap.start && position < gap.end &&
+      Math.abs(acrossGap(racer.x, racer.y, gap)) < (gap.width ?? Infinity) / 2;
+  });
+  if (index === -1) return;
+  const gap = course.gaps[index];
+  const before = alongGap(previousX, previousY, gap);
+  const position = alongGap(racer.x, racer.y, gap);
+  if (before >= gap.start || nearest.distance > course.radius - SHIP_CLEARANCE) {
+    racer.fall = { at: elapsed, reason: "Missed ramp" };
+    return;
+  }
+  const launch = elapsed - dt * (position - gap.start) / (position - before);
+  racer.jump = { launch, landBy: launch + gap.flightTime, gap: index };
+}
+
+export function courseObstacleContact(racer, previousX, elapsed, course) {
+  if (racer.jump || elapsed < racer.phaseUntil) return null;
+  for (const bumper of course.bumpers) {
+    const x = racer.x - bumper.x;
+    const y = racer.y - bumper.y;
+    const distance = Math.hypot(x, y);
+    const radius = bumper.radius + SHIP_CLEARANCE;
+    if (distance >= radius) continue;
+    const nx = distance ? x / distance : -Math.cos(racer.angle);
+    const ny = distance ? y / distance : -Math.sin(racer.angle);
+    racer.x = bumper.x + nx * radius;
+    racer.y = bumper.y + ny * radius;
+    return { nx, ny, recoil: .8 };
+  }
+  for (const shutter of course.shutters) {
+    const left = shutter.x - SHIP_CLEARANCE;
+    const right = shutter.x + shutter.width + SHIP_CLEARANCE;
+    if (racer.x <= left || racer.x >= right ||
+        racer.y <= shutter.top - SHIP_CLEARANCE || racer.y >= shutter.bottom + SHIP_CLEARANCE) continue;
+    const before = previousX <= left || (previousX < right && racer.x < (left + right) / 2);
+    racer.x = before ? left : right;
+    return { nx: before ? -1 : 1, ny: 0, recoil: .15 };
+  }
+  return null;
+}
