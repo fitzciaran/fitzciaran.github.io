@@ -1114,3 +1114,46 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
 @media (max-width: 700px), (max-height: 460px) {
   .hud-feedback:has(#mission-hint:not([hidden],:empty)) :is(#ghost-label,#race-guide) { display: none; }
 }
+
+/* Race radio occupies the free space beside the map, away from steering. */
+#race-radio {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: calc(max(10px, env(safe-area-inset-left)) + clamp(112px, 15vw, 186px) + 12px);
+  display: flex; align-items: center; gap: .55rem;
+  padding: .18rem .9rem .18rem .18rem;
+  border: 2px solid var(--team); border-right-width: 6px;
+  background: linear-gradient(110deg,#18294a,#071121f5);
+  transform: skewX(-5deg); box-shadow: .2rem .2rem #04091d;
+}
+#race-radio canvas { width: 4.5rem; height: auto; }
+#race-radio div { display: grid; gap: .16rem; }
+#radio-call { color: var(--team); font: italic 950 1.06rem/1 "Segoe UI",sans-serif; text-transform: uppercase; }
+#radio-line { font-size: .88rem; font-weight: 650; color: white; }
+#race-radio[data-type="final"] { border-color: var(--accent); }
+#race-radio[data-type="final"] #radio-call { color: var(--accent); }
+@media (prefers-reduced-motion:no-preference) {
+  #race-radio { animation: radio-in .18s ease-out; }
+  @keyframes radio-in { from { opacity: 0; translate: -10px 0; } }
+}
+@media (max-width: 760px), (max-height: 460px) {
+  #race-radio { gap: .35rem; padding-right: .4rem; }
+  #race-radio canvas { width: 3.2rem; }
+  #radio-call { font-size: .81rem; }
+  #radio-line { font-size: .75rem; }
+}
+@media (max-width: 600px) {
+  #race-radio {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px);
+    max-width: min(16rem, 100vw - 204px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+  #race-radio canvas { width: min(10vw,3rem); }
+  #race-radio div { overflow-wrap: anywhere; min-width: 0; }
+}
+@media (max-width: 355px) {
+  #race-radio canvas { display: none; }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  #race-radio { left: 135px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 345px); }
+}

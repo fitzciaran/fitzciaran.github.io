@@ -1,3 +1,4 @@
+import { createRaceRadio, radioText } from "./radio.mjs";
 import { movingBackwards } from "./checkpoints.mjs";
 import { approachingLane, chargingBridge, jumpApproach } from "./mission-physics.mjs";
 import { OVERDRIVE_BOOST_FACTOR, raceEnded, SPEED_PAD_FACTOR } from "./circuit.mjs";
@@ -91,6 +92,7 @@ function rampCue({ state, gap, minimum }) {
 
 export function createRaceHud(document) {
   const el = id => document.getElementById(id);
+  let radio, lastCall;
   let backwardsSince = null;
   let countdownShown = "";
   let previousStandings = "";
@@ -110,6 +112,9 @@ export function createRaceHud(document) {
 
   function start(multiplayer, hasGhost, course, speedrun = false, arcade = false) {
     const mission = course.open;
+    radio = createRaceRadio();
+    lastCall = undefined;
+    el("race-radio").hidden = true;
     backwardsSince = null;
     el("lap-progress").hidden = mission;
     el("lap-progress").firstElementChild.style.transform = "scaleX(0)";
@@ -327,6 +332,26 @@ export function createRaceHud(document) {
     el("boost-shortcut").hidden = !boostStatus.hidden;
   }
 
+  function updateRadio(player, rivals, elapsed, position, arcade) {
+    const panel = el("race-radio");
+    const call = radio(player, rivals, elapsed, position);
+    panel.hidden = !call;
+    if (!call) return;
+    if (call !== lastCall) {
+      const [headline, line] = radioText(call, arcade);
+      el("radio-call").textContent = headline;
+      el("radio-line").textContent = line;
+      panel.style.setProperty("--team", pilots[call.speaker.pilot].color);
+      panel.dataset.type = call.type;
+    }
+    if (call !== lastCall || !reduceMotion.matches) {
+      const age = reduceMotion.matches ? null : elapsed - call.at;
+      const mood = ["lost", "final", "closing"].includes(call.type) ? "pose" : "scrape";
+      drawPortrait(el("radio-portrait"), call.speaker.pilot, age, mood, age ?? 0);
+    }
+    lastCall = call;
+  }
+
   function update({ player, rivals, elapsed, multiplayer, arcade, connectionNotice, referenceLap, now, course, pickupAge, ghostGap, runTime, ghostTimes = [] }) {
     updateTiming(player, elapsed, referenceLap, course, runTime, ghostTimes);
     if (course.open || course.gaps.length) {
@@ -395,9 +420,10 @@ export function createRaceHud(document) {
       (player.recoveryUntil > elapsed && player.wrecks ? "Checkpoint reset" : player.offTrack ? "Track edge" : "");
     if (notice.textContent !== message) notice.textContent = message;
 
+    const standings = multiplayer ? raceOrder(player, rivals) : null;
+    const position = standings ? standings.indexOf(player) + 1 : 1;
+    if (!course.open) updateRadio(player, rivals, elapsed, position, arcade);
     if (!multiplayer) return;
-    const standings = raceOrder(player, rivals);
-    const position = standings.indexOf(player) + 1;
     el("position").textContent = position + " / " + standings.length;
     el("position-data").dataset.leading = position === 1 && player.eliminatedAt === null;
     if (!raceEnded(player)) return;
