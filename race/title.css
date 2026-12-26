@@ -133,3 +133,35 @@
   @keyframes grid-flash { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
   @keyframes grid-arrival { from { transform: translateX(-5vw); opacity: 0; } }
 }
+
+#exhibition {
+  position: fixed; inset: 0; z-index: 20; pointer-events: auto; touch-action: none;
+  background: linear-gradient(#06081cad, transparent 19%, transparent 65%, #04071dd9);
+  font: italic 900 clamp(.9rem, 2.4vw, 1.8rem)/1.1 "Segoe UI", sans-serif;
+}
+.broadcast {
+  display: inline-flex; align-items: center; position: absolute; left: 4%; top: 5%;
+  transform: skew(-6deg); background: #070b21; border: 2px solid white;
+  text-transform: uppercase; box-shadow: 4px 4px var(--accent); max-width: 90%;
+}
+.broadcast b, .broadcast span { padding: .5em .75em; }
+.broadcast b { color: #080e1a; background: var(--accent); }
+#demo-strip {
+  position: absolute; bottom: max(15%, 78px); left: 5%; width: min(90%, 42rem);
+  display: flex; align-items: center; background: white; color: #091129;
+  border: 4px solid white; box-shadow: 6px 6px #050719; transform: skew(-4deg);
+  font-size: clamp(.86rem, 2vw, 1.35rem);
+}
+#demo-face { width: 30%; max-height: 23dvh; align-self: stretch; object-fit: cover; background: #0e162a; }
+#demo-strip div { padding: .6em; }
+#demo-strip strong { background: var(--accent); text-transform: uppercase; padding: 0 .25em; }
+#demo-strip p { margin: .4em 0 0; font-weight: 700; }
+#demo-skip {
+  position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%);
+  color: #060c22; background: var(--accent); border: 2px solid #060c22; border-radius: 0;
+  width: max-content; max-width: 94%; font: inherit; font-size: clamp(.78rem, 2vw, 1.3rem);
+  text-transform: uppercase; box-shadow: 3px 3px white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #demo-strip { animation: grid-arrival .24s ease-out; }
+}

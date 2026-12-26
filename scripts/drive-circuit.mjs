@@ -6,6 +6,14 @@ import { courseOffset } from "../race/tracks.mjs";
 
 // Steering lookahead, line bias, and optional overdrive override, in medal order.
 export const circuitRoutes = {
+  "lunar-mint": [[255, 165], [195, 100], [75, 0]],
+  "echo-basin": [[255, 165], [185, 0], [50, 0]],
+  "gate-nine": [[255, 165], [185, 0], [75, 0]],
+  "zero-hour": [[220, 100], [185, 0], [50, 0]],
+  "solar-speedway": [[255, 165], [150, 100], [75, 0]],
+  "tidal-quay": [[255, 165], [185, 0], [50, 0]],
+  "vector-park": [[225, 100], [185, 0], [50, 0]],
+  "rift-ridge": [[255, 165], [185, 0], [100, 0]],
   faraday: [[155, 100], [185, 0], [85, 0]],
   kepler: [[195, 100], [156, 225, false], [57, 55, false]],
   periapsis: [[225, 100], [143, 165, false], [110, 0]],

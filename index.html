@@ -16,6 +16,13 @@
 </head>
 <body>
   <canvas id="world" aria-label="Orbital race circuit"></canvas>
+  <section id="exhibition" hidden aria-label="Arcade exhibition">
+    <div class="broadcast"><b>DEMO</b><span id="demo-track"></span></div>
+    <div id="demo-strip"><canvas id="demo-face" aria-hidden="true"></canvas>
+      <div><strong id="demo-pilot"></strong><p id="demo-line"></p></div>
+    </div>
+    <button id="demo-skip" type="button">Press any button or tap to play</button>
+  </section>
   <section id="title-screen" aria-label="Slipstream main menu">
     <div class="title-art"></div>
     <div class="title-stack">
@@ -34,7 +41,7 @@
       </h1>
       <nav id="launch-options" aria-label="Play">
         <button id="launch-race" class="active" type="button"><span>Time trial</span><small>Solo · 3 laps</small></button>
-        <button id="launch-arcade" type="button">Arcade <small>3 CPU rivals</small></button>
+        <button id="launch-arcade" type="button">Arcade <small>4 cups · 16 tracks</small></button>
         <button id="launch-garage" type="button">Garage <small>Track &amp; pilot</small></button>
         <button id="launch-tour" type="button">Circuit tour <small id="launch-medals"></small></button>
         <button id="launch-missions" type="button">Missions</button>
@@ -78,7 +85,9 @@
     <article class="comic">
       <header><h2 id="arcade-title">Beacon Cup</h2><button id="arcade-exit" type="button">Main menu</button></header>
       <div class="comic-grid">
-        <div id="comic-scene"><span id="chapter"></span></div>
+        <div id="comic-scene"><span id="chapter"></span>
+          <div id="grid-ship"><canvas width="200" height="120" aria-hidden="true"></canvas><strong></strong></div>
+          <div id="cup-route"></div></div>
         <div class="transmission">
           <canvas id="comic-pilot" aria-hidden="true"></canvas>
           <div class="bubble"><strong id="speaker"></strong><p id="dialogue"></p></div>

@@ -4,6 +4,15 @@ import { raceCountdown, raceOrder } from "./session.mjs";
 import { courseOffset, getTrack } from "./tracks.mjs";
 
 export const cupTracks = ["faraday", "ion-causeway", "kepler", "eclipse-crown"].map(getTrack);
+export const cups = [
+  { id: "beacon", name: "Beacon Cup", level: "Story", courses: cupTracks },
+  { id: "horizon", name: "Horizon Cup", level: "Speed",
+    courses: ["solar-speedway", "tidal-quay", "halo-run", "umbra-docks"].map(getTrack) },
+  { id: "apex", name: "Apex Cup", level: "Technical",
+    courses: ["vector-park", "periapsis", "cinder-switchback", "rift-ridge"].map(getTrack) },
+  { id: "paradox", name: "Paradox Cup", level: "Time warp",
+    courses: ["lunar-mint", "echo-basin", "zero-hour", "gate-nine"].map(getTrack) },
+];
 export const prizes = [9, 6, 4, 2];
 
 // The driver steers toward a point on the road. It has the same steering,
@@ -30,7 +39,7 @@ function driver(ship, course, difficulty) {
     const ahead = course.pointAt(progress + look);
     let offset = recovering ? 0 : lane + clamp(bend * 34, -22, 22);
     const ramp = course.gaps[0];
-    // Send one rival down Kepler's fast line. Leave room to turn after touchdown.
+    // Send one rival down the jump lane. Leave room to turn after touchdown.
     const attackRamp = ramp?.landingSpeed && difficulty > 0 && ship.slot === 1 && !recovering;
     const toRamp = ramp ? courseOffset(ramp.progress, progress, course.length) : Infinity;
     const onApproach = attackRamp && toRamp < 540 && toRamp > -ramp.start;
@@ -60,13 +69,13 @@ function driver(ship, course, difficulty) {
   };
 }
 
-export function createArcadeRace({ start, course, pilot, names, difficulty }) {
+export function createArcadeRace({ start, course, pilot, names, difficulty, exhibition = false }) {
   const field = names.map((_, slot) => {
     const index = (pilot + slot) % names.length;
-    return Object.assign(createRacer(index, slot, course), { name: names[index], knockoutProtection: difficulty === 0 });
+    return Object.assign(createRacer(index, slot, course), { name: names[index], knockoutProtection: exhibition || difficulty === 0 });
   });
   const [player, ...rivals] = field;
-  const drivers = rivals.map(ship => driver(ship, course, difficulty));
+  const drivers = field.map(ship => driver(ship, course, difficulty));
   const opponents = field.map(ship => field.filter(other => ship !== other));
   let tick = 0;
   let pausedAt = null;
@@ -78,7 +87,7 @@ export function createArcadeRace({ start, course, pilot, names, difficulty }) {
       const elapsed = ++tick * STEP;
       for (const [i, ship] of field.entries()) {
         if (raceEnded(ship)) continue;
-        const input = i === 0 ? read() : drivers[i - 1](elapsed, field);
+        const input = i === 0 && !exhibition ? read() : drivers[i](elapsed, field);
         updateRacer(ship, input, elapsed, STEP, opponents[i], course);
       }
       for (let i = 0; i < field.length; i++) {

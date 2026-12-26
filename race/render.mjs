@@ -1,14 +1,15 @@
+import { paintScenery } from "./scenery.mjs";
+import { drawHull, silhouette } from "./hulls.mjs";
 import { angleDelta, clamp } from "./circuit.mjs";
 import { CHECKPOINT_EXTENSION } from "./checkpoints.mjs";
 import { clipCourseDeck, paintCourseFeatures } from "./mission-art.mjs";
 import { FALL_DURATION, flightArc } from "./mission-physics.mjs";
 import { baseRaceZoom, createCamera } from "./camera.mjs";
 import { pilots } from "./portraits.mjs";
-import { defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
+import { tracks, defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
 
 const JUMP_HEIGHT = 43;
 const ship = new Path2D("M 21 0 L -9 -9 L -15 -15 L -13 -5 L -10 0 L -13 5 L -15 15 L -9 9 Z");
-const windscreen = new Path2D("M 12 0 L -4 -4 L -7 0 L -4 4 Z");
 const trailIcon = new Path2D("M -13 7 L -6 -2 L 0 5 L 11 -8 M 5 -8 L 11 -8 L 11 -2");
 const bolt = new Path2D("M 6 -20 L -13 3 L -2 3 L -6 20 L 13 -3 L 2 -3 Z");
 const diamond = new Path2D("M 0 -1 L 1 0 L 0 1 L -1 0 Z");
@@ -137,6 +138,7 @@ export function createRenderer(canvas, minimap) {
       const surface = trackSurface.getContext("2d");
       surface.setTransform(scale, 0, 0, scale, -trackBounds.x * scale, -trackBounds.y * scale);
       surface.save();
+      paintScenery(surface, track, tracks.indexOf(track));
       clipCourseDeck(surface, track);
       paintTrack(surface);
       surface.restore();
@@ -210,6 +212,10 @@ export function createRenderer(canvas, minimap) {
         ctx.translate(point.x, point.y);
         ctx.rotate(point.angle);
         ctx.translate(0, -Math.sign(bend) * (track.radius - 6));
+        const tight = Math.abs(bend) > .75;
+        ctx.fillStyle = "#0b1325";
+        ctx.fillRect(-18, -9, 36, 18);
+        ctx.strokeStyle = tight ? "#ffac63" : "#c2eeff";
         ctx.beginPath();
         for (const x of [-7, 5]) {
           ctx.moveTo(x - 4, -5);
@@ -416,8 +422,8 @@ export function createRenderer(canvas, minimap) {
     ctx.fillStyle = "#030712cb";
     ctx.strokeStyle = "#92dfff66";
     ctx.lineWidth = 1.5;
-    ctx.fill(ship);
-    ctx.stroke(ship);
+    ctx.fill(silhouette(racer.pilot));
+    ctx.stroke(silhouette(racer.pilot));
     ctx.restore();
     if (reduceMotion.matches || (!racer.vx && !racer.vy)) return;
     // Trace the wingtips back along the actual parabola.
@@ -487,6 +493,9 @@ export function createRenderer(canvas, minimap) {
       ctx.font = "650 15px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#dce7ee";
+      ctx.strokeStyle = '#081123';
+      ctx.lineWidth = 3;
+      ctx.strokeText(racer.name, 0, -25);
       ctx.fillText(racer.name, 0, -25);
     }
     if (isLocal && racer.recoveryUntil > elapsed && ctx.globalAlpha === 1) ctx.globalAlpha = .55 + .2 * Math.sin(elapsed * 22);
@@ -503,7 +512,7 @@ export function createRenderer(canvas, minimap) {
       const flameWidth = boostOnly ? 9 : 5;
       const flameLength = padBurst ? 82 : boostOnly ? 72 : racer.boosting ? 48 :
         12 + 17 * (racer.engineThrottle ?? 1);
-      const tip = -flameLength - Math.sin(elapsed * 48) * 4;
+      const tip = -flameLength - (reduceMotion.matches ? 0 : Math.sin(elapsed * 48) * 4);
       ctx.fillStyle = padBurst ? "#d9ff8ded" : boostOnly ? "#8cc5ffc4" : racer.boosting ? "#72e8ffae" : color + "66";
       ctx.beginPath();
       ctx.moveTo(-10, -flameWidth);
@@ -521,15 +530,12 @@ export function createRenderer(canvas, minimap) {
       ctx.fillStyle = racer.boosting ? "#e4fbff" : "#f9f8cf";
       ctx.fillRect(-17, -1.5, 7, 3);
     }
-    ctx.fillStyle = color;
-    ctx.fill(ship);
-    if (!ghost) {
-      ctx.strokeStyle = "#0b131c";
-      ctx.lineWidth = 1.7;
-      ctx.stroke(ship);
-    }
-    ctx.fillStyle = ghost ? "#567394" : "#243442";
-    ctx.fill(windscreen);
+    const speed = Math.hypot(racer.vx, racer.vy);
+    const slip = speed > 30 ? angleDelta(Math.atan2(racer.vy, racer.vx), racer.angle) : 0;
+    const bank = reduceMotion.matches ? 0 : clamp(slip * 2.5, -1, 1);
+    ctx.scale(1, 1 - .16 * Math.abs(bank));
+    drawHull(ctx, racer.pilot, color, bank, racer.boosting || padBurst,
+      racer.throttle || padBurst, reduceMotion.matches ? 0 : elapsed);
     ctx.restore();
   }
 

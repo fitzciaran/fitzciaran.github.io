@@ -54,7 +54,8 @@ export function createControls(canvas, brakeButton, boostButton, hazardButton, p
     const dx = event.clientX - pointer.x;
     const dy = event.clientY - pointer.y;
     const distance = Math.hypot(dx, dy);
-    aim = distance > 12 ? Math.atan2(dy, dx) : undefined;
+    // A smaller release radius prevents stuttering at the edge of the dead zone.
+    aim = distance > (aim === undefined ? 12 : 7) ? Math.atan2(dy, dx) : undefined;
     const scale = 40 / Math.max(40, distance);
     steering.firstElementChild.style.transform = "translate(" + dx * scale + "px," + dy * scale + "px)";
   });
@@ -103,6 +104,7 @@ export function createControls(canvas, brakeButton, boostButton, hazardButton, p
         brake: brake || keys.has("KeyS") || keys.has("ArrowDown"),
         boost: boost || keys.has("Space"), power, reset, polarity, phase,
       };
+      if (brake && aim !== undefined) input.throttle = false;
       power = false;
       reset = false;
       polarity = false;

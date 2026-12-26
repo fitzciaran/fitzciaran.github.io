@@ -66,3 +66,43 @@
   #arcade[open] .comic-grid { animation: comic-in .24s ease-out; }
   @keyframes comic-in { from { opacity: 0; transform: translateX(4rem) skewX(-3deg); } }
 }
+#comic-scene { position: relative; }
+#cup-route {
+  position: absolute; inset: auto 0 0; display: flex;
+  background: #070f23; color: #cadaee; border-top: 2px solid white;
+}
+#cup-route span {
+  flex: 1; text-align: center; padding: .5em .25em;
+  font: 800 clamp(.68rem, 1.1vw, 1rem)/1.1 "Segoe UI", sans-serif;
+}
+#cup-route svg { display: block; margin: 0 auto .35em; height: clamp(24px, 5vh, 58px); width: 90%; }
+#cup-route polygon { fill: none; stroke: currentColor; stroke-width: 90; stroke-linejoin: round; }
+#cup-route [aria-current] { background: #ddff69; color: #0a1626; }
+#grid-ship {
+  position: absolute; right: 0; top: 0; background: #071226eb;
+  text-align: center; text-transform: uppercase; font: italic 900 .75rem "Segoe UI", sans-serif;
+  letter-spacing: .12em; padding: .25em .6em .5em;
+}
+#grid-ship canvas { display: block; width: clamp(62px,10vw,148px); }
+#chapter { max-width: 68%; }
+@media (max-width: 500px), (max-height: 490px) {
+  #chapter { font-size: .73rem; }
+  #cup-route svg { height: 22px; }
+  #grid-ship { font-size: .6rem; }
+}
+
+#comic-scene[data-story="paradox"] {
+  background-image: url(../images/paradox-cup.webp);
+  background-size: 201% 201%;
+  background-origin: content-box;
+  background-clip: content-box;
+  padding-bottom: clamp(54px, 7.5vh, 85px);
+  background-color: #060c22;
+}
+#comic-scene[data-story="paradox"][data-panel="3"],
+#comic-scene[data-story="paradox"][data-panel="4"] { background-position: right bottom; }
+.bubble strong { color: #080e21; }
+#comic-scene[data-panel="4"] #chapter { background: #dfff59; }
+@media (prefers-reduced-motion: no-preference) {
+  #arcade[open] .bubble { animation: comic-in .32s ease-out; }
+}

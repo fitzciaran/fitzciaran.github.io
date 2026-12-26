@@ -1015,3 +1015,9 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
 @media (max-height: 440px) {
   #pilot-stage { display: none; }
 }
+
+.gauge-speed[data-burst="true"] { stroke: #ddff69; }
+
+#lap-data[data-final="true"] span, #lap-data[data-final="true"] b { color: #ffe166; }
+.race-pilot[data-mood="pose"] { border-color: #e1ff51; }
+.race-pilot[data-mood="pose"] figcaption { color: #e1ff51; }

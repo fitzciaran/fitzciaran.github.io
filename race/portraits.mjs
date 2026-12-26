@@ -283,6 +283,17 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
     if (pose) drawGesture(ctx, index, t);
   }
   ctx.restore();
+  if (pose) {
+    for (const [x, y, offset] of [[20, 32, 0], [142, 16, 2], [151, 70, 5]]) {
+      ctx.save();
+      ctx.translate(x, y);
+      const size = .68 + .27 * Math.sin(phase * 5 + offset);
+      ctx.scale(size, size);
+      ctx.rotate(phase * .7);
+      fill(ctx, spark, pilot.color);
+      ctx.restore();
+    }
+  }
   if (scrape || shocked) {
     const sparks = shocked ? [[32, 35], [131, 23], [145, 65]] : [[128, 35]];
     for (const [index, [x, y]] of sparks.entries()) {

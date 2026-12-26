@@ -1,13 +1,25 @@
-import { cupTracks, createArcadeRace, scoreRound, prizes } from "./arcade.mjs";
+import { stories, victoryCalls } from "./stories.mjs";
+import { cups, createArcadeRace, scoreRound } from "./arcade.mjs";
 import { tracks } from "./tracks.mjs";
 import { pilots, drawPortrait } from "./portraits.mjs";
 
-const chapters = [
-  ["Blackout", 2, "The beacon’s dead. Each circuit feeds one of its coils. Four races to light it up again. Winner keeps the cup!"],
-  ["Live wire", 0, "One coil down! Those orange diamonds leave a nasty trail. Drop one on the straight and watch your mirrors."],
-  ["Mind the gap", 3, "Hit the lime ramp on the right and stick the landing for a speed burst! The left bridge slows you down, but it charges your ship."],
-  ["Last light", 1, "One more coil, darling. When that light comes on, the whole city will see who took the crown."],
-];
+import { drawHull, hullNames } from "./hulls.mjs";
+
+function routeCard(track, active) {
+  const card = document.createElement("span");
+  if (active) card.setAttribute("aria-current", "step");
+  const map = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const { x, y, width, height } = track.bounds;
+  map.setAttribute("viewBox", [x, y, width, height].join(" "));
+  map.setAttribute("aria-hidden", "true");
+  const line = document.createElementNS(map.namespaceURI, "polygon");
+  line.setAttribute("points", track.centerline.map(p => p.x + "," + p.y).join(" "));
+  map.append(line);
+  card.append(map, track.name);
+  return card;
+}
+
+const paradox = cups.find(c => c.id === "paradox");
 const places = ["1st", "2nd", "3rd", "4th"];
 
 export function createCup(el, preferences, begin, exit) {
@@ -18,14 +30,26 @@ export function createCup(el, preferences, begin, exit) {
   const go = el("arcade-go");
   const names = pilots.map(p => p.name);
   let round, scores, nextScores, order, single, pilot, difficulty, complete;
-  event.replaceChildren(new Option("Beacon Cup · 4 races", ""), ...tracks.map(t => new Option("Single · " + t.name, t.id)));
+  event.replaceChildren(...cups.map(c => new Option(c.name + " · " + c.level, c.id)), ...tracks.map(t => new Option("Single · " + t.name, t.id)));
   driver.replaceChildren(...names.map(name => new Option(name)));
-  const course = () => single || cupTracks[round];
+  let cup;
+  const course = () => single || cup.courses[round];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const preview = el("grid-ship").querySelector("canvas").getContext("2d");
+  function paintShip(t) {
+    preview.clearRect(0, 0, 200, 120);
+    preview.save();
+    preview.translate(99, 60 + Math.sin(t * 3) * 4);
+    preview.scale(3, 3);
+    drawHull(preview, pilot, pilots[pilot].color, Math.sin(t * 2), false, true, t);
+    preview.restore();
+  }
 
   let speaker, poseStart, lastDraw;
   function animate(now) {
     if (now - lastDraw < 1000 / 30) return;
     lastDraw = now;
+    if (!complete && !reduced.matches) paintShip(now / 1000);
     drawPortrait(el("comic-pilot"), speaker, (now - poseStart) / 1000, "pose");
   }
 
@@ -33,6 +57,7 @@ export function createCup(el, preferences, begin, exit) {
     speaker = index;
     poseStart = lastDraw = performance.now();
     el("speaker").textContent = names[index];
+    el("speaker").style.background = pilots[index].color;
     el("dialogue").textContent = text;
     drawPortrait(el("comic-pilot"), index, null, "pose");
   }
@@ -52,20 +77,27 @@ export function createCup(el, preferences, begin, exit) {
     el("cup-scores").hidden = setup;
     if (!setup) standings();
     const scene = el("comic-scene");
-    scene.dataset.panel = complete ? 4 : round;
+    el("grid-ship").hidden = complete;
+    el("grid-ship").title = names[pilot] + " · " + hullNames[pilot];
+    el("grid-ship").querySelector("strong").textContent = hullNames[pilot];
+    paintShip(0);
+    el("cup-route").replaceChildren(...(single ? [single] : cup.courses).map((t, i) => routeCard(t, i === round)));
+    const episode = single ? null : stories[cup.id][round];
+    const paradoxIndex = single ? paradox.courses.indexOf(single) : -1;
+    scene.dataset.story = single ? (paradoxIndex >= 0 ? "paradox" : "") : cup.id;
+    scene.dataset.panel = single ? Math.max(0, paradoxIndex) : round;
     if (complete) {
       const place = order.indexOf(pilot);
-      el("arcade-title").textContent = place === 0 ? "Cup champion!" : "Beacon Cup · " + places[place];
-      el("chapter").textContent = "The city lights up";
-      speak(order[0], place === 0 ? "Look at that skyline! We brought the city back. And I’m taking the cup home." :
-        "The beacon’s burning bright. I’ll keep the cup warm for your rematch!");
+      el("arcade-title").textContent = place === 0 ? "Cup champion!" : cup.name + " · " + places[place];
+      el("chapter").textContent = episode[0];
+      speak(order[0], victoryCalls[order[0]] + " " + episode[2]);
       el("arcade-tip").textContent = "Final standings · Ties go to the better finish in the last race.";
       go.textContent = "Play again";
     } else {
-      const [chapter, speaker, text] = chapters[round];
-      el("arcade-title").textContent = single ? "Single race" : "Beacon Cup";
+      const [chapter, speaker, text] = episode ?? [single.name, pilot, single.description];
+      el("arcade-title").textContent = single ? "Single race" : cup.name;
       el("chapter").textContent = single ? single.name : (round + 1) + " / 4   " + chapter;
-      speak(single ? pilot : speaker, single ? single.description : text);
+      speak(speaker, text);
       el("arcade-tip").textContent = single ? "Three laps against the other pilots. Collect orange diamonds to drop trails." :
         setup ? "Four races · 9 / 6 / 4 / 2 points by place. " + (difficulty ? "Knockouts score zero." : "No knockouts on Rookie.") :
           "Next up · " + course().name + " · " + course().description;
@@ -74,6 +106,7 @@ export function createCup(el, preferences, begin, exit) {
   }
 
   function configure() {
+    cup = cups.find(c => c.id === event.value);
     single = tracks.find(t => t.id === event.value);
     pilot = driver.selectedIndex;
     difficulty = pace.selectedIndex;
@@ -84,7 +117,8 @@ export function createCup(el, preferences, begin, exit) {
     round = 0;
     complete = false;
     scores = names.map(() => 0);
-    event.selectedIndex = 0;
+    event.value = preferences("slipstream-event") || cups[0].id;
+    if (event.selectedIndex < 0) event.selectedIndex = 0;
     driver.selectedIndex = selectedPilot;
     pace.selectedIndex = Math.min(2, Math.max(0, Number(preferences("slipstream-pace")) || 0));
     configure();
@@ -93,6 +127,7 @@ export function createCup(el, preferences, begin, exit) {
   }
   function launch(delay = 3000) {
     panel.close();
+    preferences("slipstream-event", event.value);
     preferences("slipstream-pace", String(difficulty));
     begin(createArcadeRace({ start: performance.now() + delay, course: course(), pilot, names, difficulty }));
   }
@@ -109,18 +144,20 @@ export function createCup(el, preferences, begin, exit) {
     nextScores = scoreRound(scores, race.order);
     order = race.order.map(r => r.pilot).sort((a,b) => nextScores[b] - nextScores[a]);
     if (race.result.finish !== null) el("results-title").textContent = places[place] + " place";
-    el("finish-mode").textContent = single ? "Arcade" : "Beacon Cup · " + (round + 1) + " / 4";
+    el("finish-mode").textContent = single ? "Arcade" : cup.name + " · " + (round + 1) + " / 4";
     el("finish-comparison").hidden = !!single;
     el("finish-comparison").textContent = "+" + (nextScores[pilot] - scores[pilot]) + " points · " +
       places[order.indexOf(pilot)] + " in cup";
     el("finish-comparison").dataset.record = place === 0;
     el("arcade-next").hidden = !!single;
-    el("arcade-next").textContent = round === cupTracks.length - 1 ? "Final standings" : "Continue";
+    if (single) return;
+    el("arcade-next").textContent = round === cup.courses.length - 1 ? "Final standings" : "Next · " + cup.courses[round + 1].name;
   }
 
   el("arcade-next").onclick = () => {
+    if (single || complete) return;
     scores = nextScores;
-    complete = ++round === cupTracks.length;
+    complete = ++round === cup.courses.length;
     paint();
     panel.showModal();
     go.focus({ preventScroll: true });

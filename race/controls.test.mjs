@@ -21,7 +21,10 @@ test("a drag shows the steering ring, centring coasts, and cancellation clears i
   drag("pointerdown", 70);
   assert.equal(steering.hidden, false);
   assert.equal(steering.style.left, "70px");
+  drag("pointermove", 80);
+  assert.equal(controls.read().throttle, false);
   drag("pointermove", 155);
+  drag("pointermove", 80);
   assert.equal(controls.read().aim, 0);
   assert.equal(controls.read().throttle, true);
   drag("pointermove", 72);

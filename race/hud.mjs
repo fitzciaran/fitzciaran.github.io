@@ -233,6 +233,7 @@ export function createRaceHud(document) {
       if (runTime !== null) el("mission-run-time").textContent = displayTime(runTime);
       return;
     }
+    el("lap-data").dataset.final = player.laps === LAP_COUNT - 1;
     el("lap").textContent = Math.min(player.laps + 1, LAP_COUNT) + " / " + LAP_COUNT;
     el("sector").textContent = sector + " / " + SECTOR_COUNT;
     el("lap-time").textContent = displayTime(finish ? finalLap?.duration ?? null :
@@ -269,12 +270,13 @@ export function createRaceHud(document) {
     const heavy = player.impactSeverity === 2 && age < .95;
     const light = player.impactSeverity === 1 && age < .43;
     const recovering = heavy || player.recoveryUntil > elapsed;
-    const mood = signalLost ? "signal-lost" : recovering ? "wreck" : light ? "scrape" : player.boosting ? "boost" : "idle";
+    const cheer = player.finish != null || (player.lastSector?.sector === SECTOR_COUNT && elapsed - player.lastSector.elapsed < 1.15);
+    const mood = signalLost ? "signal-lost" : recovering ? "wreck" : light ? "scrape" : cheer ? "pose" : player.boosting ? "boost" : "idle";
     const portrait = el("race-portrait");
     const signature = pilot.name + mood;
     if (signature !== previousPortrait) {
       el("race-pilot-name").textContent = pilot.name;
-      el("race-pilot-role").textContent = signalLost ? "Signal lost" : pilot.role;
+      el("race-pilot-role").textContent = signalLost ? "Signal lost" : mood === "pose" ? (player.finish != null ? "Finish!" : "Lap clear") : pilot.role;
       portrait.parentElement.dataset.mood = mood;
     }
     if (signalLost) {
@@ -295,9 +297,13 @@ export function createRaceHud(document) {
     const boostStatus = el("boost-status");
     const blocked = elapsed < player.energyBlockedUntil;
     const empty = player.energy === 0;
-    boostStatus.hidden = !player.recharging && !blocked && !empty;
-    boostStatus.textContent = player.recharging ? "Charging" : empty ? "Empty" : "Regen paused";
-    boostStatus.dataset.blocked = blocked || empty;
+    const launch = player.touchdown?.boosted && elapsed - player.touchdown.at < .7;
+    const pad = player.speedPadAt != null && elapsed - player.speedPadAt < .65;
+    const burst = launch || pad || player.boosting;
+    el("speed-arc").dataset.burst = burst ? "true" : "false";
+    boostStatus.hidden = !burst && !player.recharging && !blocked && !empty;
+    boostStatus.textContent = launch ? "Landing boost" : pad ? "Speed pad" : player.boosting ? (player.boostOnly ? "Overdrive" : "Boost") : player.recharging ? "Charging" : empty ? "Empty" : "Regen paused";
+    boostStatus.dataset.blocked = !burst && (blocked || empty);
     el("boost-shortcut").hidden = !boostStatus.hidden;
   }
 

@@ -1,6 +1,7 @@
+import { stories } from "./stories.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createArcadeRace, cupTracks, scoreRound } from "./arcade.mjs";
+import { createArcadeRace, cups, cupTracks, scoreRound } from "./arcade.mjs";
 import { tracks } from "./tracks.mjs";
 
 const names = ["Nova", "Ember", "Moss", "Violet"];
@@ -53,4 +54,28 @@ test("a retry can replace a result without banking it twice and knockouts earn z
   assert.deepEqual(scoreRound(scores, order), [8, 4, 15, 13]);
   assert.deepEqual(scoreRound(scores, order), [8, 4, 15, 13]);
   assert.deepEqual(scores, [2, 4, 6, 9]);
+});
+
+test("each arcade circuit appears in exactly one four-round cup", () => {
+  const ids = cups.flatMap(cup => {
+    assert.equal(cup.courses.length, 4);
+    return cup.courses.map(course => course.id);
+  });
+  assert.deepEqual(ids.sort(), tracks.map(track => track.id).sort());
+});
+
+test("each exhibition runs a full scene with the speaking pilot on track and no human input", () => {
+  for (const cup of cups) {
+    assert.equal(stories[cup.id].length, cup.courses.length + 1);
+    for (const [round, course] of cup.courses.entries()) {
+      const [, pilot, line] = stories[cup.id][round];
+      assert.ok(names[pilot] && line);
+      const race = createArcadeRace({ start: 0, course, names, pilot, difficulty: 2, exhibition: true });
+      let frame;
+      for (let tick = 1; tick <= 115; tick++) frame = race.advance(tick * 100, .1);
+      assert.equal(frame.player.eliminatedAt, null, course.name);
+      assert.ok(frame.player.crossed >= 8, course.name);
+      assert.equal(race.result, null);
+    }
+  }
 });

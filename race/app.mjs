@@ -1,3 +1,5 @@
+import { hullNames } from "./hulls.mjs";
+import { createAttract } from "./attract.mjs";
 import { createOnlineBoards } from "./online.mjs";
 import { rankings, rivalGhost, paintRankings, chaseLabel } from "./rankings.mjs";
 import { createTrialMenu, drawRoute } from "./trial.mjs";
@@ -210,7 +212,7 @@ function spotlight(index, quote = pilots[index].intro) {
   poseStart = performance.now();
   const profile = pilots[index];
   stage.style.setProperty("--pilot", profile.color);
-  el("star-role").textContent = profile.role;
+  el("star-role").textContent = profile.role + " · " + hullNames[index];
   el("star-name").textContent = profile.name;
   el("star-quote").textContent = "“" + quote + "”";
   stage.hidden = false;
@@ -999,9 +1001,15 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && race?.pause && !race.result && !settings.open) pauseTrial();
 });
 
+const attract = createAttract(el, renderer, () => selectedTrack, still);
+
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));
   lastFrame = now;
+  if (attract.frame(now, dt, !race && !room && !busy && title.visible())) {
+    requestAnimationFrame(frame);
+    return;
+  }
   if (cup.visible() || el("trial").open) {
     if (!still.matches) (cup.visible() ? cup : trialMenu).animate(now);
     requestAnimationFrame(frame);
