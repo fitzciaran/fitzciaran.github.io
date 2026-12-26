@@ -19,7 +19,7 @@ function routeCard(track, active) {
   return card;
 }
 
-const paradox = cups.find(c => c.id === "paradox");
+
 const places = ["1st", "2nd", "3rd", "4th"];
 
 export function createCup(el, preferences, begin, exit) {
@@ -83,9 +83,9 @@ export function createCup(el, preferences, begin, exit) {
     paintShip(0);
     el("cup-route").replaceChildren(...(single ? [single] : cup.courses).map((t, i) => routeCard(t, i === round)));
     const episode = single ? null : stories[cup.id][round];
-    const paradoxIndex = single ? paradox.courses.indexOf(single) : -1;
-    scene.dataset.story = single ? (paradoxIndex >= 0 ? "paradox" : "") : cup.id;
-    scene.dataset.panel = single ? Math.max(0, paradoxIndex) : round;
+    const artwork = single ? cups.find(c => c.courses.includes(single)) : cup;
+    scene.dataset.story = artwork.id;
+    scene.dataset.panel = single ? artwork.courses.indexOf(single) : round;
     if (complete) {
       const place = order.indexOf(pilot);
       el("arcade-title").textContent = place === 0 ? "Cup champion!" : cup.name + " · " + places[place];

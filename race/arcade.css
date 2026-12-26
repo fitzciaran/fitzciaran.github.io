@@ -19,7 +19,7 @@
 }
 #comic-scene[data-panel="1"] { background-position: right top; }
 #comic-scene[data-panel="2"] { background-position: left bottom; }
-#comic-scene[data-panel="3"] { background: url(../images/slipstream-grid.webp) center / cover; }
+#comic-scene[data-panel="3"],
 #comic-scene[data-panel="4"] { background-position: right bottom; }
 #chapter { background: #ffe556; color: #0a1626; padding: .4rem .8rem; font-weight: 900; text-transform: uppercase; font-style: italic; }
 .transmission { display: flex; flex-direction: column; background: #fff; }
@@ -91,16 +91,20 @@
   #grid-ship { font-size: .6rem; }
 }
 
-#comic-scene[data-story="paradox"] {
-  background-image: url(../images/paradox-cup.webp);
-  background-size: 201% 201%;
+#comic-scene {
   background-origin: content-box;
   background-clip: content-box;
   padding-bottom: clamp(54px, 7.5vh, 85px);
   background-color: #060c22;
 }
-#comic-scene[data-story="paradox"][data-panel="3"],
-#comic-scene[data-story="paradox"][data-panel="4"] { background-position: right bottom; }
+#comic-scene[data-story="horizon"] { background-image: url(../images/horizon-cup.webp); }
+#comic-scene[data-story="apex"] { background-image: url(../images/apex-cup.webp); }
+#comic-scene[data-story="paradox"] { background-image: url(../images/paradox-cup.webp); }
+#comic-scene[data-story="beacon"][data-panel="3"],
+#comic-scene:not([data-story="beacon"])[data-panel="4"] { background-image: url(../images/finals-cup.webp); }
+#comic-scene[data-story="beacon"][data-panel="3"] { background-position: left top; }
+#comic-scene[data-story="horizon"][data-panel="4"] { background-position: right top; }
+#comic-scene[data-story="apex"][data-panel="4"] { background-position: left bottom; }
 .bubble strong { color: #080e21; }
 #comic-scene[data-panel="4"] #chapter { background: #dfff59; }
 @media (prefers-reduced-motion: no-preference) {
