@@ -1,5 +1,6 @@
 import { pilots, drawPortrait } from "./portraits.mjs";
 import { cups } from "./arcade.mjs";
+import { statLine } from "./equipment.mjs";
 import { hullNames } from "./hulls.mjs";
 import { displayTime, medalFor, medalTargets } from "./timing.mjs";
 
@@ -26,7 +27,7 @@ export function drawRoute(svg, course, direction = false) {
   svg.append(marker);
 }
 
-export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choosePilot, best, ghosts, start }) {
+export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choosePilot, equipment, records, best, ghosts, start }) {
   const panel = el("trial");
   const grid = el("trial-grid");
   const filter = el("trial-filter");
@@ -52,6 +53,15 @@ export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choos
   }
   ghost.addEventListener("change", markGhost);
 
+  const editor = el("trial-equipment");
+  const showEquipment = equipment.bind(editor, () => {
+    updateRole();
+    choosePilot(pilot);
+  });
+  function updateRole() {
+    el("trial-role").textContent = pilots[pilot].role + " · " + hullNames[equipment.get(pilot).hull];
+  }
+
   function review() {
     panel.scrollTop = 0;
     filter.hidden = true;
@@ -63,7 +73,9 @@ export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choos
     el("trial-number").textContent = decorate(el("trial-course"), course);
     el("trial-name").textContent = course.name;
     drawRoute(pair.querySelector("svg"), course, true);
-    el("trial-role").textContent = pilots[pilot].role + " · " + hullNames[pilot];
+    editor.hidden = false;
+    showEquipment(pilot, course);
+    updateRole();
     el("trial-pilot").textContent = pilots[pilot].name;
     el("trial-driver").style.setProperty("--tint", pilots[pilot].color);
     const pb = best(course);
@@ -93,6 +105,7 @@ export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choos
 
   function browse(drivers) {
     audio.play("open");
+    editor.hidden = true;
     pickingPilot = drivers;
     targets.hidden = true;
     filter.hidden = drivers;
@@ -143,8 +156,13 @@ export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choos
       const name = document.createElement("strong");
       name.textContent = item.name;
       const detail = document.createElement("small");
-      if (drivers) detail.textContent = item.role + " · " + hullNames[index];
-      else {
+      if (drivers) {
+        const setup = equipment.get(index);
+        const record = records.read(course.id, index);
+        detail.className = "pilot-comparison";
+        detail.textContent = item.role + " · " + hullNames[setup.hull] + "\n" + statLine(index, setup) +
+          "\nPB " + displayTime(record.finish) + " · Lap " + displayTime(record.lap?.duration ?? null);
+      } else {
         const pb = best(item);
         const medal = pb == null ? null : medalFor(pb, item);
         detail.textContent = pb == null ? "Bronze " + displayTime(item.medalTimes[2]) :

@@ -367,7 +367,7 @@ export function createRaceHud(document) {
     if (course.open) {
       if (course.dragTest) {
         const accel = Math.round(player.acceleration);
-        const aboveLimit = Math.hypot(player.vx, player.vy) > statsForPilot(player.pilot).topSpeed;
+        const aboveLimit = Math.hypot(player.vx, player.vy) > statsForPilot(player.pilot, player.setup).topSpeed;
         const hint = el("mission-hint");
         if (player.driveMode === "Boost only") hint.textContent = "Boost alone · Highest speed limit";
         else if (aboveLimit && player.driveMode === "Coast") hint.textContent = "Coasting · Carrying speed";
@@ -404,7 +404,7 @@ export function createRaceHud(document) {
     updatePilot(player, elapsed, now);
     const speed = Math.hypot(player.vx, player.vy);
     el("speed").firstChild.textContent = Math.round(speed) + " ";
-    const gaugeMax = statsForPilot(player.pilot).boostSpeed * (course.speedPads.length ? SPEED_PAD_FACTOR : OVERDRIVE_BOOST_FACTOR);
+    const gaugeMax = statsForPilot(player.pilot, player.setup).boostSpeed * (course.speedPads.length ? SPEED_PAD_FACTOR : OVERDRIVE_BOOST_FACTOR);
     el("speed-arc").style.strokeDasharray = Math.min(100, speed * 100 / gaugeMax) + " 100";
     const status = el("power-status");
     status.hidden = !player.armed && player.trailUntil <= elapsed;

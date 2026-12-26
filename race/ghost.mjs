@@ -1,6 +1,6 @@
 import { angleDelta, raceEnded } from "./circuit.mjs";
 import { checkCheckpoint } from "./checkpoints.mjs";
-import { pilotStats } from "./pilots.mjs";
+import { pilotStats, setupFor } from "./pilots.mjs";
 import { LAP_COUNT } from "./timing.mjs";
 
 const sampleInterval = .05;
@@ -39,7 +39,7 @@ export function createGhostRecorder(player) {
       const finishMs = Math.round(player.finish * 1000);
       while (frames.length && frames.at(-1)[0] >= finishMs) frames.pop();
       capture(player.finish);
-      return { pilot: player.pilot, finishMs, frames, checkpointTimes: [...checkpointTimes],
+      return { pilot: player.pilot, setup: player.setup, finishMs, frames, checkpointTimes: [...checkpointTimes],
         ...(jumps.length ? { jumps } : {}) };
     },
   };
@@ -71,6 +71,7 @@ export function ghostPose(ghost, elapsed) {
     y: (y + (nextY - y) * fraction) / 10,
     angle: angle / 1000 + angleDelta(angle / 1000, nextAngle / 1000) * fraction,
     pilot: ghost.pilot,
+    ...(ghost.setup && { setup: setupFor(ghost.pilot, ghost.setup) }),
     ...(flight ? { jump: { launch: flight[0] / 1000, landBy: flight[1] / 1000, deckAt: flight[2] / 1000 } } : {}),
   };
 }

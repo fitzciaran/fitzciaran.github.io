@@ -3,11 +3,11 @@ import { createGhostRecorder } from "../race/ghost.mjs";
 import { getTrack } from "../race/tracks.mjs";
 import { pilotStats } from "../race/pilots.mjs";
 
-export function verifyRun({ track, pilot, inputs }) {
+export function verifyRun({ track, pilot, setup, inputs }) {
   const course = getTrack(track);
   if (!course || !Number.isInteger(pilot) || !pilotStats[pilot] ||
       !Array.isArray(inputs) || !inputs.length || inputs.length > 180 / STEP + 1) return null;
-  const racer = createRacer(pilot, 0, course);
+  const racer = createRacer(pilot, 0, course, setup);
   racer.hazardsEnabled = false;
   const recorder = createGhostRecorder(racer);
   let last = 0;

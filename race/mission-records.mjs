@@ -5,32 +5,45 @@ export function createMissionRecords(preferences, setId) {
   try { saved = JSON.parse(preferences(key)); } catch { /* Use defaults for damaged saves. */ }
   const state = { missions: saved?.missions ?? {}, sets: saved?.sets ?? {} };
   const persist = () => preferences(key, JSON.stringify(state));
-  const read = id => state.missions[id] ?? { attempts: 0, clears: 0, time: null, resets: null };
-  const readSetBest = () => state.sets[setId] ?? null;
+  const scope = (id, pilot) => pilot == null ? id : id + ":pilot:" + pilot;
+  const read = (id, pilot) => state.missions[scope(id, pilot)] ?? { attempts: 0, clears: 0, time: null, resets: null };
+  function setRecord(pilot) {
+    const saved = state.sets[scope(setId, pilot)];
+    return typeof saved === "number" ? { time: saved } : saved ?? { time: null };
+  }
 
-  function begin(id) {
-    const previous = read(id);
-    state.missions[id] = { ...previous, attempts: previous.attempts + 1 };
-    persist();
-  }
-  function finish(id, time, resets) {
-    const previous = read(id);
-    state.missions[id] = {
-      ...previous, clears: previous.clears + 1,
-      time: Math.min(previous.time ?? Infinity, time),
-      resets: Math.min(previous.resets ?? Infinity, resets),
-    };
-    persist();
-    return previous.time === null || time < previous.time;
-  }
-  function finishSet(time) {
-    const improved = time < (readSetBest() ?? Infinity);
-    if (improved) {
-      state.sets[setId] = time;
-      persist();
+  const owners = pilot => pilot == null ? [null] : [null, pilot];
+
+  function begin(id, pilot) {
+    for (const owner of owners(pilot)) {
+      const previous = read(id, owner);
+      state.missions[scope(id, owner)] = { ...previous, attempts: previous.attempts + 1 };
     }
+    persist();
+  }
+
+  function finish(id, time, resets, by) {
+    const improved = time < (read(id).time ?? Infinity);
+    for (const owner of owners(by?.pilot)) {
+      const previous = read(id, owner);
+      state.missions[scope(id, owner)] = {
+        ...previous, clears: previous.clears + 1,
+        ...(time < (previous.time ?? Infinity) && { time, by }),
+        ...(resets < (previous.resets ?? Infinity) && { resets, resetsBy: by }),
+      };
+    }
+    persist();
     return improved;
   }
 
-  return { read, begin, finish, finishSet, get setBest() { return readSetBest(); } };
+  function finishSet(time, by) {
+    const improved = time < (setRecord().time ?? Infinity);
+    for (const owner of owners(by?.pilot)) {
+      if (time < (setRecord(owner).time ?? Infinity)) state.sets[scope(setId, owner)] = { time, by };
+    }
+    persist();
+    return improved;
+  }
+
+  return { read, begin, finish, finishSet, setRecord, get setBest() { return setRecord().time; } };
 }

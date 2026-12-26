@@ -13,10 +13,10 @@ export function createNetworkRace({ id, start, grid, members, selfId, course = d
   const activeRivals = new Set(grid.filter(peer => peer !== selfId && roster.has(peer)));
   const history = [{
     tick: 0,
-    states: Object.fromEntries([...activeRivals].map(peer => [peer, createRacer(roster.get(peer).pilot, grid.indexOf(peer), course)])),
+    states: Object.fromEntries([...activeRivals].map(peer => [peer, createRacer(roster.get(peer).pilot, grid.indexOf(peer), course, roster.get(peer).setup)])),
   }];
   const pending = new Map();
-  let player = createRacer(self.pilot, grid.indexOf(selfId), course);
+  let player = createRacer(self.pilot, grid.indexOf(selfId), course, self.setup);
   let confirmedTick = -1;
   let predictedTick = 0;
   let sentTick = 0;

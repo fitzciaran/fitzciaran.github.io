@@ -8,7 +8,7 @@ const MAX_STEPS_PER_PUMP = 12;
 
 export function createAuthoritativeRace({ id, start, startAt, members, course = defaultTrack }) {
   const entrants = new Map(members.map((member, slot) => [
-    member.id, { state: createRacer(member.pilot, slot, course), frames: new Map(), held: IDLE_INPUT, lastInput: 0 },
+    member.id, { state: createRacer(member.pilot, slot, course, member.setup), frames: new Map(), held: IDLE_INPUT, lastInput: 0 },
   ]));
   let tick = 0;
   let published = 0;

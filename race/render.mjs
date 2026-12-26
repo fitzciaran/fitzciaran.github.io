@@ -479,8 +479,8 @@ export function createRenderer(canvas, minimap) {
     ctx.fillStyle = "#030712cb";
     ctx.strokeStyle = "#92dfff66";
     ctx.lineWidth = 1.5;
-    ctx.fill(silhouette(racer.pilot));
-    ctx.stroke(silhouette(racer.pilot));
+    ctx.fill(silhouette(racer.setup?.hull ?? racer.pilot));
+    ctx.stroke(silhouette(racer.setup?.hull ?? racer.pilot));
     ctx.restore();
     if (reduceMotion.matches || (!racer.vx && !racer.vy)) return;
     // Trace the wingtips back along the actual parabola.
@@ -645,7 +645,7 @@ export function createRenderer(canvas, minimap) {
     const slip = speed > 30 ? angleDelta(Math.atan2(racer.vy, racer.vx), racer.angle) : 0;
     const bank = reduceMotion.matches ? 0 : clamp(slip * 2.5, -1, 1);
     ctx.scale(1, 1 - .16 * Math.abs(bank));
-    drawHull(ctx, racer.pilot, color, bank, racer.boosting || padBurst,
+    drawHull(ctx, racer.setup?.hull ?? racer.pilot, color, bank, racer.boosting || padBurst,
       racer.boosting || padBurst ? 1 : racer.throttle ? racer.engineThrottle ?? 1 : 0,
       still ? 0 : elapsed, polarity, settle * 1.6, hit);
     ctx.restore();
@@ -908,8 +908,8 @@ export function createRenderer(canvas, minimap) {
         map.scale(.42 / scale, .42 / scale);
         map.strokeStyle = "#07131c";
         map.lineWidth = 5;
-        map.stroke(silhouette(entity.pilot));
-        map.fill(silhouette(entity.pilot));
+        map.stroke(silhouette(entity.setup?.hull ?? entity.pilot));
+        map.fill(silhouette(entity.setup?.hull ?? entity.pilot));
         map.restore();
       } else {
         map.arc(entity.x, entity.y, 3 / scale, 0, Math.PI * 2);

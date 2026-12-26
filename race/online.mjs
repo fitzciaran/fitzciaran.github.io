@@ -1,6 +1,6 @@
 import { tracks, getTrack } from "./tracks.mjs";
 import { displayMilliseconds } from "./timing.mjs";
-import { pilots } from "./portraits.mjs";
+import { setupLabel } from "./equipment.mjs";
 
 const configuredOrigin = document.querySelector('meta[name="leaderboard-origin"]').content;
 const origin = configuredOrigin || location.origin;
@@ -158,7 +158,12 @@ export function createOnlineBoards(el, preferences, raceRival, raceCourse, avail
       span.textContent = value;
       button.append(span);
     }
-    if (course) button.title = "Race " + row.name + " · " + pilots[row.pilot].name;
+    if (course) {
+      const detail = document.createElement("small");
+      detail.className = "online-setup";
+      detail.textContent = setupLabel(row);
+      button.children[1].append(detail);
+    }
     button.onclick = () => {
       if (course) return chase(course, row.player);
       list.replaceChildren();
@@ -166,7 +171,8 @@ export function createOnlineBoards(el, preferences, raceRival, raceCourse, avail
       el("online-caption").textContent = row.name + " · Choose a ghost to race";
       for (const track of tracks) {
         const option = document.createElement("button");
-        option.textContent = track.name + " →";
+        const run = row.runs?.find(entry => entry.track === track.id);
+        option.textContent = track.name + (run ? " · " + displayMilliseconds(run.ms) + " · " + setupLabel(run) : "") + " →";
         option.onclick = () => chase(track, row.player);
         list.append(option);
       }

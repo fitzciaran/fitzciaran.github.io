@@ -190,3 +190,10 @@
   #shelves button:enabled canvas { transition: transform .18s ease-out; }
   #shelves button:enabled:is(:hover,:focus-visible) canvas { transform: scale(1.055); }
 }
+
+@media (min-aspect-ratio: 6/5) {
+  #arcade .comic:has(#arcade-equipment:not([hidden])) {
+    width: min(91vw, 104dvh, 78rem); gap: .85dvh; padding-block: 1dvh;
+  }
+  #arcade:has(#arcade-equipment:not([hidden])) h2 { font-size: clamp(1.7rem,6dvh,4rem); }
+}

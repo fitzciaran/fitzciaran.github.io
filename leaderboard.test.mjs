@@ -70,6 +70,7 @@ test("shared records survive restart, protect callsigns, rank ties and replace g
   const b = await call("runs", "b", { ...fast, name: "Two" });
   const first = await call("board?track=faraday", "a");
   assert.equal(first.me.place, 2);
+  assert.deepEqual(first.me.setup, slow.setup);
   assert.equal(first.ahead.player, b.me.player);
   assert.equal(first.profile.finished, 1);
   assert.equal((await call("runs", "a", { ...fast, name: "One" })).improved, true);
@@ -83,6 +84,7 @@ test("shared records survive restart, protect callsigns, rank ties and replace g
   await stop();
   url = await start();
   const overall = await call("board", "a");
+  assert.deepEqual(overall.rows[0].runs.find(run => run.track === course.id).setup, fast.setup);
   assert.equal(overall.total, 1);
   assert.equal(overall.me.ms, sum);
   assert.equal(overall.profile.finished, tracks.length);

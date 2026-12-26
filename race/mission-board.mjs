@@ -1,3 +1,5 @@
+import { setupLabel } from "./equipment.mjs";
+import { pilots } from "./portraits.mjs";
 import { flightMissions, missions } from "./missions.mjs";
 import { displayTime, medalFor } from "./timing.mjs";
 
@@ -39,9 +41,12 @@ function drawRoute(canvas, course) {
   ctx.fillRect(finish.x - 10, finish.y - course.radius, 20, course.radius * 2);
 }
 
-export function paintMissionBoard(document, records, play, setupGhostPicker) {
+export function paintMissionBoard(document, records, play, setupGhostPicker, pilot) {
   const bestTime = document.getElementById("mission-set-best");
   bestTime.textContent = displayTime(records.setBest);
+  const set = records.setRecord();
+  document.getElementById("mission-driver").textContent = pilots[pilot].name + " · Flight set " +
+    displayTime(records.setRecord(pilot).time) + (set.time ? "  /  Overall " + setupLabel(set.by) : "");
   const completed = missions.filter(course => records.read(course.id).time !== null).length;
   document.getElementById("mission-completed").textContent = completed + " / " + missions.length;
   document.getElementById("mission-medals").textContent = missions.filter(course => {
@@ -78,8 +83,14 @@ export function paintMissionBoard(document, records, play, setupGhostPicker) {
       stats.append(award, pb);
       const attempts = document.createElement("small");
       attempts.textContent = record.attempts + (record.attempts === 1 ? " attempt" : " attempts") +
-        (record.resets === null ? "" : " · Best resets " + record.resets);
+        (record.resets === null ? "" : " · Best resets " + record.resets + " · " + setupLabel(record.resetsBy));
       card.append(graphic, name, description, stats, attempts);
+      if (record.time) {
+        const owner = document.createElement("small");
+        owner.textContent = "Overall · " + setupLabel(record.by) + " / " + pilots[pilot].name +
+          " PB " + displayTime(records.read(course.id, pilot).time);
+        card.append(owner);
+      }
       card.addEventListener("click", () => play(course));
       const ghost = document.createElement("div");
       ghost.className = "ghost-picker mission-ghost-picker";

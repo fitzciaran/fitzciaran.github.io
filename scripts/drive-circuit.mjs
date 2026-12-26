@@ -32,8 +32,8 @@ export const circuitRoutes = {
   "eclipse-crown": [[255, 100], [255, 0], [50, 0]],
 };
 
-export function driveCircuit(course, [lookahead, lineBias, overdrive = lineBias > 0]) {
-  const session = createTimeTrial({ start: 0, course, profile: { pilot: 0, name: "Nova" } });
+export function driveCircuit(course, [lookahead, lineBias, overdrive = lineBias > 0], setup) {
+  const session = createTimeTrial({ start: 0, course, profile: { pilot: 0, setup, name: "Nova" } });
   let { player } = session.advance(0, 0, () => IDLE_INPUT);
   for (let tick = 1; tick * STEP < 60 && !session.result; tick++) {
     const elapsed = tick * STEP;

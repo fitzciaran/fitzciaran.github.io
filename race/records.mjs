@@ -1,4 +1,5 @@
-import { bestTimedLap, SECTOR_COUNT } from "./timing.mjs";
+import { pilotStats, setupFor } from "./pilots.mjs";
+import { SECTOR_COUNT } from "./timing.mjs";
 
 function validTime(time) {
   return Number.isFinite(time) && time > 0 ? time : null;
@@ -13,12 +14,6 @@ function parse(value) {
   try { return JSON.parse(value ?? "null"); } catch { return null; }
 }
 
-function lowerTime(first, second) {
-  if (first === null) return second;
-  if (second === null) return first;
-  return Math.min(first, second);
-}
-
 export function recordAchievements(before, current, saved) {
   function brokeRecord(candidate, prior, record) {
     return validTime(candidate) !== null && candidate === record && (prior === null || candidate < prior);
@@ -31,30 +26,47 @@ export function recordAchievements(before, current, saved) {
 
 export function createTrackRecords(preferences) {
   const memory = new Map();
-  const keyFor = id => "slipstream-records:" + id;
+  const keyFor = (id, pilot) => "slipstream-records:" + id + (pilot == null ? "" : ":pilot:" + pilot);
 
-  function read(id) {
-    const saved = parse(preferences(keyFor(id)));
-    const cached = memory.get(id);
-    const legacyFinish = id === "faraday" ? validTime(Number(preferences("slipstream-faraday-best"))) : null;
-    const legacyLap = id === "faraday" ? validLap(parse(preferences("slipstream-faraday-best-lap"))) : null;
-    const laps = [validLap(saved?.lap), validLap(cached?.lap)].filter(Boolean);
-    return {
-      finish: lowerTime(lowerTime(validTime(saved?.finish), validTime(cached?.finish)), legacyFinish),
-      lap: bestTimedLap(laps, legacyLap),
-    };
+  function merge(previous, candidate) {
+    const next = { ...previous };
+    for (const key of ["finish", "lap"]) {
+      const time = value => key === "finish" ? validTime(value) : validLap(value)?.duration;
+      if ((time(candidate?.[key]) ?? Infinity) >= (time(previous[key]) ?? Infinity)) continue;
+      next[key] = candidate[key];
+      const field = key + "By";
+      const by = candidate[field];
+      if (Number.isInteger(by?.pilot) && pilotStats[by.pilot]) {
+        next[field] = { pilot: by.pilot, setup: setupFor(by.pilot, by.setup) };
+      } else delete next[field];
+    }
+    return next;
   }
 
-  function save(id, { finish = null, lap = null }) {
-    const current = read(id);
-    const candidate = validLap(lap);
-    const record = {
-      finish: lowerTime(current.finish, validTime(finish)),
-      lap: candidate ? bestTimedLap([candidate], current.lap) : current.lap,
-    };
-    memory.set(id, record);
-    preferences(keyFor(id), JSON.stringify(record));
-    return record;
+  function read(id, pilot) {
+    const key = keyFor(id, pilot);
+    let best = merge({ finish: null, lap: null }, parse(preferences(key)));
+    best = merge(best, memory.get(key));
+    if (pilot == null && id === "faraday") {
+      best = merge(best, {
+        finish: Number(preferences("slipstream-faraday-best")),
+        lap: parse(preferences("slipstream-faraday-best-lap")),
+      });
+    }
+    return best;
+  }
+
+  function save(id, { finish, lap, pilot, setup }) {
+    const by = Number.isInteger(pilot) && pilotStats[pilot] ? { pilot, setup } : null;
+    function update(index) {
+      const key = keyFor(id, index);
+      const record = merge(read(id, index), { finish, lap, finishBy: by, lapBy: by });
+      memory.set(key, record);
+      preferences(key, JSON.stringify(record));
+      return record;
+    }
+    if (by) update(pilot);
+    return update();
   }
 
   return { read, save };

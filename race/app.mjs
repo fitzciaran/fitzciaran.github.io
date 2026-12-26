@@ -1,4 +1,5 @@
 import { createMenuInput, readGamepads } from "./menu-input.mjs";
+import { createEquipment, setupLabel } from "./equipment.mjs";
 import { hullNames } from "./hulls.mjs";
 import { createAttract } from "./attract.mjs";
 import { createOnlineBoards } from "./online.mjs";
@@ -17,7 +18,7 @@ import { ghostOptions, resolveGhost } from "./medal-ghosts.mjs";
 import { paintMissionBoard } from "./mission-board.mjs";
 import { createMissionRecords } from "./mission-records.mjs";
 import { createFlightRun, dragTest, flightMissions, flightSetId } from "./missions.mjs";
-import { statsForPilot } from "./pilots.mjs";
+import { setupFor, statsForPilot } from "./pilots.mjs";
 import { drawPortrait, pilots } from "./portraits.mjs";
 import { createRenderer } from "./render.mjs";
 import { createTrackRecords, recordAchievements } from "./records.mjs";
@@ -33,7 +34,12 @@ const controls = createControls(el("world"), el("brake"), el("boost"), el("hazar
 const hud = createRaceHud(document);
 const audio = createRaceAudio(preferences);
 const title = createTitle(el, audio);
-const cup = createCup(el, preferences, session => startRace(session, null), () => {
+const records = createTrackRecords(preferences);
+const equipment = createEquipment(preferences, records);
+const showEquipment = equipment.bind(el("garage-equipment"), index => {
+  if (!stage.hidden) spotlight(index);
+});
+const cup = createCup(el, preferences, equipment, session => startRace(session, null), () => {
   showMenu();
   showTitle();
 });
@@ -41,7 +47,6 @@ let fromTitle = false;
 const settings = el("audio-settings");
 const shareDialog = el("share-link");
 const pauseMenu = el("pause-menu");
-const records = createTrackRecords(preferences);
 const ghostRecords = createGhostRecords(preferences);
 const missionRecords = createMissionRecords(preferences, flightSetId);
 const githubPages = location.hostname.endsWith(".github.io");
@@ -93,6 +98,7 @@ function showTrackMenu() {
   const number = String(choices.indexOf(selectedTrack) + 1).padStart(2, "0");
   el("track-number").textContent = "Circuit " + number + " / " + String(choices.length).padStart(2, "0");
   drawRoute(el("route-preview"), selectedTrack);
+  showEquipment(pilot, selectedTrack);
   const record = records.read(selectedTrack.id);
   trackPicker.value = selectedTrack.id;
   el("game-title").textContent = selectedTrack.name;
@@ -223,7 +229,7 @@ function spotlight(index, quote = pilots[index].intro) {
   poseStart = performance.now();
   const profile = pilots[index];
   stage.style.setProperty("--pilot", profile.color);
-  el("star-role").textContent = profile.role + " · " + hullNames[index];
+  el("star-role").textContent = profile.role + " · " + hullNames[equipment.get(index).hull];
   el("star-name").textContent = profile.name;
   el("star-quote").textContent = "“" + quote + "”";
   stage.hidden = false;
@@ -273,11 +279,7 @@ function selectPilot(index, announce = false) {
   paintPortraits();
   pilotButtons.forEach((button, i) => button.setAttribute("aria-pressed", i === pilot));
   preferences("slipstream-pilot", String(pilot));
-  const stats = statsForPilot(pilot);
-  el("stat-acceleration").textContent = stats.acceleration + " u/s²";
-  el("stat-speed").textContent = stats.topSpeed + " u/s";
-  el("stat-boost").textContent = Math.round(stats.boostSpeed * OVERDRIVE_BOOST_FACTOR) + " u/s";
-  el("stat-weight").textContent = stats.weight + " kg";
+  showEquipment(pilot, selectedTrack);
 }
 
 function paintPortraits() {
@@ -449,13 +451,13 @@ function showMissionBoard() {
   paintMissionBoard(document, missionRecords, startMission, (course, picker, preview) => {
     showGhostMenu(course, picker, preview);
     bindGhostMenu(() => course, picker, preview);
-  });
+  }, pilot);
   el("start-flight-set").focus({ preventScroll: true });
 }
 
 function startMission(course, countdownMs = 1800) {
   missionElapsed = 0;
-  missionRecords.begin(course.id);
+  missionRecords.begin(course.id, pilot);
   startTimeTrial({ course }, countdownMs);
 }
 
@@ -463,14 +465,15 @@ function showMissionResults() {
   const { course, result } = race;
   const cleared = result.finish !== null;
   const time = result.finish ?? result.eliminatedAt;
-  const newPB = cleared && missionRecords.finish(course.id, time, result.missionResets);
+  const by = { pilot: result.pilot, setup: result.setup };
+  const newPB = cleared && missionRecords.finish(course.id, time, result.missionResets, by);
   const medal = cleared ? medalFor(time, course) : null;
   let setComplete = false;
   let setPB = false;
   if (setRun) {
     setRun.countAttempt(time, cleared);
     setComplete = setRun.complete;
-    if (setComplete) setPB = missionRecords.finishSet(setRun.time);
+    if (setComplete) setPB = missionRecords.finishSet(setRun.time, by);
   }
   hud.hide();
   el("mission-result-name").textContent = course.name;
@@ -482,9 +485,10 @@ function showMissionResults() {
   award.textContent = awards.join(" · ");
   el("mission-result-time").textContent = displayTime(time);
   el("mission-result-resets").textContent = result.missionResets;
-  const pb = missionRecords.read(course.id).time;
+  const { time: pb, by: holder } = missionRecords.read(course.id);
   el("mission-result-pb-box").hidden = pb === null;
   el("mission-result-pb").textContent = displayTime(pb);
+  el("mission-result-holder").textContent = pb === null ? "" : setupLabel(holder);
   fillMedalTargets(el("mission-medal-targets"), course, medal);
   el("drag-peak-box").hidden = !course.dragTest;
   el("drag-acceleration-box").hidden = !course.dragTest;
@@ -519,7 +523,7 @@ function showMissionResults() {
 }
 
 function startTimeTrial({
-  course = selectedTrack, racerPilot = pilot, targetMs = null, rival = null,
+  course = selectedTrack, racerPilot = pilot, setup = equipment.get(racerPilot), targetMs = null, rival = null,
   guide = !course.open && !records.read(course.id).finish, tourMedal = null, previousFinish = null,
 } = {}, countdownMs = 3000) {
   acceptRoom = false;
@@ -530,8 +534,8 @@ function startTimeTrial({
   const line = course.open ? null : resolveGhost(ghostOptions(course), "bronze").ghost;
   startRace(createTimeTrial({
     start: performance.now() + countdownMs, course,
-    profile: { pilot: racerPilot, name: el("pilot-name").value.trim() || "Pilot" },
-  }), { course, racerPilot, targetMs, rival, line, ghost, ghostLabel, ghostSplits, guide, tourMedal, previousFinish });
+    profile: { pilot: racerPilot, setup, name: el("pilot-name").value.trim() || "Pilot" },
+  }), { course, racerPilot, setup, targetMs, rival, line, ghost, ghostLabel, ghostSplits, guide, tourMedal, previousFinish });
 }
 
 function quickRestart() {
@@ -599,10 +603,12 @@ function showResults() {
     showMissionResults();
     return;
   }
-  const current = { finish: race.result.finish, lap: bestTimedLap(race.result.lapTimes) };
+  const current = { pilot: race.result.pilot, setup: race.result.setup, finish: race.result.finish, lap: bestTimedLap(race.result.lapTimes) };
   const record = recordAtStart ? records.save(race.course.id, current) : null;
   const achievements = record ? recordAchievements(recordAtStart, current, record) : null;
   hud.showResults(race.result, record, race.practiceFinish, Boolean(race.id || race.arcade), race.course, achievements);
+  el("personal-best").querySelector("small").textContent = record?.finish ? setupLabel(record.finishBy) : "";
+  el("personal-best-lap").querySelector("small").textContent = record?.lap ? setupLabel(record.lapBy) : "";
   el("arcade-next").hidden = true;
   el("flag-report").hidden = true;
   online.finish(timeTrial && current.finish !== null ? race.submission() : null, course, current.finish);
@@ -730,7 +736,7 @@ async function enterRoom(type, code) {
   try {
     await connection.connect();
     if (acceptRoom && !el("menu").hidden && !race) {
-      if (!connection.send({ type, code, name: el("pilot-name").value, pilot, track: selectedTrack.id })) throw new Error();
+      if (!connection.send({ type, code, name: el("pilot-name").value, pilot, setup: equipment.get(pilot), track: selectedTrack.id })) throw new Error();
       el("menu-notice").textContent = "";
     }
   } catch {
@@ -761,7 +767,7 @@ el("open-controls").addEventListener("click", () => el("controls-card").showModa
 const lesson = el("boost-lesson");
 for (const button of document.querySelectorAll(".boost-help")) {
   button.addEventListener("click", () => {
-    const stats = statsForPilot(pilot);
+    const stats = statsForPilot(pilot, equipment.get(pilot));
     const maximum = stats.boostSpeed * OVERDRIVE_BOOST_FACTOR;
     el("lesson-pilot").textContent = pilots[pilot].name + " · Boost tips";
     el("coast-speed").textContent = stats.topSpeed + " u/s";
@@ -802,12 +808,12 @@ if (invite?.code) {
 } else if (invite?.course) {
   el("race-now").textContent = "Race challenge";
   el("quick-start-detail").textContent = [
-    invite.course.name, pilots[invite.pilot].name, "Target " + displayMilliseconds(invite.targetMs),
+    invite.course.name, setupLabel(invite), "Target " + displayMilliseconds(invite.targetMs),
   ].join(" · ");
 }
 el("race-now").addEventListener("click", () => {
   if (invite?.code) enterRoom("join", invite.code);
-  else if (invite?.course) startTimeTrial({ ...invite, racerPilot: invite.pilot });
+  else if (invite?.course) startTimeTrial({ ...invite, racerPilot: invite.pilot, setup: setupFor(invite.pilot, invite.setup) });
   else startTimeTrial();
 });
 el("solo").addEventListener("click", () => startTimeTrial());
@@ -828,7 +834,7 @@ const trialMenu = createTrialMenu(el, audio, {
     preferences("slipstream-track", course.id);
     showTrackMenu();
   },
-  choosePilot: selectPilot,
+  choosePilot: selectPilot, equipment, records,
   best: course => records.read(course.id).finish,
   ghosts: course => showGhostMenu(course, el("trial-ghost")),
   start: () => startTimeTrial(),
@@ -903,7 +909,7 @@ el("copy-code").addEventListener("click", async () => {
 el("copy-invite").addEventListener("click", () => shareLink("Invite to live room", { code: room.code }));
 el("share-challenge").addEventListener("click", () => {
   shareLink("Challenge a friend", {
-    course: race.course, pilot: race.result.pilot, targetMs: Math.floor(race.result.finish * 1000),
+    course: race.course, pilot: race.result.pilot, setup: race.result.setup, targetMs: Math.floor(race.result.finish * 1000),
   });
 });
 el("restart").addEventListener("click", quickRestart);
@@ -1037,7 +1043,7 @@ function frame(now) {
     if (now >= resultsAt) showResults();
     else if (recordAtStart && player.lapTimes.length > recordedLaps) {
       recordedLaps = player.lapTimes.length;
-      records.save(race.course.id, { lap: bestTimedLap(player.lapTimes) });
+      records.save(race.course.id, { pilot: player.pilot, setup: player.setup, lap: bestTimedLap(player.lapTimes) });
     }
     race.flushInputs?.(connection.send);
 

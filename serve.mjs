@@ -1,4 +1,4 @@
-import { pilotStats } from "./race/pilots.mjs";
+import { pilotStats, setupFor } from "./race/pilots.mjs";
 import { defaultTrack, getTrack } from "./race/tracks.mjs";
 import { createServer } from "node:http";
 import { randomInt, randomUUID } from "node:crypto";
@@ -65,7 +65,7 @@ function broadcast(room, message) {
 function roster(room) {
   broadcast(room, {
     type: "roster", code: room.code, host: room.host, running: Boolean(room.race), track: room.track.id,
-    players: Array.from(room.players.values(), ({ id, name, pilot }) => ({ id, name, pilot })),
+    players: Array.from(room.players.values(), ({ id, name, pilot, setup }) => ({ id, name, pilot, setup })),
   });
 }
 
@@ -133,6 +133,7 @@ sockets.on("connection", socket => {
       const room = message.type === "create" ? createRoom(track) : existing;
       player.name = typeof message.name === "string" ? message.name.trim().slice(0, 16) || "Pilot" : "Pilot";
       player.pilot = Number.isInteger(message.pilot) && message.pilot >= 0 && message.pilot < pilotStats.length ? message.pilot : 0;
+      player.setup = setupFor(player.pilot, message.setup);
       player.room = room;
       room.host ??= player.id;
       room.players.set(player.id, player);

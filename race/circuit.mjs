@@ -1,6 +1,6 @@
 import { checkCheckpoint } from "./checkpoints.mjs";
 import { chargingBridge, courseObstacleContact, FALL_DURATION, missionRespawn, updateCourseAbilities, updateJump, withinSurface } from "./mission-physics.mjs";
-import { statsForPilot } from "./pilots.mjs";
+import { statsForPilot, setupFor } from "./pilots.mjs";
 import { LAP_COUNT, recordTimingGate } from "./timing.mjs";
 import { defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
 export { LAP_COUNT } from "./timing.mjs";
@@ -21,12 +21,12 @@ const THROTTLE_RELEASE = 6 / 60;
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const angleDelta = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
-export function createRacer(pilot = 0, slot = 0, course = defaultTrack) {
+export function createRacer(pilot = 0, slot = 0, course = defaultTrack, setup) {
   const start = course.pointAt((course.gateOrigin ?? 0) - 65 - Math.floor(slot / 2) * 44);
   const offset = course.open ? 0 : slot % 2 === 0 ? -24 : 24;
   return {
     ...start, x: start.x - Math.sin(start.angle) * offset, y: start.y + Math.cos(start.angle) * offset,
-    vx: 0, vy: 0, pilot, nextGate: 0, crossed: 0, laps: 0, finish: null, eliminatedAt: null, eliminatedBy: null, elapsed: 0,
+    vx: 0, vy: 0, pilot, setup: setupFor(pilot, setup), nextGate: 0, crossed: 0, laps: 0, finish: null, eliminatedAt: null, eliminatedBy: null, elapsed: 0,
     lapStart: null, sectorStart: null, sectorTimes: [], lapTimes: [], lastSector: null,
     bestLap: null, offTrack: false, throttle: false, engineThrottle: 0,
     boosting: false, energy: .5, boostLocked: false, energyRechargeAt: 0, energyBlockedUntil: 0,
@@ -113,7 +113,7 @@ function updateSpeedPad(racer, course, elapsed) {
   const forward = racer.vx * pad.cos + racer.vy * pad.sin;
   if (forward < 110) return;
   const speed = Math.hypot(racer.vx, racer.vy);
-  const cap = statsForPilot(racer.pilot).boostSpeed * SPEED_PAD_FACTOR;
+  const cap = statsForPilot(racer.pilot, racer.setup).boostSpeed * SPEED_PAD_FACTOR;
   const multiplier = Math.max(1, Math.min(speed + 205, cap) / speed);
   racer.vx *= multiplier;
   racer.vy *= multiplier;
@@ -171,8 +171,8 @@ export function resolveShipContact(first, second, elapsed, allowElimination = tr
   const relativeSpeed = Math.hypot(velocityX, velocityY);
   const nx = distance ? deltaX / distance : relativeSpeed ? velocityX / relativeSpeed : 1;
   const ny = distance ? deltaY / distance : relativeSpeed ? velocityY / relativeSpeed : 0;
-  const firstInverseMass = 1 / statsForPilot(first.pilot).weight;
-  const secondInverseMass = 1 / statsForPilot(second.pilot).weight;
+  const firstInverseMass = 1 / statsForPilot(first.pilot, first.setup).weight;
+  const secondInverseMass = 1 / statsForPilot(second.pilot, second.setup).weight;
   const inverseMass = firstInverseMass + secondInverseMass;
   const separation = (diameter - distance + .01) / inverseMass;
   first.x -= nx * separation * firstInverseMass;
@@ -211,7 +211,7 @@ function drive(racer, input, dt, factor) {
   racer.throttle = (racer.engineThrottle > 0 || racer.boosting) && !input.brake;
   const fx = Math.cos(racer.angle);
   const fy = Math.sin(racer.angle);
-  const stats = statsForPilot(racer.pilot);
+  const stats = statsForPilot(racer.pilot, racer.setup);
   const thrust = stats.acceleration * (racer.offTrack ? 275 / 570 : 1);
   const boostThrust = racer.boosting ? stats.boostThrust * (racer.offTrack ? .45 : 1) : 0;
   const priorForward = racer.vx * fx + racer.vy * fy;

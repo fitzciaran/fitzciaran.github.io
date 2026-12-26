@@ -39,6 +39,16 @@ function board(track, owner, page = 0) {
   const me = owner ? db.prepare(ranked + " WHERE player = (SELECT id FROM pilots WHERE owner = ?)").get(...args, owner) : null;
   const ahead = me?.place > 1 ? db.prepare(ranked +
     " WHERE ms < ? ORDER BY ms DESC, player LIMIT 1").get(...args, me.ms) : null;
+  // Read equipment only for the visible results, after ranking.
+  const details = db.prepare("SELECT track, ms, pilot, json_extract(ghost, '$.setup') setup FROM runs WHERE player=? AND " +
+    (overall ? "track IN (" + active + ")" : "track=?"));
+  for (const row of overall ? rows : [...rows, me, ahead]) {
+    if (!row) continue;
+    const runs = details.all(row.player, ...args);
+    for (const run of runs) run.setup = JSON.parse(run.setup);
+    if (overall) row.runs = runs;
+    else row.setup = runs[0].setup;
+  }
   return { rows, me, ahead, page, size, total: rows[0]?.total ?? me?.total ?? 0 };
 }
 

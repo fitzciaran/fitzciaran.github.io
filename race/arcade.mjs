@@ -84,10 +84,10 @@ function driver(ship, course, difficulty) {
   };
 }
 
-export function createArcadeRace({ start, course, pilot, names, difficulty, cup, exhibition = false }) {
+export function createArcadeRace({ start, course, pilot, setup, names, difficulty, cup, exhibition = false }) {
   const field = names.map((_, slot) => {
     const index = (pilot + slot) % names.length;
-    const ship = createRacer(index, slot, course);
+    const ship = createRacer(index, slot, course, slot === 0 ? setup : undefined);
     if (cup?.id === "relay") Object.assign(ship, { energy: 1, hazardsEnabled: false });
     return Object.assign(ship, { name: names[index], knockoutProtection: exhibition || difficulty === 0 });
   });

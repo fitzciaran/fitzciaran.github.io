@@ -27,7 +27,7 @@ const wins = [
 
 const places = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 
-export function createCup(el, preferences, begin, exit) {
+export function createCup(el, preferences, equipment, begin, exit) {
   const panel = el("arcade");
   const event = el("arcade-event");
   const driver = el("arcade-pilot");
@@ -112,6 +112,9 @@ export function createCup(el, preferences, begin, exit) {
   const course = () => single || cup.courses[round];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const preview = el("grid-ship").querySelector("canvas").getContext("2d");
+  const editor = el("arcade-equipment");
+  const showEquipment = equipment.bind(editor, configure);
+  const featuredHull = () => featured === pilot && !reading ? equipment.get(pilot).hull : featured;
   function paintShip(t) {
     preview.clearRect(0, 0, 200, 120);
     preview.save();
@@ -119,7 +122,7 @@ export function createCup(el, preferences, begin, exit) {
     preview.translate(complete ? 125 : 103, 60 + Math.sin(t * 3) * 4);
     preview.rotate(roll * .09);
     preview.scale(complete ? 2.65 : 3, 3 - Math.abs(roll) * .36);
-    drawHull(preview, featured, pilots[featured].color, roll, complete, 1, t);
+    drawHull(preview, featuredHull(), pilots[featured].color, roll, complete, 1, t);
     preview.restore();
   }
 
@@ -164,7 +167,8 @@ export function createCup(el, preferences, begin, exit) {
   function paint() {
     const setup = round === 0;
     el("radio-reply").hidden = true;
-    el("arcade-setup").hidden = !setup;
+    el("arcade-setup").hidden = editor.hidden = !setup;
+    if (setup) showEquipment(pilot);
     el("bonus-progress").hidden = !setup || bonuses.every(collection.available);
     el("cup-scores").hidden = setup || reading;
     if (!setup && !reading) standings();
@@ -173,8 +177,8 @@ export function createCup(el, preferences, begin, exit) {
     const badge = el("grid-ship");
     badge.classList.toggle("champion", complete);
     badge.style.setProperty("--team", pilots[featured].color);
-    badge.title = names[featured] + " · " + hullNames[featured];
-    badge.querySelector("strong").textContent = complete ? "★ " + names[featured] : hullNames[featured];
+    badge.title = names[featured] + " · " + hullNames[featuredHull()];
+    badge.querySelector("strong").textContent = complete ? "★ " + names[featured] : hullNames[featuredHull()];
     paintShip(0);
     el("cup-route").replaceChildren(...(single ? [single] : cup.courses).map((t, i) => routeCard(t, i === round)));
     const episode = single || complete ? null : stories[cup.id][round];
@@ -239,7 +243,7 @@ export function createCup(el, preferences, begin, exit) {
     panel.close();
     preferences("slipstream-event", event.value);
     preferences("slipstream-pace", String(difficulty));
-    begin(createArcadeRace({ start: performance.now() + delay, course: course(), pilot, names, difficulty, cup }));
+    begin(createArcadeRace({ start: performance.now() + delay, course: course(), pilot, setup: equipment.get(pilot), names, difficulty, cup }));
   }
   go.onclick = () => reading ? panel.close() : complete ? open(pilot) : launch();
   function leave() {

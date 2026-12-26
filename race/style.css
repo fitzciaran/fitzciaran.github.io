@@ -248,18 +248,6 @@ h1 {
 .pilots button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #27352b; }
 .pilots canvas { width: 100%; max-width: 104px; height: auto; display: block; }
 .pilot-role { color: #bfccd3; font-size: .8rem; font-weight: 550; }
-.pilot-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .3rem .55rem;
-  padding: .52rem .65rem;
-  margin: .15rem 0 0;
-  border: 1px solid #334954;
-  border-radius: 5px;
-  background: #101d26;
-}
-.pilot-stats dt { font: 650 .85rem/1.3 "Segoe UI", sans-serif; letter-spacing: 0; color: #c6d4da; text-transform: none; }
-.pilot-stats dd { margin: .14rem 0 0; font-size: .92rem; font-weight: 700; color: #eef7f9; white-space: nowrap; }
 .pilot-check {
   position: absolute;
   top: .22rem;
@@ -317,8 +305,7 @@ h2 { font-size: clamp(1.7rem, 3.6vw, 2.7rem); margin: 0 0 .3rem; letter-spacing:
 .track-picker select { min-width: 0; }
 #pilot-line, #finish-line { font-weight: 600; line-height: 1.4; margin: .25rem 0; }
 .garage > * { grid-column: 1 / -1; }
-.garage .ship { grid-row: 4; }
-.ship summary { width: fit-content; }
+.garage #pilot-line { grid-column: 1; }
 .menu .boost-help {
   min-height: 38px;
   padding: .4rem .6rem;
@@ -327,7 +314,7 @@ h2 { font-size: clamp(1.7rem, 3.6vw, 2.7rem); margin: 0 0 .3rem; letter-spacing:
   background: #12303a;
   border-color: #376974;
 }
-.garage .boost-help { grid-column: 2; grid-row: 4; align-self: start; z-index: 1; }
+.garage .boost-help { grid-column: 2; grid-row: 3; align-self: start; z-index: 1; }
 #controls-card .boost-help { margin-top: .45rem; }
 #boost-lesson { width: min(95vw, 28rem); }
 #boost-lesson h2 { margin: .3rem 0 .8rem; }
@@ -357,7 +344,7 @@ h2 { font-size: clamp(1.7rem, 3.6vw, 2.7rem); margin: 0 0 .3rem; letter-spacing:
   .pilots .pilot-check { width: 1rem; height: 1rem; font-size: .75rem; }
 }
 @media (pointer: coarse) { .lesson-keys { display: none; } }
-.ship summary { cursor: pointer; color: #bed0d9; font-weight: 600; padding: .4rem 0; }
+
 .desktop-help { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem 1rem; margin: 0; }
 .desktop-help div { display: flex; flex-direction: column; align-items: start; gap: .3rem; }
 .desktop-help dt { font: 600 1rem/1.25 "Segoe UI", sans-serif; color: #d5e0e4; letter-spacing: normal; text-transform: none; }
@@ -727,7 +714,7 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
   .hud-feedback { row-gap: .24rem; }
 }
 @media (max-width: 430px) {
-  .pilot-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .track-picker { grid-template-columns: minmax(0, 1fr) 6.5rem; }
   .track-picker .track-records { grid-template-columns: 1fr; gap: .1rem; }
   .track-records dd { font-size: .95rem; }
@@ -1177,3 +1164,32 @@ body.menu-focus .track-title:focus-within {
 .text-entry button { padding: .25rem 0; min-width: 0; }
 .text-entry button:nth-child(n+37) { grid-column: span 2; }
 .text-entry button:last-child { grid-column: -4 / -1; color: var(--accent); }
+
+.equipment {
+  container-type: inline-size;
+  background: #0c1929; border: 1px solid #354d64; border-left: 3px solid var(--team);
+  padding: .6rem; color: #c4d6e5; text-align: left; font: 600 .84rem/1.35 "Segoe UI", sans-serif;
+}
+.parts, .tune-stats, .tune-times > div { display: grid; align-items: center; gap: .45rem; }
+.parts { grid-template-columns: 12% repeat(3,minmax(0,1fr)); }
+.parts label { min-width: 0; }
+.parts select {
+  display: block; width: 100%; min-width: 0; min-height: 36px; margin-top: .15rem;
+  font: inherit; color: white; background: #172945; border: 1px solid #57728c; padding: .25rem;
+}
+.parts canvas, #trial .parts canvas { width: 100%; height: auto; max-height: 64px; object-fit: contain; transform: none; clip-path: none; }
+.tune-stats { margin: .55rem 0 0; grid-template-columns: repeat(6,1fr); }
+.tune-stats dt { font: inherit; color: #b7c8db; text-transform: none; letter-spacing: 0; }
+.tune-stats dd { margin: 0; font-size: .96rem; color: var(--team); font-weight: 750; }
+.tune-times > div { grid-template-columns: 4rem 1fr 1fr; border-top: 1px solid #314459; margin-top: .4rem; padding-top: .3rem; }
+.tune-times b { color: white; }
+.tune-times small, #trial .tune-times small, .online-setup { display: block; color: #adc1d7; font-size: .78rem; }
+@container (max-width: 38rem) {
+  .tune-stats { grid-template-columns: repeat(3,1fr); }
+  .parts { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .parts canvas, #trial .parts canvas { display: none; }
+}
+@container (max-width: 23rem) {
+  .tune-times > div { grid-template-columns: 1fr 1fr; }
+  .tune-times b { grid-column: 1 / -1; }
+}

@@ -7,7 +7,7 @@ export function raceCountdown(elapsed) {
 }
 
 export function createTimeTrial({ start, profile, course = defaultTrack }) {
-  const player = createRacer(profile.pilot, 0, course);
+  const player = createRacer(profile.pilot, 0, course, profile.setup);
   player.name = profile.name;
   player.hazardsEnabled = false;
   const recorder = createGhostRecorder(player);
@@ -42,7 +42,7 @@ export function createTimeTrial({ start, profile, course = defaultTrack }) {
 
   return {
     submission: () => !course.open && player.finish !== null && player.finish <= 180
-      ? { track: course.id, pilot: player.pilot, inputs } : null,
+      ? { track: course.id, pilot: player.pilot, setup: player.setup, inputs } : null,
     course, advance, finishGhost: recorder.finish, checkpointTimes: recorder.splits,
     pause(now) { pausedAt ??= now; },
     resume(now) {
