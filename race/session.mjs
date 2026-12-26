@@ -11,6 +11,8 @@ export function createTimeTrial({ start, profile, course = defaultTrack }) {
   player.name = profile.name;
   player.hazardsEnabled = false;
   const recorder = createGhostRecorder(player);
+  // Only solo circuits can publish. Keep the controls, never a client-claimed result.
+  const inputs = [];
   let accumulated = 0;
   let pausedAt = null;
 
@@ -23,7 +25,13 @@ export function createTimeTrial({ start, profile, course = defaultTrack }) {
       while (accumulated >= STEP) {
         accumulated -= STEP;
         const stepElapsed = elapsed - accumulated;
-        updateRacer(player, readInput(), stepElapsed, STEP, [], course);
+        const input = readInput();
+        if (!course.open && stepElapsed <= 180 + STEP) {
+          const flags = (input.throttle ? 1 : 0) | (input.brake ? 2 : 0) | (input.boost ? 4 : 0) |
+            (input.reset ? 8 : 0) | (input.polarity ? 16 : 0);
+          inputs.push([stepElapsed, flags, input.turn ?? 0, input.aim ?? null]);
+        }
+        updateRacer(player, input, stepElapsed, STEP, [], course);
         recorder.sample(stepElapsed);
         if (raceEnded(player)) break;
       }
@@ -33,6 +41,8 @@ export function createTimeTrial({ start, profile, course = defaultTrack }) {
   }
 
   return {
+    submission: () => !course.open && player.finish !== null && player.finish <= 180
+      ? { track: course.id, pilot: player.pilot, inputs } : null,
     course, advance, finishGhost: recorder.finish, checkpointTimes: recorder.splits,
     pause(now) { pausedAt ??= now; },
     resume(now) {

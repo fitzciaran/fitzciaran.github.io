@@ -89,6 +89,37 @@ const definitions = [
     jumpLanes: [[.12, 64, 210, 112, .435]],
     polarityLanes: [[.585, 28, 155, 56, "amber"]],
   },
+  {
+    id: "halo-run", name: "Halo Run",
+    description: "Coast across the twin pads. Cut inside the long bank or run wide to recharge.",
+    radius: 112, surface: "#23344a", edge: "#79accf",
+    medalTimes: [33, 36.5, 40.5], sectorPace: [.356, .683, 1],
+    anchors: [
+      [500, 1050], [930, 1050], [1440, 1050], [1920, 1050], [2220, 925],
+      [2320, 625], [2200, 310], [1900, 175], [1630, 235], [1370, 470],
+      [1140, 510], [900, 390], [620, 175], [350, 180], [145, 395],
+      [120, 710], [240, 945],
+    ],
+    strips: [[.17, 58], [.38, 53], [.61, -48], [.88, 48]],
+    pads: [[.072, -25], [.158, -25], [.45, -24], [.665, 11], [.815, -26]],
+  },
+  {
+    id: "eclipse-crown", name: "Eclipse Crown",
+    description: "Jump right or charge left. Switch to amber at the first peak and cyan at the second.",
+    radius: 92, surface: "#382841", edge: "#bb779e",
+    medalTimes: [32.5, 37.5, 45], sectorPace: [.30, .658, 1],
+    anchors: [
+      [510, 1150], [940, 1150], [1370, 1150], [1840, 1150], [2060, 1010],
+      [2080, 775], [1870, 610], [1840, 360], [1690, 165], [1460, 180],
+      [1280, 490], [1110, 660], [930, 585], [770, 270], [560, 145],
+      [360, 245], [325, 515], [160, 725], [125, 940], [260, 1105],
+    ],
+    strips: [[.126, -43], [.32, 43], [.55, -40], [.84, 38]],
+    pads: [[.094, 39], [.455, -20], [.755, -25]],
+    jumpLanes: [[.126, 62, 218, 108, .45]],
+    polarityLanes: [[.415, -19, 170, 85, "amber"], [.713, -18, 164, 86, "cyan"]],
+    obstacles: [[.282, 61, 23], [.58, -63, 22], [.865, 63, 24]],
+  },
 ];
 
 function spline(a, b, c, d, t) {
@@ -173,7 +204,7 @@ export function buildTrack({
   const rechargeStrips = strips.map(([fraction, offset]) => featureAt(fraction, offset));
   const speedPads = pads.map(([fraction, offset]) => ({ ...featureAt(fraction, offset), length: 92, width: 48 }));
   const polarity = polarityLanes.map(([fraction, offset, length, width, polarity]) =>
-    ({ ...featureAt(fraction, offset), length, width, polarity }));
+    ({ ...featureAt(fraction, offset), progress: trackLength * fraction, length, width, polarity }));
   const barriers = obstacles.map(([fraction, offset, radius]) => ({ ...featureAt(fraction, offset), radius }));
   const ramps = jumpLanes.map(([fraction, offset, length, width, flightTime]) =>
     ({ ...featureAt(fraction, offset), progress: trackLength * fraction, start: -length / 2, end: length / 2,

@@ -1,4 +1,13 @@
+import { LAP_COUNT } from "./timing.mjs";
+
 const SETTINGS_KEY = "slipstream-audio";
+const pilotSounds = [
+  { id: "nova", engine: 152 },
+  { id: "ember", engine: 206 },
+  { id: "moss", engine: 84 },
+  { id: "violet", engine: 255 },
+];
+
 const DEFAULT_VOLUMES = { music: .36, effects: .65 };
 
 function normalizeVolume(value, fallback) {
@@ -28,11 +37,42 @@ export function createRaceAudio(preferences) {
   let nextNote = 0;
   let noteIndex = 0;
   let eventState;
+  let finalLap = false;
+
+  function selectPilot(index) {
+    if (!visible || !volumes.effects || scene !== "menu") return;
+    unlock();
+    if (!context) return;
+    const now = context.currentTime + .01;
+    const pilot = pilotSounds[index];
+    switch (pilot.id) {
+      case "nova":
+        tone(effects, now, 195, .17, .19, "triangle", 392);
+        tone(effects, now + .085, 587, .22, .15, "triangle", 784);
+        break;
+      case "ember":
+        tone(effects, now, 740, .27, .10, "sine", 554);
+        tone(effects, now + .075, 494, .37, .11, "sine", 440);
+        tone(effects, now + .095, 1760, .25, .034);
+        break;
+      case "moss":
+        for (const offset of [0, .105]) {
+          tone(effects, now + offset, 156, .16, .22, "triangle", 61);
+          noise(effects, now + offset, .1, .17, 740, "bandpass");
+        }
+        break;
+      case "violet":
+        [659, 988, 1318, 1760].forEach((pitch, i) =>
+          tone(effects, now + .045 * i, pitch, .135, .1, "sine", pitch * 1.03));
+        break;
+    }
+  }
 
   function updateMix() {
     if (!context) return;
     const now = context.currentTime;
-    music.gain.setTargetAtTime(volumes.music * (scene === "race" ? .85 : scene === "pause" ? .30 : .66), now, .07);
+    const sceneLevel = scene === "race" ? .85 : scene === "pause" ? .30 : .66;
+    music.gain.setTargetAtTime(volumes.music * sceneLevel, now, .07);
     effects.gain.setTargetAtTime(scene === "pause" ? 0 : volumes.effects * .82, now, .04);
   }
 
@@ -71,6 +111,10 @@ export function createRaceAudio(preferences) {
   const arpeggio = [null, 2, 3, null, null, 1, null, 3, null, 2, null, 1, null, 3, 2, null];
   const hz = midi => 440 * 2 ** ((midi - 69) / 12);
 
+  // Both variations stay on the main theme’s 16-step clock and chord changes.
+  const sprintLead = [2, null, null, 3, null, null, 1, null, 2, null, 3, null, null, 1, null, null];
+  const cooldown = [3, null, null, null, null, 2, null, null, null, null, 1, null, 2, null, null, null];
+
   function scheduleMusic() {
     if (!context || context.state !== "running" || !visible) return;
     const beat = scene === "race" ? .12 : .15;
@@ -84,9 +128,24 @@ export function createRaceAudio(preferences) {
         if (step === 0) {
           for (const note of chord.slice(1)) tone(music, nextNote, hz(note + 12), beat * 15, .038, "sine");
         }
-        if (bass !== null) tone(music, nextNote, hz(chord[bass]), beat * 1.4, .13, "triangle");
-        if (melody !== null) tone(music, nextNote, hz(chord[melody] + 24), beat * 2.2, .053, "triangle");
+        if (scene === "results") {
+          // Let the drums drop out for a softer reprise under the debrief.
+          if (step === 0 || step === 8) tone(music, nextNote, hz(chord[step === 0 ? 0 : 1]), beat * 9, .115, "triangle");
+          const note = cooldown[step];
+          if (note !== null) {
+            tone(music, nextNote, hz(chord[note] + 24), beat * 6, .085);
+            tone(music, nextNote + beat * 1.5, hz(chord[note] + 12), beat * 4, .048, "triangle");
+          }
+        } else {
+          if (bass !== null) tone(music, nextNote, hz(chord[bass]), beat * 1.4, .13, "triangle");
+          if (melody !== null) tone(music, nextNote, hz(chord[melody] + 24), beat * 2.2, .053, "triangle");
+        }
         if (scene === "race") {
+          if (finalLap && sprintLead[step] !== null) {
+            const pitch = hz(chord[sprintLead[step]] + 12);
+            tone(music, nextNote, pitch, beat * 3.4, .085, "triangle", pitch * 1.004);
+            tone(music, nextNote + beat, pitch * 2, beat * 2, .035);
+          }
           if ([0, 6, 8, 14].includes(step)) tone(music, nextNote, 115, .21, .24, "sine", 42);
           if (step === 4 || step === 12) noise(music, nextNote, .14, .095, 1350, "bandpass");
           if (step % 2) noise(music, nextNote, .045, .04, 6500);
@@ -138,7 +197,7 @@ export function createRaceAudio(preferences) {
     updateMix();
   }
 
-  function play(sound) {
+  function play(sound, pilot = 0) {
     if (!context || context.state !== "running" || !visible || !volumes.effects) return;
     const now = context.currentTime + .012;
     switch (sound) {
@@ -164,8 +223,9 @@ export function createRaceAudio(preferences) {
         tone(effects, now + .18, 245, .24, .19, "sine");
         break;
       case "boost":
-        noise(effects, now, .31, .13, 960, "bandpass");
-        tone(effects, now, 116, .27, .15, "triangle", 330);
+        noise(effects, now, .36, .11, 1100, "bandpass");
+        tone(effects, now, pilotSounds[pilot].engine, .32, .16, "triangle", pilotSounds[pilot].engine * 2.65);
+        tone(effects, now + .045, 104, .25, .12, "sine", 53);
         break;
       case "speed-pad":
         tone(effects, now, 290, .18, .19, "triangle", 690);
@@ -176,7 +236,8 @@ export function createRaceAudio(preferences) {
         break;
       case "landing":
         noise(effects, now, .13, .10, 510, "bandpass");
-        tone(effects, now, 180, .13, .12, "sine", 72);
+        tone(effects, now, 180, .19, .18, "sine", 56);
+        noise(effects, now + .06, .21, .065, 1800, "bandpass");
         break;
       case "charge":
         tone(effects, now, 185, .40, .22, "sine", 370);
@@ -197,6 +258,7 @@ export function createRaceAudio(preferences) {
   }
 
   function beginRace() {
+    finalLap = false;
     eventState = { countdown: "", crossed: 0, sectorAt: 0, laps: 0, impactAt: -Infinity, boosting: false,
       recharging: false, missedGate: false, pickupReady: 0, trailUntil: 0, speedPadAt: -Infinity, airborne: false };
     setScene("race");
@@ -205,6 +267,7 @@ export function createRaceAudio(preferences) {
   function updateRace(countdown, player, confirmed, ended) {
     const previous = eventState;
     if (!previous) return;
+    finalLap = !ended && confirmed.laps === LAP_COUNT - 1;
     if (countdown && countdown !== previous.countdown) play(countdown === "GO" ? "go" : "count");
     if (ended) {
       if (player.eliminatedAt !== null) play("knockout");
@@ -214,7 +277,7 @@ export function createRaceAudio(preferences) {
     else if (confirmed.laps > previous.laps) play("lap");
     else if ((confirmed.lastSector?.elapsed ?? 0) > previous.sectorAt) play("sector");
     else if (confirmed.crossed > previous.crossed) play("gate");
-    if (player.boosting && !previous.boosting) play("boost");
+    if (player.boosting && !previous.boosting) play("boost", player.pilot);
     if (player.recharging && !previous.recharging) play("charge");
     if (confirmed.speedPadAt != null && confirmed.speedPadAt > previous.speedPadAt) play("speed-pad");
     const airborne = Boolean(confirmed.jump);
@@ -230,5 +293,5 @@ export function createRaceAudio(preferences) {
     });
   }
 
-  return { volumes, unlock, setVisible, setVolume, setScene, beginRace, updateRace, play };
+  return { volumes, selectPilot, unlock, setVisible, setVolume, setScene, beginRace, updateRace, play };
 }

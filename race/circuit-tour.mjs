@@ -5,7 +5,8 @@ export function circuitTour(courses, readFinish) {
     course, best: readFinish(course.id), targets: medalTargets(course),
   }));
   let completed = 0;
-  let next = null;
+  const unplayed = standings.find(row => row.best == null);
+  let next = unplayed ? { course: unplayed.course, ...unplayed.targets[2] } : null;
   for (const index of [2, 1, 0]) {
     for (const { course, best, targets } of standings) {
       const target = targets[index];

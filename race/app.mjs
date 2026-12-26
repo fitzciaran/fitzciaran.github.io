@@ -1,3 +1,5 @@
+import { createOnlineBoards } from "./online.mjs";
+import { rankings, rivalGhost, paintRankings, chaseLabel } from "./rankings.mjs";
 import { createRaceAudio } from "./audio.mjs";
 import { OVERDRIVE_BOOST_FACTOR, PICKUP_COOLDOWN } from "./circuit.mjs";
 import { circuitTour, paintTourBoard } from "./circuit-tour.mjs";
@@ -8,7 +10,7 @@ import { inviteLink, readInvite } from "./invites.mjs";
 import { ghostOptions, resolveGhost } from "./medal-ghosts.mjs";
 import { paintMissionBoard } from "./mission-board.mjs";
 import { createMissionRecords } from "./mission-records.mjs";
-import { createFlightRun, flightMissions, flightSetId } from "./missions.mjs";
+import { createFlightRun, dragTest, flightMissions, flightSetId } from "./missions.mjs";
 import { statsForPilot } from "./pilots.mjs";
 import { drawPortrait, pilots } from "./portraits.mjs";
 import { createRenderer } from "./render.mjs";
@@ -16,7 +18,7 @@ import { createTrackRecords, recordAchievements } from "./records.mjs";
 import { connectRoom } from "./room.mjs";
 import { createNetworkRace } from "./network-race.mjs";
 import { createTimeTrial } from "./session.mjs";
-import { bestTimedLap, displayMilliseconds, displayTime, medalFor } from "./timing.mjs";
+import { bestTimedLap, displayMilliseconds, displayTime, LAP_COUNT, medalFor, medalTargets } from "./timing.mjs";
 import { defaultTrack, getTrack, tracks } from "./tracks.mjs";
 
 const el = id => document.getElementById(id);
@@ -30,7 +32,10 @@ const pauseMenu = el("pause-menu");
 const records = createTrackRecords(preferences);
 const ghostRecords = createGhostRecords(preferences);
 const missionRecords = createMissionRecords(preferences, flightSetId);
-const invite = readInvite(location.href);
+const githubPages = location.hostname.endsWith(".github.io");
+const incoming = readInvite(location.href);
+const invite = githubPages && incoming?.code ? null : incoming;
+el("open-room").hidden = githubPages;
 const trackPicker = el("track-select");
 const ghostPicker = el("ghost-select");
 const ghostChoices = new Map();
@@ -60,7 +65,20 @@ function preferences(key, value) {
   } catch { /* Racing still works without access to browser storage. */ }
 }
 
+function updateRaceSummary() {
+  if (!invite) el("quick-start-detail").textContent =
+    [pilots[pilot].name, LAP_COUNT + " laps", matchMedia("(pointer: coarse)").matches
+      ? "Drag to steer · Hold Boost" : "W thrust · A/D steer · Space boost"].join(" · ");
+}
+
 function showTrackMenu() {
+  updateRaceSummary();
+  const number = String(tracks.indexOf(selectedTrack) + 1).padStart(2, "0");
+  el("track-number").textContent = "Circuit " + number + " / " + String(tracks.length).padStart(2, "0");
+  const { x, y, width, height } = selectedTrack.bounds;
+  const preview = el("route-preview");
+  preview.setAttribute("viewBox", [x, y, width, height].join(" "));
+  preview.querySelector("polygon").setAttribute("points", selectedTrack.centerline.map(p => p.x + "," + p.y).join(" "));
   const record = records.read(selectedTrack.id);
   trackPicker.value = selectedTrack.id;
   el("game-title").textContent = selectedTrack.name;
@@ -74,14 +92,42 @@ function showTrackMenu() {
 
 const tourProgress = () => circuitTour(tracks, id => records.read(id).finish);
 
+function raceRival(course, rival) {
+  selectedTrack = course;
+  preferences("slipstream-track", course.id);
+  startTimeTrial({ course, rival, targetMs: rival.ms });
+}
+
+const online = createOnlineBoards(el, preferences, raceRival, course => {
+  selectedTrack = course;
+  preferences("slipstream-track", course.id);
+  startTimeTrial({ course });
+});
+el("open-online").onclick = () => online.open("overall");
+
+function openRanks(id) {
+  paintRankings(el("rankings"), rankings(tourProgress().standings), id, raceRival);
+}
+
 function showTourMenu() {
   const progress = tourProgress();
   const { completed, total, next } = progress;
+  const { rows, overall, finished } = rankings(progress.standings);
+  const local = rows.find(row => row.course === selectedTrack);
+  el("track-place").textContent = local.place
+    ? "Circuit #" + local.place + "   ·   " + chaseLabel(local) + " →"
+    : "View circuit rivals →";
+  el("overall-place").textContent = overall.place
+    ? "Local #" + overall.place + "  ·  " + displayMilliseconds(overall.ms)
+    : "Local rank  ·  " + finished + " / " + rows.length;
+  el("overall-detail").textContent = overall.place ? chaseLabel(overall) : "Finish every circuit to rank";
+  el("tour-progress").max = total;
+  el("tour-progress").value = completed;
   el("tour-count").textContent = completed + " / " + total;
   el("tour-target").textContent = next
     ? next.course.name + " · " + next.name + " · " + displayTime(next.time) : "All circuit medals earned";
   const button = el("tour-play");
-  button.textContent = !next ? "View medals" : completed ? "Continue tour" : "Start tour";
+  button.textContent = !next ? "View medals" : finished ? "Continue tour" : "Start tour";
   paintTourBoard(el("tour-board-rows"), progress, startTourTarget);
 }
 
@@ -92,6 +138,8 @@ function openTourBoard() {
 }
 
 function startTourTarget({ course, name, time }) {
+  selectedTrack = course;
+  preferences("slipstream-track", course.id);
   startTimeTrial({ course, targetMs: Math.round(time * 1000), tourMedal: name });
 }
 
@@ -136,8 +184,20 @@ function bindGhostMenu(getCourse, picker, preview) {
   });
 }
 
-function selectPilot(index) {
+const nextLine = pilots.map(() => 0);
+
+function selectPilot(index, announce = false) {
   pilot = index;
+  updateRaceSummary();
+  const profile = pilots[pilot];
+  const line = announce ? profile.lines[nextLine[index]] : profile.intro;
+  if (announce) {
+    audio.selectPilot(index);
+    nextLine[index] = (nextLine[index] + 1) % profile.lines.length;
+  }
+  el("pilot-line").textContent = "“" + line + "”";
+  el("pilot-line").style.color = pilots[pilot].color;
+  paintPortraits();
   pilotButtons.forEach((button, i) => button.setAttribute("aria-pressed", i === pilot));
   preferences("slipstream-pilot", String(pilot));
   const stats = statsForPilot(pilot);
@@ -149,7 +209,7 @@ function selectPilot(index) {
 
 function paintPortraits() {
   for (const [index, button] of pilotButtons.entries()) {
-    drawPortrait(button.querySelector("canvas"), index);
+    drawPortrait(button.querySelector("canvas"), index, null, index === pilot ? "pose" : "idle");
     button.querySelector(".pilot-role").textContent = pilots[index].role;
   }
 }
@@ -224,6 +284,7 @@ function showLobby() {
 }
 
 function showMenu(message = "") {
+  online.clear();
   if (pauseMenu.open) pauseMenu.close();
   acceptRoom = false;
   if (room) connection.send({ type: "leave" });
@@ -245,6 +306,7 @@ function showMenu(message = "") {
 }
 
 function startRace(session, trial) {
+  online.clear();
   if (pauseMenu.open) pauseMenu.close();
   if (shareDialog.open) shareDialog.close();
   race = session;
@@ -260,8 +322,8 @@ function startRace(session, trial) {
   el("shell").hidden = true;
   el("mission-results").hidden = true;
   const cues = [];
-  if (trial?.tourMedal) cues.push("Circuit Tour");
-  else if (trial?.targetMs) cues.push("Target " + displayMilliseconds(trial.targetMs));
+  if (trial?.tourMedal) cues.push(race.course.name);
+  else if (trial?.targetMs && !trial.rival) cues.push("Target " + displayMilliseconds(trial.targetMs));
   if (trial?.ghost) cues.push(trial.ghostLabel);
   el("ghost-label").textContent = cues.join(" · ");
   el("ghost-label").hidden = !cues.length;
@@ -269,7 +331,7 @@ function startRace(session, trial) {
   if (trial?.guide) {
     el("race-guide").textContent = matchMedia("(pointer: coarse)").matches
       ? "Drag to drive · Hold Boost"
-      : "W thrust · A/D steer · Space boost";
+      : "Hold W · A/D steer · S brake · Space boost";
   }
   hud.start(Boolean(race.id), Boolean(trial?.ghost), race.course, Boolean(setRun && race.course.open));
   audio.beginRace();
@@ -355,16 +417,19 @@ function showMissionResults() {
 }
 
 function startTimeTrial({
-  course = selectedTrack, racerPilot = pilot, targetMs = null, guide = false, tourMedal = null,
+  course = selectedTrack, racerPilot = pilot, targetMs = null, rival = null,
+  guide = !course.open && !records.read(course.id).finish, tourMedal = null, previousFinish = null,
 } = {}, countdownMs = 3000) {
   acceptRoom = false;
   const { ghost, hudLabel: ghostLabel } =
+    rival ? { ghost: rival.ghost ?? rivalGhost(course, rival), hudLabel: rival.name + " · " + displayMilliseconds(rival.ms) } :
     resolveGhost(availableGhosts(course), tourMedal?.toLowerCase() ?? selectedGhost(course));
   const ghostSplits = ghostCheckpointTimes(ghost, course);
+  const line = course.open ? null : resolveGhost(ghostOptions(course), "bronze").ghost;
   startRace(createTimeTrial({
     start: performance.now() + countdownMs, course,
     profile: { pilot: racerPilot, name: el("pilot-name").value.trim() || "Pilot" },
-  }), { course, racerPilot, targetMs, ghost, ghostLabel, ghostSplits, guide, tourMedal });
+  }), { course, racerPilot, targetMs, rival, line, ghost, ghostLabel, ghostSplits, guide, tourMedal, previousFinish });
 }
 
 function quickRestart() {
@@ -373,7 +438,9 @@ function quickRestart() {
     if (setRun?.stageCleared) return;
     if (setRun && !race.result) setRun.countAttempt(missionElapsed);
     startMission(race.course, 1000);
-  } else if (timeTrial) startTimeTrial(timeTrial, 1000);
+  } else if (timeTrial) {
+    startTimeTrial({ ...timeTrial, previousFinish: race.result?.finish ?? timeTrial.previousFinish }, 1000);
+  }
 }
 
 function pauseTrial() {
@@ -406,6 +473,7 @@ function updateReplay() {
 function showResults() {
   resultsAt = Infinity;
   const { course } = race;
+  audio.setScene("results");
   if (timeTrial && race.result.finish !== null) {
     ghostRecords.save(course.id, race.finishGhost());
   }
@@ -419,10 +487,52 @@ function showResults() {
   const record = recordAtStart ? records.save(race.course.id, current) : null;
   const achievements = record ? recordAchievements(recordAtStart, current, record) : null;
   hud.showResults(race.result, record, race.practiceFinish, Boolean(race.id), race.course, achievements);
+  online.finish(timeTrial && current.finish !== null ? race.submission() : null, course, current.finish);
   el("share-challenge").hidden = !timeTrial || current.finish === null;
+  const previous = el("previous-gap");
+  previous.hidden = timeTrial?.previousFinish == null || current.finish === null;
+  if (!previous.hidden) {
+    const delta = Math.floor(current.finish * 1000) - Math.floor(timeTrial.previousFinish * 1000);
+    previous.dataset.delta = delta < 0 ? "ahead" : delta > 0 ? "behind" : "";
+    previous.textContent = delta === 0 ? "Matched last run" :
+      (Math.abs(delta) / 1000).toFixed(3) + " s " + (delta < 0 ? "faster" : "slower") + " than last run";
+  }
   const challenge = el("challenge-result");
   const tourNext = el("tour-next");
+  const tour = timeTrial ? tourProgress() : null;
   tourNext.hidden = true;
+  el("finish-clock").textContent = current.finish === null ? "" : displayTime(current.finish);
+  el("results").classList.remove("milestone");
+  const chase = el("chase-next");
+  chase.hidden = true;
+  el("result-rank").hidden = !tour || current.finish === null;
+  if (!el("result-rank").hidden) {
+    const { rows, overall, finished } = rankings(tour.standings);
+    const previousBoard = rankings(tour.standings.map(row => row.course === course
+      ? { ...row, best: recordAtStart.finish } : row));
+    const local = rows.find(row => row.course === course);
+    const old = previousBoard.rows.find(row => row.course === course);
+    const gained = old.place ? old.place - local.place : 0;
+    const promoted = previousBoard.overall.place ? previousBoard.overall.place - overall.place : 0;
+    const unlocked = overall.place && !previousBoard.overall.place;
+    const cleanSweep = !tour.next && (recordAtStart.finish ?? Infinity) > course.medalTimes[0];
+    const champion = overall.place === 1 && previousBoard.overall.place !== 1;
+    if (unlocked || cleanSweep || champion) {
+      el("results").classList.add("milestone");
+      el("results-title").textContent = champion ? "Local champion" : cleanSweep ? "All gold!" : "Local rank unlocked";
+    }
+    el("result-place").textContent = "Circuit #" + local.place + (gained > 0 ? "  ↑" + gained : "") +
+      (overall.place ? "   ·   Local overall #" + overall.place + (promoted > 0 ? "  ↑" + promoted : "") :
+        "   ·   " + finished + " / " + rows.length + " circuits");
+    el("result-detail").textContent = overall.place
+      ? displayMilliseconds(overall.ms) + " total · " + chaseLabel(overall) : chaseLabel(local);
+    if (local.next) {
+      chase.hidden = false;
+      chase.textContent = "Race #" + (local.place - 1) + " · " + local.next.name + " · " + displayMilliseconds(local.next.ms);
+      chase.onclick = () => raceRival(course, local.next);
+    }
+    tourNext.hidden = !tour.next || tour.next.course === course;
+  }
   challenge.hidden = !timeTrial?.targetMs;
   if (timeTrial?.targetMs) {
     const { targetMs } = timeTrial;
@@ -432,15 +542,37 @@ function showResults() {
     const split = delta ? " · " + (Math.abs(delta) / 1000).toFixed(3) + " s " + (delta < 0 ? "ahead" : "behind") : "";
     if (timeTrial.tourMedal) {
       const passed = current.finish !== null && current.finish <= targetMs / 1000;
-      const { next, completed, total } = tourProgress();
+      const { next, completed, total } = tour;
       challenge.textContent = passed
         ? next ? medalFor(current.finish, course) + " earned · Tour " + completed + " / " + total : "Circuit Tour complete · All medals earned"
         : timeTrial.tourMedal + " target " + displayMilliseconds(targetMs) + split;
-      tourNext.textContent = next ? next.course.name + " · " + next.name : "View tour medals";
-      tourNext.hidden = !passed;
+      if (passed) tourNext.hidden = false;
+    } else if (timeTrial.rival) {
+      challenge.textContent = timeTrial.rival.name + " · " + displayMilliseconds(targetMs) + (delta === 0 ? " · Matched" : split);
     } else challenge.textContent = outcome + " · Target " + displayMilliseconds(targetMs) + split;
   }
-  el("again").classList.toggle("primary", tourNext.hidden);
+  const profile = pilots[race.result.pilot];
+  const reaction = current.finish === null ? "out" : achievements?.race ? "record" : "retry";
+  const line = profile[reaction];
+  el("finish-line").textContent = profile.name + "  ·  “" + line + "”";
+  el("finish-line").style.color = profile.color;
+  const goal = el("next-goal");
+  goal.hidden = !record || current.finish === null || Boolean(timeTrial?.targetMs);
+  if (!goal.hidden) {
+    const target = medalTargets(course).reverse().find(t => t.time < record.finish);
+    const time = target?.time ?? record.finish;
+    const gapMs = Math.max(1, Math.floor(current.finish * 1000) - Math.floor(time * 1000));
+    const label = target ? target.name : "Personal best";
+    goal.textContent = label + " · " + displayTime(time) +
+      (current.finish > time ? " · Find " + (gapMs / 1000).toFixed(3) + " s" : " · Gold secured");
+    if (medalFor(current.finish, course)) tourNext.hidden = false;
+  }
+  if (!tourNext.hidden) {
+    const { next } = tour;
+    tourNext.textContent = next ? "Tour · " + next.course.name + " · " + next.name : "View tour medals";
+  }
+  el("again").classList.toggle("primary", tourNext.hidden || !timeTrial?.tourMedal);
+  tourNext.classList.toggle("primary", Boolean(timeTrial?.tourMedal));
   if (achievements?.race || achievements?.lap) audio.play("record");
   else if (race.result.finish !== null) audio.play("finish");
   updateReplay();
@@ -448,6 +580,7 @@ function showResults() {
 
 async function enterRoom(type, code) {
   if (busy) return;
+  el("room-options").close();
   busy = true;
   acceptRoom = true;
   el("menu-notice").textContent = "Connecting to the race server…";
@@ -474,12 +607,40 @@ trackPicker.addEventListener("change", () => {
   preferences("slipstream-track", selectedTrack.id);
   showTrackMenu();
 });
+for (const [id, direction] of [["previous-track", -1], ["next-track", 1]]) {
+  el(id).addEventListener("click", () => {
+    trackPicker.selectedIndex = (trackPicker.selectedIndex + direction + tracks.length) % tracks.length;
+    trackPicker.dispatchEvent(new Event("change"));
+  });
+}
+el("open-room").addEventListener("click", () => el("room-options").showModal());
+el("open-controls").addEventListener("click", () => el("controls-card").showModal());
+const lesson = el("boost-lesson");
+for (const button of document.querySelectorAll(".boost-help")) {
+  button.addEventListener("click", () => {
+    const stats = statsForPilot(pilot);
+    const maximum = stats.boostSpeed * OVERDRIVE_BOOST_FACTOR;
+    el("lesson-pilot").textContent = pilots[pilot].name + " · Boost tips";
+    el("coast-speed").textContent = stats.topSpeed + " u/s";
+    for (const [id, speed] of [["normal", stats.topSpeed], ["both", stats.boostSpeed], ["boost", maximum]]) {
+      const limit = el("limit-" + id);
+      limit.textContent = Math.round(speed) + " u/s";
+      limit.parentElement.style.setProperty("--limit", (100 * speed / maximum) + "%");
+    }
+    lesson.showModal();
+  });
+}
+el("try-drag").addEventListener("click", () => {
+  lesson.close();
+  el("controls-card").close();
+  startMission(dragTest);
+});
+el("solo").hidden = !invite;
 bindGhostMenu(() => selectedTrack, ghostPicker, el("ghost-preview"));
-paintPortraits();
 window.addEventListener("resize", paintPortraits);
 const savedPilot = Number(preferences("slipstream-pilot"));
 selectPilot(pilots[savedPilot] ? savedPilot : 0);
-for (const [index, button] of pilotButtons.entries()) button.addEventListener("click", () => selectPilot(index));
+for (const [index, button] of pilotButtons.entries()) button.addEventListener("click", () => selectPilot(index, true));
 el("pilot-name").value = preferences("slipstream-name") ?? "";
 el("pilot-name").addEventListener("input", () => preferences("slipstream-name", el("pilot-name").value));
 if (invite?.code) {
@@ -495,9 +656,12 @@ if (invite?.code) {
 el("race-now").addEventListener("click", () => {
   if (invite?.code) enterRoom("join", invite.code);
   else if (invite?.course) startTimeTrial({ ...invite, racerPilot: invite.pilot });
-  else startTimeTrial({ course: defaultTrack, racerPilot: 0, guide: true });
+  else startTimeTrial();
 });
 el("solo").addEventListener("click", () => startTimeTrial());
+el("open-ranks").onclick = () => openRanks();
+el("track-place").onclick = () => openRanks(selectedTrack.id);
+el("result-rank").onclick = () => openRanks(race.course.id);
 el("tour-play").addEventListener("click", startTour);
 el("tour-next").addEventListener("click", startTour);
 el("open-missions").addEventListener("click", showMissionBoard);
@@ -513,11 +677,13 @@ el("mission-next").addEventListener("click", () => {
 });
 el("mission-retry").addEventListener("click", quickRestart);
 el("host").addEventListener("click", () => enterRoom("create"));
+el("room-code").addEventListener("input", event => event.target.setCustomValidity(""));
 el("join-form").addEventListener("submit", event => {
   event.preventDefault();
   const code = el("room-code").value.trim().toUpperCase();
-  if (!/^[A-Z2-9]{5}$/.test(code)) {
-    el("menu-notice").textContent = "Enter the five-character room code.";
+  if (!/^[A-HJ-NP-Z2-9]{5}$/.test(code)) {
+    el("room-code").setCustomValidity("Use five letters or digits, excluding I, O, 0 and 1.");
+    el("room-code").reportValidity();
     return;
   }
   enterRoom("join", code);
@@ -573,6 +739,12 @@ for (const button of document.querySelectorAll("[data-leave]")) {
   button.addEventListener("click", () => race?.course.open ? showMissionBoard() : showMenu());
 }
 window.addEventListener("keydown", event => {
+  if (settings.open || shareDialog.open || el("rankings").open || el("online").open) return;
+  if (!race && !room && !event.repeat && event.code === "Enter" &&
+      event.target === document.body && !el("menu").hidden && !document.querySelector("dialog[open]")) {
+    el("race-now").click();
+    return;
+  }
   if (pauseMenu.open) {
     if (event.code === "Escape") {
       event.preventDefault();
@@ -580,7 +752,6 @@ window.addEventListener("keydown", event => {
     }
     return;
   }
-  if (settings.open || shareDialog.open) return;
   if (event.code === "Escape" && (race || room)) {
     if (event.repeat) return;
     event.preventDefault();
@@ -600,15 +771,21 @@ window.addEventListener("keydown", event => {
   }
 });
 
+const guideMode = el("guide-mode");
+const savedGuide = preferences("slipstream-guide");
+if (["always", "off"].includes(savedGuide)) guideMode.value = savedGuide;
+guideMode.onchange = () => preferences("slipstream-guide", guideMode.value);
+
 for (const button of document.querySelectorAll("[data-audio-settings]")) {
   button.addEventListener("click", () => {
     controls.enable(false);
-    el("settings-race-note").hidden = !race;
+    if (race?.pause && !race.result) pauseTrial();
+    el("settings-race-note").hidden = !race?.id || Boolean(race.result);
     settings.showModal();
   });
 }
 settings.addEventListener("close", () => {
-  controls.enable(Boolean(race && !race.result));
+  controls.enable(Boolean(race && !race.result && !pauseMenu.open));
 });
 for (const channel of ["music", "effects"]) {
   const slider = el(channel + "-volume");
@@ -623,7 +800,10 @@ for (const channel of ["music", "effects"]) {
 }
 window.addEventListener("click", audio.unlock);
 window.addEventListener("keydown", audio.unlock);
-document.addEventListener("visibilitychange", () => audio.setVisible(!document.hidden));
+document.addEventListener("visibilitychange", () => {
+  audio.setVisible(!document.hidden);
+  if (document.hidden && race?.pause && !race.result && !settings.open) pauseTrial();
+});
 
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));
@@ -635,7 +815,9 @@ function frame(now) {
     const visibleCountdown = player.eliminatedAt === null ? countdown : "";
     if (timeTrial?.guide) {
       const guide = el("race-guide");
-      if (player.recharging || player.laps || justEnded) guide.hidden = true;
+      if (player.recharging || player.laps || justEnded || (elapsed > 4 && player.crossed)) guide.hidden = true;
+      else if (!guide.hidden && race.course.zones.length && elapsed > .4)
+        guide.textContent = matchMedia("(pointer: coarse)").matches ? "Tap Switch to match lane colour" : "Q · Match lane colour";
       else if (!guide.hidden && player.boosting && guide.textContent !== rechargeGuide) guide.textContent = rechargeGuide;
     }
     hud.countdown(visibleCountdown);
@@ -659,12 +841,14 @@ function frame(now) {
       el("ghost-label").append(" · Finished");
     }
     const pickupAge = audioPlayer.pickupReady ? elapsed - audioPlayer.pickupReady + PICKUP_COOLDOWN : Infinity;
-    renderer.draw(now, renderPlayer, rivals, elapsed, paused ? 0 : dt, ghost, pickupAge);
+    const showLine = !race.result && (guideMode.value === "always" ||
+      (guideMode.value === "auto" && !recordAtStart?.finish));
+    renderer.draw(now, renderPlayer, rivals, elapsed, paused ? 0 : dt, ghost, pickupAge, showLine && timeTrial?.line);
     if (now - lastHud >= 80) {
       const ghostGap = timeTrial?.ghost ? checkpointGap(timeTrial.ghostSplits, player) : null;
       const runTime = setRun && race.course.open ? setRun.time + (race.result ? 0 : elapsed) : null;
-      hud.update({ player, rivals, elapsed, multiplayer: Boolean(race.id), connectionNotice: raceMessage, referenceLap: recordAtStart?.lap ?? null, now: elapsed * 1000, course: race.course, pickupAge, ghostGap, runTime });
-      renderer.drawMap(renderPlayer, rivals);
+      hud.update({ player, rivals, elapsed, multiplayer: Boolean(race.id), connectionNotice: raceMessage, referenceLap: recordAtStart?.lap ?? null, now: elapsed * 1000, course: race.course, pickupAge, ghostGap, runTime, ghostTimes: timeTrial?.ghostSplits });
+      renderer.drawMap(renderPlayer, rivals, ghost);
       lastHud = now;
     }
   } else {

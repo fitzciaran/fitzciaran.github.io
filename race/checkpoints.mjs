@@ -78,3 +78,11 @@ export function checkCheckpoint(racer, previousX, previousY, nearest, course, tr
   if (previous.progress >= gateDistance || progress < gateDistance) return null;
   return (gateDistance - previous.progress) / advance;
 }
+
+export function movingBackwards(player, course) {
+  if (player.missedGate || player.fall || player.jump || player.elapsed < player.recoveryUntil) return false;
+  const distance = player.gateProbe?.progress ?? player.progress;
+  const { angle } = course.pointAt(distance);
+  const forward = player.vx * Math.cos(angle) + player.vy * Math.sin(angle);
+  return forward < -Math.max(65, Math.hypot(player.vx, player.vy) * .55);
+}

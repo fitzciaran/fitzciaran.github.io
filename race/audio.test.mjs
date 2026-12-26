@@ -15,7 +15,7 @@ test("audio volumes are independent, persist at zero, and validate saved values"
   assert.deepEqual(readAudioSettings(preferences), { music: .36, effects: .65 });
 });
 
-test("strip entry and confirmed trail pickups play distinct cues once per event", t => {
+function setupAudio(t) {
   const pitches = [];
   const node = {
     connect: () => node,
@@ -26,6 +26,8 @@ test("strip entry and confirmed trail pickups play distinct cues once per event"
     currentTime = 0;
     sampleRate = 1;
     createGain() { return node; }
+    createBiquadFilter() { return { ...node, frequency: {} }; }
+    createBufferSource() { return { ...node, start() {}, stop() {} }; }
     createDynamicsCompressor() { return node; }
     createBuffer() { return { getChannelData: () => new Float32Array(1) }; }
     createOscillator() {
@@ -38,6 +40,28 @@ test("strip entry and confirmed trail pickups play distinct cues once per event"
   globalThis.window = { AudioContext: SilentAudioContext, setInterval() {} };
   t.after(() => { delete globalThis.window; });
   const audio = createRaceAudio(() => null);
+  return { audio, pitches };
+}
+
+test("pilot sound effects are distinct and respect mute and race state", t => {
+  const { audio, pitches } = setupAudio(t);
+  const signatures = new Set();
+  for (let pilot = 0; pilot < 4; pilot++) {
+    audio.selectPilot(pilot);
+    assert.ok(pitches.length);
+    signatures.add(pitches.splice(0).join(","));
+  }
+  assert.equal(signatures.size, 4);
+  audio.setVolume("effects", 0);
+  audio.selectPilot(0);
+  audio.setVolume("effects", .5);
+  audio.beginRace();
+  audio.selectPilot(1);
+  assert.deepEqual(pitches, []);
+});
+
+test("strip entry and confirmed trail pickups play distinct cues once per event", t => {
+  const { audio, pitches } = setupAudio(t);
   audio.unlock();
   audio.beginRace();
   const confirmed = createRacer();

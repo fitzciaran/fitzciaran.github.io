@@ -4,45 +4,73 @@ const outline = "#211a25";
 
 const profiles = [
   {
-    name: "Nova", role: "Test pilot", color: "#dcfa81", suit: "#40583b", light: "#ffbc60", shade: "#ca541e", greens: "#92c85c",
-    leaves: "M74 41 Q55 27 50 13 Q66 14 78 29 Q70 12 83 3 Q93 13 87 31 Q102 13 117 18 Q107 33 94 42Z",
+    lines: ["Watch this! No, seriously, watch!", "Last one home buys breakfast!", "Oh yeah! We’re going for gold!"],
+    intro: "Last one home buys breakfast. I’m starving.",
+    record: "Did you see that? Tell me you got it!",
+    retry: "I can take that turn tighter. Again!",
+    out: "Ouch! Yeah, that one’s on me.",
+    name: "Nova", role: "Ace", color: "#dcfa81", suit: "#40583b", light: "#ffbc60", shade: "#ca541e", greens: "#92c85c",
+    leaves: "M67 42 L32 28 L56 26 L35 7 Q70 9 78 24 L72 3 Q94 6 95 27 L115 13 L104 40Z",
     jacket: "M14 126 L29 103 Q47 91 70 93 L102 92 Q128 94 144 112 L155 126Z",
     face: "M51 59 Q49 36 74 32 Q95 27 113 37 Q123 44 119 67 Q115 84 98 106 Q92 116 84 111 Q68 100 59 80Z",
     collar: "M43 103 L64 96 L81 111 L70 125Z M105 96 L130 106 L111 125 L93 113Z",
     eyes: [[72, 59, 7, 6, -.12], [100, 58, 7.6, 6.3, .1]],
-    brows: "M63 51 Q70 45 79 49 M92 48 Q100 44 108 50",
-    mouth: "M71 78 Q86 84 103 76 Q94 91 82 88 Q75 86 71 78Z",
+    brows: "M60 46 Q71 46 80 52 M92 51 Q102 42 112 44",
+    mouth: "M67 76 Q83 82 108 72 Q100 94 84 92 Q74 89 67 76Z",
     boostMouth: "M74 76 Q84 80 101 74 Q103 86 91 93 Q78 91 74 76Z",
     boostBrows: "M63 51 Q71 44 79 52 M91 51 Q99 44 108 51",
-    teeth: ["#fff4c9", "M75 80 Q88 84 99 78 Q94 84 83 84Z"],
+    teeth: ["#fff4c9", "M70 78 Q85 83 105 75 Q96 86 78 85Z"],
     details: [
+      ["#bd3329", "M50 104 L12 88 L29 103 L2 106 L48 117 L79 126 L113 109 L111 99 L85 113Z"],
+      ["#ffca54", "M40 105 L70 115 L82 124 L54 116Z M120 100 L125 105 L120 110 L115 105Z"],
       ["#a14b2d", "M58 68 L64 70 L59 71Z M108 69 L116 66 L111 71Z M81 95 L87 97 L83 98Z"],
       ["#b8dd7c", "M28 115 L35 106 L49 104 L44 111Z M121 114 L130 113 L138 118 L129 119Z"],
     ],
   },
   {
-    name: "Ember", role: "Showboat", color: "#ff9d77", suit: "#622e44", light: "#ffad7a", shade: "#c94c49", greens: "#757d51",
-    leaves: "M64 45 Q43 41 36 29 Q55 34 53 18 Q68 21 74 31 Q74 11 93 8 Q100 15 93 29 Q114 13 133 27 Q117 27 107 42 L92 51Z",
-    jacket: "M9 126 Q24 109 53 99 L68 93 L100 90 Q133 95 153 112 L161 126Z",
-    face: "M55 53 Q66 29 98 33 Q116 37 119 57 Q124 74 109 88 L93 110 Q86 119 80 107 L64 83 Q52 71 55 53Z",
-    collar: "M44 102 L68 93 Q69 112 82 126 L66 126Z M108 95 L128 103 L108 126 L91 126Z",
-    eyes: [[73, 61, 7, 3.8, .13], [102, 58, 8, 3.5, -.18]],
-    brows: "M65 54 Q72 49 81 53 M93 52 Q103 43 111 48",
-    mouth: "M75 81 Q82 78 88 81 Q96 78 105 76 Q96 90 86 87 Q79 87 75 81Z",
-    boostMouth: "M73 83 Q83 79 91 82 Q103 77 107 73 Q107 84 95 91 L85 90 Q75 89 73 83Z",
-    boostBrows: "M65 55 Q73 49 81 54 M93 48 Q103 39 112 46",
-    teeth: ["#ffe1b0", "M81 82 Q95 82 101 78 Q94 84 87 85Z"],
+    lines: ["Try to keep up, darling.", "Miss me already?", "You go first. I insist."],
+    intro: "By all means, darling. Take the lead for a while.",
+    record: "Oh, was that your record?",
+    retry: "One more dance?",
+    out: "Our little secret. Agreed?",
+    name: "Ember", role: "Siren", color: "#ff9d77", suit: "#24172f", light: "#ffce99", shade: "#db5e4a", greens: "#821632",
+    leaves: "M24 111 Q9 92 28 69 Q14 30 53 21 C66 -2 101 -3 113 16 Q143 14 141 55 Q134 81 160 88 Q153 105 126 103 L87 114Z",
+    jacket: "M4 126 Q23 98 60 99 L76 89 L103 90 L110 98 Q146 98 165 126Z",
+    face: "M49 54 Q57 21 94 23 Q126 24 125 53 L119 72 Q111 90 91 105 Q86 109 78 102 L53 80Z",
+    collar: "M8 126 L43 109 L30 80 Q56 85 82 115 L94 126Z M96 126 Q110 94 156 77 L132 108 L161 126Z",
+    eyes: [[69, 57, 9, 4, .18], [104, 55, 10, 4.6, -.21]],
+    brows: "M56 45 Q68 39 80 49 M92 47 Q110 34 119 42",
+    mouth: "M71 79 Q80 77 84 75 L89 77 Q99 72 107 71 Q96 84 87 85 Q79 85 71 79Z",
+    boostMouth: "M71 78 Q82 75 88 77 Q98 73 106 70 Q99 88 88 88 Q77 87 71 78Z",
+    boostBrows: "M56 42 Q67 41 80 48 M93 48 Q105 35 118 39",
+    teeth: ["#ff9694", "M81 81 Q89 80 99 76 Q90 83 81 81Z"],
     details: [
-      ["#371d30", "M64 60 L59 55 L67 57 Q74 55 80 60 Q71 57 64 60Z M94 58 Q104 53 110 55 L116 50 L111 57 Q106 55 94 58Z"],
-      ["#ec7278", "M102 68 Q113 65 115 68 Q110 73 103 71Z"],
+      ["#522139", "M94 54 Q102 44 116 46 L127 40 L118 53 L113 56 Q110 47 94 54Z M96 52 Q110 48 121 39 L117 49Z"],
+      ["#260f28", "M92 55 Q102 47 115 48 L126 43 L113 55 Q111 49 92 55Z M96 58 Q106 60 114 54 Q111 61 96 58Z"],
+      ["#ef786c", "M100 65 L120 58 L112 68Z"],
+      ["#8c3945", "M88 60 L84 69 L92 69 L89 67Z"],
+      ["#47112b", "M96 15 C125 6 152 35 135 64 Q127 79 150 80 Q114 91 120 60 Q130 32 96 15Z"],
+      ["#d14349", "M105 17 Q144 16 134 53 Q133 26 105 17Z"],
+      ["#4b1029", "M102 18 Q71 0 41 25 Q15 41 34 70 C48 88 32 104 10 96 Q25 119 56 110 Q79 100 65 79 Q60 68 82 50Z"],
+      ["#a11937", "M111 20 C91 -7 36 8 33 40 Q29 54 43 72 Q51 89 34 100 Q58 100 59 80 Q60 67 79 58 Q106 45 111 20Z"],
+      ["#e13840", "M111 20 Q83 13 58 42 Q54 50 46 69 Q71 48 83 47 Q105 38 111 20Z"],
+      ["#ff8463", "M43 42 Q49 13 91 15 Q65 18 43 42Z M68 45 Q84 25 104 25 L91 31Z"],
+      ["#351128", "M73 99 L88 106 L103 98 L101 107 L88 114 L74 107Z"],
+      ["#ffd285", "M32 108 L70 121 L62 126Z M110 123 L146 93 L128 114Z M87 103 L94 110 L87 121 L80 110Z"],
+      ["#dc1e40", "M87 106 L91 110 L87 117 L83 110Z"],
     ],
     jewelry: true,
   },
   {
+    lines: ["Hear that rattle? That’s character.", "Brakes? In my day, we had a parachute!", "Move over, son. I’ll drive."],
+    intro: "I flew this heap before they put the brakes in.",
+    record: "Not bad for a rust bucket.",
+    retry: "Nearly. Give her another go.",
+    out: "Fetch the spanner. The big one.",
     name: "Moss", role: "Veteran", color: "#76e3dc", suit: "#355454", light: "#e39d51", shade: "#994729", greens: "#61897c",
     leaves: "M60 43 Q45 36 42 21 L63 28 L62 13 L77 28 L80 9 L92 25 L100 14 L101 34 L116 24 Q114 40 103 49Z",
     jacket: "M9 126 L16 112 L33 98 L59 95 L72 89 L110 90 L136 100 L154 110 L162 126Z",
-    face: "M50 48 L60 36 Q81 27 107 35 L119 47 L115 73 Q111 88 99 106 L89 114 L79 108 L67 94 L59 79 L52 70Z",
+    face: "M43 48 L56 32 Q81 22 112 34 L125 47 L122 78 L110 107 L91 117 L67 108 L50 81Z",
     collar: "M43 100 L60 94 L74 108 L75 126 L53 124Z M111 95 L127 100 L117 123 L98 125 L98 110Z",
     eyes: [[99, 59, 8, 4.2, .07]],
     brows: "M91 52 L101 49 L110 53 M90 65 Q99 69 107 65",
@@ -50,15 +78,22 @@ const profiles = [
     boostMouth: "M72 89 Q85 84 102 88 Q100 98 89 98 Q78 98 72 89Z",
     boostBrows: "M89 50 L101 53 L110 49 M91 65 Q99 68 107 64",
     details: [
-      ["#302a30", "M51 48 L118 65 L118 70 L52 54Z M58 58 Q68 53 79 59 L81 67 L71 75 Q61 73 57 65Z"],
+      ["#302a30", "M44 44 L80 54 L120 30 L124 37 L81 61 L44 52Z M51 53 Q66 47 82 56 L82 68 L70 77 Q54 75 51 62Z"],
       ["#64878a", "M59 61 Q68 56 78 61 L77 62 Q67 60 60 64Z"],
-      ["#ece1c5", "M66 81 Q77 75 86 79 Q96 75 106 80 L107 85 Q97 83 89 86 L86 84 L81 87 Q72 84 65 86Z"],
+      ["#ece1c5", "M50 71 L64 84 L72 82 L68 95 L80 91 L87 100 L98 94 L109 97 L120 74 L118 97 L110 94 L109 110 L103 107 L90 122 L82 114 L79 119 L61 102 L57 106Z"],
+      ["#fff2d2", "M87 77 Q72 71 61 81 L47 79 Q51 91 67 91 L61 95 Q81 94 87 83 Q95 91 111 90 L107 87 Q120 89 128 76 L114 80 Q98 71 87 77Z M87 50 Q98 39 116 44 L109 50 L114 52 L93 55Z"],
+      ["#774330", "M72 36 L101 34 L87 38Z M74 41 L95 39 L85 43Z M110 59 L119 56 L112 62Z M111 64 L120 68 L111 67Z"],
       ["#f3c291", "M111 72 L104 83 L109 80 L113 72Z M105 73 L113 77 L114 75 L106 71Z M79 99 L84 102 L85 100 L80 97Z"],
       ["#a7b39b", "M22 111 L31 104 L41 103 L35 111Z M27 116 L33 113 L40 113 L37 118Z"],
     ],
   },
   {
-    name: "Violet", role: "Fleet rookie", color: "#bcb0ff", suit: "#4d467b", light: "#ffbf79", shade: "#b95139", greens: "#82a86e",
+    lines: ["Oh! Oh, pick me!", "Can we go upside down?", "I’ve read the manual. Twice!"],
+    intro: "I read the manual twice. Can we go upside down?",
+    record: "Wait, that’s MY time?!",
+    retry: "Okay, okay… I’ve got it now!",
+    out: "I think that bit was important.",
+    name: "Violet", role: "Rookie", color: "#bcb0ff", suit: "#4d467b", light: "#ffbf79", shade: "#b95139", greens: "#82a86e",
     leaves: "M67 43 Q55 26 37 31 Q39 20 55 20 L47 11 Q65 10 72 26 Q71 12 84 8 Q91 15 86 29 Q99 10 119 13 L112 22 Q129 18 137 29 Q119 32 107 44Z",
     longLeaves: "M61 25 Q37 21 26 43 Q18 62 32 78 Q42 91 17 110 Q44 109 48 96 Q51 87 43 75 Q40 66 49 53 Q58 44 61 25Z M110 25 Q138 27 143 48 Q147 62 135 77 Q124 92 153 107 Q127 111 116 95 Q110 85 120 73 Q129 58 114 46Z",
     jacket: "M13 126 Q24 108 52 102 L67 91 L107 91 L121 98 Q147 102 156 126Z",
@@ -124,12 +159,12 @@ function drawEyes(ctx, pilot, eyeScale, look, mood) {
       ctx.stroke();
       continue;
     }
-    const openness = mood === "scrape" && index === 0 ? .13 : eyeScale;
+    const openness = mood === "scrape" && index === (pilot.jewelry ? 1 : 0) ? .13 : eyeScale;
     const lid = Math.max(.8, ry * openness);
     ellipse(ctx, x, y, rx + 1.5, lid + 1.25, outline, tilt);
     if (openness > .25) {
       ellipse(ctx, x, y, rx, lid, "#fff2cf", tilt);
-      ellipse(ctx, x + look, y + .3, Math.min(3.1, rx / 2), lid * .91, "#3b5959");
+      ellipse(ctx, x + look, y + .3, Math.min(3.7, rx / 2), lid * .95, pilot.jewelry ? "#058578" : "#3b5959");
       ellipse(ctx, x + look + .45, y + .55, 1.6, lid * .65, "#161820");
       ellipse(ctx, x + look - .65, y - .65, .85, .85, "#fff9ed");
     }
@@ -140,14 +175,16 @@ function drawEyes(ctx, pilot, eyeScale, look, mood) {
   ctx.stroke(mood === "boost" ? pilot.boostBrows : pilot.brows);
 }
 
+const pendant = pathShape("M121 69 L129 80 L121 95 L113 80Z");
+const ruby = pathShape("M121 73 L126 80 L121 90 L116 80Z");
+
 function drawAccessories(ctx, pilot) {
   if (pilot.jewelry) {
-    ctx.strokeStyle = "#efc781";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(112, 79, 4.5, 7, -.17, 0, Math.PI * 2);
-    ctx.stroke();
-    ellipse(ctx, 105, 69, 1, 1, "#682342");
+    ellipse(ctx, 121, 68, 3, 3, "#ffe099");
+    fill(ctx, pendant, "#ffd584", 1.5);
+    fill(ctx, ruby, "#e8274e");
+    ellipse(ctx, 119, 79, 1.3, 3, "#ffe9d0", .35);
+    ellipse(ctx, 108, 66, 2, 2, "#47112b");
   }
   if (pilot.goggles) {
     ellipse(ctx, 69, 44, 12, 8, outline, -.16);
@@ -161,6 +198,7 @@ function drawAccessories(ctx, pilot) {
   }
 }
 
+const boostEyes = [.82, .67, .52, 1.38];
 const scrapeMouth = pathShape("M72 82 L80 76 Q88 81 100 77 L96 86 L85 87 L78 84Z");
 const heavyMouth = pathShape("M75 86 Q79 77 88 78 Q99 78 103 88 L95 91 L82 90Z");
 const clench = pathShape("M76 82 L80 78 Q89 82 98 79 L96 83 Q84 85 76 82Z");
@@ -228,7 +266,7 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
   const phase = time ?? 0;
   const motion = time !== null;
   const background = ctx.createRadialGradient(84, 56, 8, 84, 56, 96);
-  background.addColorStop(0, shocked ? "#62404b" : scrape ? "#554335" : active ? "#31556a" : "#283841");
+  background.addColorStop(0, shocked ? "#62404b" : scrape ? "#554335" : active ? "#31556a" : pilot.jewelry ? "#b45151" : "#283841");
   background.addColorStop(1, "#09151c");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, designWidth, designHeight);
@@ -261,6 +299,12 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
     ctx.rotate(lean);
     ctx.translate(-84, -70);
   }
+  if (mood === "pose") {
+    ctx.translate(84, 68);
+    ctx.rotate([-.08, -.10, -.035, .09][index]);
+    ctx.scale(1.08, 1.08);
+    ctx.translate(-84, -68);
+  }
   fill(ctx, pilot.jacket, pilot.suit, 2.2);
   if (pilot.longLeaves) fill(ctx, pilot.longLeaves, "#61815e", 2);
   fill(ctx, pilot.leaves, pilot.greens, 2);
@@ -270,14 +314,21 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
   fill(ctx, pilot.face, root, 2.5);
   fill(ctx, pilot.collar, pilot.suit, 2.2);
   const blink = mood === "idle" && motion && (phase + index * .73) % 3.8 > 3.66;
-  drawEyes(ctx, pilot, blink ? .12 : active ? (pilot.name === "Moss" ? .62 : 1.25) : 1, active ? 2 : 1, mood);
+  const look = active ? 2 : pilot.jewelry ? -2.5 : 1;
+  drawEyes(ctx, pilot, blink ? .12 : active ? boostEyes[index] : 1, look, mood);
   const mouth = shocked ? heavyMouth : scrape ? scrapeMouth : active ? pilot.boostMouth : pilot.mouth;
-  fill(ctx, mouth, "#68263c", 1.35);
-  if (mood === "idle" && pilot.teeth) fill(ctx, pilot.teeth[1], pilot.teeth[0]);
+  fill(ctx, mouth, pilot.jewelry ? "#c30835" : "#68263c", 1.35);
+  if ((mood === "idle" || mood === "pose") && pilot.teeth) fill(ctx, pilot.teeth[1], pilot.teeth[0]);
   if (scrape) fill(ctx, clench, "#fff1cc");
   for (const [color, shape] of pilot.details) fill(ctx, shape, color);
   drawAccessories(ctx, pilot);
   ctx.restore();
+  if (mood === "pose") {
+    ctx.save();
+    ctx.translate(138, 27);
+    fill(ctx, spark, pilot.color);
+    ctx.restore();
+  }
   if (scrape || shocked) {
     const sparks = shocked ? [[32, 35], [131, 23], [145, 65]] : [[128, 35]];
     for (const [index, [x, y]] of sparks.entries()) {

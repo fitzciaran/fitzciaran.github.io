@@ -126,6 +126,13 @@ export function biggestCheckpointLoss(playerTimes, ghostTimes) {
   return largest;
 }
 
+// Checkpoint zero is the start line. Each later split ends one gate interval.
+export function lostStretch(course, index) {
+  if (course.open || index <= 0) return null;
+  const start = (index - 1) * course.gateSpacing;
+  return Array.from({ length: 25 }, (_, i) => course.pointAt(start + course.gateSpacing * i / 24));
+}
+
 function parseGhost(value) {
   try {
     const ghost = JSON.parse(value);

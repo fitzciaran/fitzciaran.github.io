@@ -1,18 +1,20 @@
+import { movingBackwards } from "./checkpoints.mjs";
+import { approachingLane } from "./mission-physics.mjs";
 import { OVERDRIVE_BOOST_FACTOR, raceEnded, SPEED_PAD_FACTOR } from "./circuit.mjs";
-import { biggestCheckpointLoss } from "./ghost.mjs";
+import { biggestCheckpointLoss, lostStretch } from "./ghost.mjs";
 import { statsForPilot } from "./pilots.mjs";
 import { drawPortrait, drawPortraitStatic, pilots, staticLastFrame } from "./portraits.mjs";
 import { raceOrder } from "./session.mjs";
-import { bestTimedLap, displayMilliseconds, displayTime, goldSplit, LAP_COUNT, medalFor, medalTargets, SECTOR_COUNT } from "./timing.mjs";
+import { bestSectors, displayMilliseconds, displayTime, splitComparison, LAP_COUNT, medalFor, medalTargets, SECTOR_COUNT } from "./timing.mjs";
 
 function displaySeconds(seconds) {
   return seconds === null ? "—" : Math.max(0, seconds).toFixed(3) + " s";
 }
 
-function displayDelta(element, seconds) {
+function displayDelta(element, seconds, compact = false) {
   const rounded = seconds === null ? null : Math.round(seconds * 1000);
   const text = rounded === null ? "—" :
-    (rounded < 0 ? "−" : rounded > 0 ? "+" : "") + displaySeconds(Math.abs(rounded) / 1000);
+    (rounded < 0 ? "−" : rounded > 0 ? "+" : "") + (compact ? (Math.abs(rounded) / 1000).toFixed(3) : displaySeconds(Math.abs(rounded) / 1000));
   if (element.textContent !== text) element.textContent = text;
   element.dataset.delta = rounded < 0 ? "ahead" : rounded > 0 ? "behind" : "";
 }
@@ -46,9 +48,25 @@ export function showGhostSplits(panel, course, playerTimes, ghostTimes, ghostLab
     return "Lap " + (Math.floor(index / gates) + 1) + " · Gate " + index % gates;
   };
   const loss = panel.hidden ? null : biggestCheckpointLoss(playerTimes, ghostTimes);
-  panel.querySelector("summary").textContent = loss?.ms >= 50
-    ? "Biggest loss: " + checkpointLabel(loss.index) + " · +" + displaySeconds(loss.ms / 1000)
+  const summary = panel.querySelector("summary");
+  const showLoss = loss?.ms >= 50;
+  const stretch = showLoss && lostStretch(course, loss.index);
+  const text = showLoss
+    ? "Biggest loss · " + checkpointLabel(loss.index) + " · +" + displaySeconds(loss.ms / 1000)
     : "Ghost checkpoint splits";
+  summary.replaceChildren(text);
+  if (stretch) {
+    const map = document.getElementById("loss-map").content.firstElementChild.cloneNode(true);
+    const { x, y, width, height } = course.bounds;
+    map.setAttribute("viewBox", [x, y, width, height].join(" "));
+    const points = path => path.map(p => p.x + "," + p.y).join(" ");
+    map.querySelector("polygon").setAttribute("points", points(course.centerline));
+    map.querySelector("polyline").setAttribute("points", points(stretch));
+    const gate = stretch.at(-1);
+    map.querySelector("circle").setAttribute("cx", gate.x);
+    map.querySelector("circle").setAttribute("cy", gate.y);
+    summary.prepend(map);
+  }
   table.tBodies[0].replaceChildren(...(panel.hidden ? [] : playerTimes.map((time, index) => {
     const row = table.ownerDocument.createElement("tr");
     const label = table.ownerDocument.createElement("th");
@@ -64,6 +82,7 @@ export function showGhostSplits(panel, course, playerTimes, ghostTimes, ghostLab
 
 export function createRaceHud(document) {
   const el = id => document.getElementById(id);
+  let backwardsSince = null;
   let countdownShown = "";
   let previousStandings = "";
   let previousPortrait = "";
@@ -80,6 +99,11 @@ export function createRaceHud(document) {
 
   function start(multiplayer, hasGhost, course, speedrun = false) {
     const mission = course.open;
+    backwardsSince = null;
+    el("lap-progress").hidden = mission;
+    el("lap-progress").firstElementChild.style.transform = "scaleX(0)";
+    el("pause-course").textContent = course.name;
+    el("pause-tip").textContent = course.description;
     countdown("");
     previousStandings = "";
     previousPortrait = "";
@@ -155,10 +179,19 @@ export function createRaceHud(document) {
     el("medals").hidden = multiplayer || eliminated;
     if (!multiplayer && !eliminated) {
       const medal = medalFor(player.finish, course);
-      el("medal-result").textContent = medal ? medal + " medal" : "Time trial medal targets";
+      if (medal) el("results-title").textContent = medal + " medal";
+      el("medal-result").textContent = "Time trial targets";
       fillMedalTargets(el("medal-targets"), course, medal);
     }
     el("lap-breakdown").closest("table").hidden = player.lapTimes.length === 0;
+    const combined = bestSectors(player.lapTimes);
+    const potential = el("sector-potential");
+    potential.hidden = player.lapTimes.length < 2;
+    if (!potential.hidden) {
+      const gain = player.bestLap - combined.duration;
+      potential.textContent = "Best sectors combined · " + displayTime(combined.duration) +
+        (gain >= .001 ? " · " + displaySeconds(gain) + " quicker than your best lap" : " · Matches your best lap");
+    }
     const recordLapIndex = newLap ? player.lapTimes.findIndex(lap => lap.duration === player.bestLap) : -1;
     el("lap-breakdown").replaceChildren(...player.lapTimes.map((lap, index) => {
       const row = document.createElement("tr");
@@ -166,11 +199,15 @@ export function createRaceHud(document) {
       label.scope = "row";
       label.textContent = String(index + 1);
       row.append(label);
-      for (const time of [...lap.sectors.map(seconds => seconds.toFixed(3)), displayTime(lap.duration)]) {
-        const cell = document.createElement("td");
-        cell.textContent = time;
-        row.append(cell);
-      }
+      lap.sectors.forEach((seconds, sector) => {
+        const cell = row.insertCell();
+        cell.textContent = seconds.toFixed(3);
+        if (!potential.hidden && seconds.toFixed(3) === combined.sectors[sector].toFixed(3)) {
+          cell.className = "best-sector";
+          cell.setAttribute("aria-label", cell.textContent + " seconds, best sector");
+        }
+      });
+      row.insertCell().textContent = displayTime(lap.duration);
       if (lap.duration === player.bestLap) row.classList.add("fastest-lap");
       if (index === recordLapIndex) {
         row.classList.add("record-lap");
@@ -185,7 +222,7 @@ export function createRaceHud(document) {
     el("results-title").focus();
   }
 
-  function updateTiming(player, elapsed, multiplayer, referenceLap, course, runTime) {
+  function updateTiming(player, elapsed, referenceLap, course, runTime, ghostTimes) {
     const finish = player.laps === LAP_COUNT;
     const clock = player.finish ?? player.eliminatedAt ?? elapsed;
     const finalLap = player.lapTimes.at(-1);
@@ -203,15 +240,26 @@ export function createRaceHud(document) {
     el("sector-time").textContent = displaySeconds(finish ? player.lastSector?.duration ?? null :
       player.sectorStart === null ? null : clock - player.sectorStart);
 
+    const fraction = (player.progress - player.laps * course.length) / course.length;
+    el("lap-progress").firstElementChild.style.transform = "scaleX(" +
+      (finish ? 1 : Math.max(0, Math.min(1, fraction))) + ")";
+
     const split = player.lastSector;
-    el("split").hidden = split === null;
-    if (!split) return;
-    el("split-sector").textContent = "Lap " + split.lap + " · S" + split.sector;
-    el("split-time").textContent = displaySeconds(split.duration);
-    const best = bestTimedLap(player.lapTimes.slice(0, split.lap - 1), referenceLap);
-    displayDelta(el("split-best"), best ? split.duration - best.sectors[split.sector - 1] : null);
-    el("split-gold-row").hidden = multiplayer;
-    if (!multiplayer) displayDelta(el("split-gold"), goldSplit(split, course));
+    const panel = el("split");
+    const lapEnd = split?.sector === SECTOR_COUNT;
+    panel.hidden = !split || raceEnded(player) || elapsed - split.elapsed > (lapEnd ? 2 : 1.5);
+    if (panel.hidden) return;
+    const { duration, bestDelta, ghostDelta } = splitComparison(player, referenceLap, ghostTimes);
+    panel.dataset.lap = lapEnd;
+    const nextLap = split.lap + 1 === LAP_COUNT ? "Final lap" : "Lap " + (split.lap + 1);
+    const label = lapEnd ? nextLap + " · Previous" : "Sector " + split.sector;
+    if (el("split-sector").textContent !== label) el("split-sector").textContent = label;
+    const time = lapEnd ? displayTime(duration) : displaySeconds(duration);
+    if (el("split-time").textContent !== time) el("split-time").textContent = time;
+    el("split-best-row").hidden = bestDelta === null;
+    el("split-ghost-row").hidden = ghostDelta === null;
+    displayDelta(el("split-best"), bestDelta);
+    displayDelta(el("split-ghost"), ghostDelta);
   }
 
   function updatePilot(player, elapsed, now) {
@@ -253,8 +301,8 @@ export function createRaceHud(document) {
     el("boost-shortcut").hidden = !boostStatus.hidden;
   }
 
-  function update({ player, rivals, elapsed, multiplayer, connectionNotice, referenceLap, now, course, pickupAge, ghostGap, runTime }) {
-    updateTiming(player, elapsed, multiplayer, referenceLap, course, runTime);
+  function update({ player, rivals, elapsed, multiplayer, connectionNotice, referenceLap, now, course, pickupAge, ghostGap, runTime, ghostTimes = [] }) {
+    updateTiming(player, elapsed, referenceLap, course, runTime, ghostTimes);
     if (course.open || course.gaps.length) {
       const hint = el("mission-hint");
       hint.textContent = player.fall ? player.fall.reason : player.jump ? "Airborne" :
@@ -263,6 +311,11 @@ export function createRaceHud(document) {
     if (course.open) {
       if (course.dragTest) {
         const accel = Math.round(player.acceleration);
+        const aboveLimit = Math.hypot(player.vx, player.vy) > statsForPilot(player.pilot).topSpeed;
+        const hint = el("mission-hint");
+        if (player.driveMode === "Boost only") hint.textContent = "Boost alone · Highest speed limit";
+        else if (aboveLimit && player.driveMode === "Coast") hint.textContent = "Coasting · Carrying speed";
+        else if (aboveLimit && player.driveMode !== "Brake") hint.textContent = "Engine braking · Release the accelerator";
         el("drag-telemetry").textContent = player.driveMode + " · " + (accel > 0 ? "+" : "") + accel +
           " u/s² · Peak " + Math.round(player.peakSpeed) + " u/s";
       }
@@ -270,8 +323,12 @@ export function createRaceHud(document) {
     const ability = el("mission-ability");
     if (course.zones.length) {
       const polarity = player.polarity === "amber" ? "Amber −" : "Cyan +";
+      const lane = approachingLane(course, player.progress);
+      const change = lane && lane.polarity !== player.polarity;
       ability.dataset.polarity = player.polarity;
-      ability.textContent = polarity + (player.polarityMismatch ? " · Mismatch" : "") + (touch.matches ? "" : " · Q");
+      const upcoming = change ? " → " + (lane.polarity === "amber" ? "Amber −" : "Cyan +") : "";
+      ability.textContent = polarity + (player.polarityMismatch ? " · Mismatch" : upcoming) +
+        (touch.matches ? (change ? " · Switch" : "") : " · Q");
     } else if (course.shutters.length) {
       const wait = player.phaseReadyAt - elapsed;
       ability.dataset.polarity = "";
@@ -279,10 +336,14 @@ export function createRaceHud(document) {
         touch.matches ? "Phase ready" : "Phase ready · E";
       el("mission-phase").disabled = wait > 0;
     }
-    if (!el("ghost-data").hidden) displayDelta(el("ghost-gap"), ghostGap);
+    if (!el("ghost-data").hidden) displayDelta(el("ghost-gap"), ghostGap, true);
     const warning = el("gate-warning");
-    warning.hidden = !player.missedGate || raceEnded(player);
-    const hint = warning.hidden ? "" : "Route interrupted · " + (touch.matches ? "Tap Reset" : "C to reset");
+    if (movingBackwards(player, course)) backwardsSince ??= elapsed;
+    else backwardsSince = null;
+    const backwards = backwardsSince !== null && elapsed - backwardsSince >= .38;
+    warning.hidden = !(player.missedGate || backwards) || raceEnded(player);
+    const hint = warning.hidden ? "" : (backwards ? "Wrong way" : "Route interrupted") +
+      " · " + (touch.matches ? "Tap Reset" : "C to reset");
     if (warning.textContent !== hint) warning.textContent = hint;
     updatePilot(player, elapsed, now);
     const speed = Math.hypot(player.vx, player.vy);

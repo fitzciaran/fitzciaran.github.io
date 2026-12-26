@@ -52,3 +52,27 @@ export function goldSplit(split, track) {
   const target = launchAllowance + (track.medalTimes[0] - launchAllowance) * completed / LAP_COUNT;
   return split.elapsed - target;
 }
+
+export function bestSectors(laps) {
+  if (!laps.length) return null;
+  const sectors = Array.from({ length: SECTOR_COUNT }, (_, i) =>
+    Math.min(...laps.map(lap => lap.sectors[i])));
+  return { sectors, duration: sectors.reduce((sum, time) => sum + time, 0) };
+}
+
+// Both intervals start at a timing gate. The launch only counts toward the race clock.
+export function splitComparison(player, referenceLap, ghostTimes) {
+  const split = player.lastSector;
+  if (!split) return null;
+  const lapEnd = split.sector === SECTOR_COUNT;
+  const duration = lapEnd ? player.lapTimes[split.lap - 1].duration : split.duration;
+  const best = bestTimedLap(player.lapTimes.slice(0, split.lap - 1), referenceLap);
+  const end = ((split.lap - 1) * SECTOR_COUNT + split.sector) * GATES_PER_SECTOR;
+  const start = end - (lapEnd ? SECTOR_COUNT : 1) * GATES_PER_SECTOR;
+  const ghostDuration = (ghostTimes[end] - ghostTimes[start]) / 1000;
+  return {
+    lapEnd, duration,
+    bestDelta: best ? duration - (lapEnd ? best.duration : best.sectors[split.sector - 1]) : null,
+    ghostDelta: ghostDuration > 0 ? duration - ghostDuration : null,
+  };
+}

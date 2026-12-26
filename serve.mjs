@@ -15,7 +15,10 @@ const types = {
   ".ico": "image/x-icon", ".svg": "image/svg+xml", ".map": "application/json",
   ".webmanifest": "application/manifest+json",
 };
+import { createLeaderboardApi } from "./server/api.mjs";
+const leaderboard = createLeaderboardApi();
 const server = createServer(async (request, response) => {
+  if (request.url.startsWith("/api/")) return leaderboard(request, response, new URL(request.url, "http://localhost"));
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" }).end();
     return;

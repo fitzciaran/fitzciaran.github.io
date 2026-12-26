@@ -1,3 +1,5 @@
+import { courseOffset } from "./tracks.mjs";
+
 export const PHASE_DURATION = 1.05;
 export const PHASE_COOLDOWN = 3;
 export const SHIP_CLEARANCE = 14;
@@ -20,6 +22,21 @@ export function withinSurface(x, y, area, length = area.length, width = area.wid
 export function polarityZoneAt(course, racer) {
   return course.zones.find(zone => zone.start === undefined ? withinSurface(racer.x, racer.y, zone) :
     racer.x >= zone.start && racer.x < zone.end);
+}
+
+// Closed circuits have optional lanes. Preview the nearest one, including across the lap line.
+export function approachingLane(course, progress) {
+  if (course.open) return null;
+  let nearest = null;
+  let distance = 420;
+  for (const zone of course.zones) {
+    const ahead = courseOffset(zone.progress, progress, course.length) - zone.length / 2;
+    if (ahead >= 0 && ahead < distance) {
+      nearest = zone;
+      distance = ahead;
+    }
+  }
+  return nearest;
 }
 
 export function updateCourseAbilities(racer, input, elapsed, course) {

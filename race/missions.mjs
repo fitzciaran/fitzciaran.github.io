@@ -11,7 +11,7 @@ function mission(id, name, group, description, anchors, rules) {
 }
 
 export const dragTest = {
-  ...mission("drag-test", "Drag Test", "sprint", "A straight sprint. Boost, then lift to carry your speed.", straight(2910), {
+  ...mission("drag-test", "Drag Test", "sprint", "Build speed, then release the accelerator while boosting.", straight(2910), {
     radius: 87, medalTimes: [5.95, 6.65, 7.5],
   }),
   dragTest: true,

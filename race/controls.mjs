@@ -1,6 +1,7 @@
 const movement = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space", "KeyX", "KeyQ", "KeyE"]);
 
 export function createControls(canvas, brakeButton, boostButton, hazardButton, polarityButton, phaseButton) {
+  const steering = canvas.ownerDocument.getElementById("steering");
   const keys = new Set();
   let pointer;
   let aim;
@@ -16,6 +17,7 @@ export function createControls(canvas, brakeButton, boostButton, hazardButton, p
     keys.clear();
     if (pointer && canvas.hasPointerCapture(pointer.id)) canvas.releasePointerCapture(pointer.id);
     pointer = undefined;
+    steering.hidden = true;
     aim = undefined;
     brake = false;
     boost = false;
@@ -41,18 +43,26 @@ export function createControls(canvas, brakeButton, boostButton, hazardButton, p
   canvas.addEventListener("pointerdown", event => {
     if (!enabled || event.pointerType === "mouse" || pointer) return;
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    steering.hidden = false;
+    steering.style.left = pointer.x + "px";
+    steering.style.top = pointer.y + "px";
+    steering.firstElementChild.style.transform = "none";
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", event => {
     if (event.pointerId !== pointer?.id) return;
     const dx = event.clientX - pointer.x;
     const dy = event.clientY - pointer.y;
-    if (Math.hypot(dx, dy) > 12) aim = Math.atan2(dy, dx);
+    const distance = Math.hypot(dx, dy);
+    aim = distance > 12 ? Math.atan2(dy, dx) : undefined;
+    const scale = 40 / Math.max(40, distance);
+    steering.firstElementChild.style.transform = "translate(" + dx * scale + "px," + dy * scale + "px)";
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     canvas.addEventListener(type, event => {
       if (event.pointerId === pointer?.id) {
         pointer = undefined;
+        steering.hidden = true;
         aim = undefined;
       }
     });

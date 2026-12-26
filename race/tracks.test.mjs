@@ -5,9 +5,10 @@ import { angleDelta, createRacer, STEP, updateRacer } from "./circuit.mjs";
 import { circuitTour } from "./circuit-tour.mjs";
 import { createGhostRecords, ghostCheckpointTimes } from "./ghost.mjs";
 import { ghostOptions, resolveGhost } from "./medal-ghosts.mjs";
+import { approachingLane } from "./mission-physics.mjs";
 import { IDLE_INPUT } from "./netcode.mjs";
 import { createTrackRecords } from "./records.mjs";
-import { goldSplit, LAP_COUNT, medalFor } from "./timing.mjs";
+import { bestSectors, goldSplit, LAP_COUNT, medalFor } from "./timing.mjs";
 import { defaultTrack, getTrack, tracks } from "./tracks.mjs";
 
 test("Faraday speed pads accelerate once per entry without drawing energy", () => {
@@ -198,4 +199,43 @@ test("race and lap records persist independently per track and Faraday retains i
   assert.equal(records.read("faraday").finish, 24.6);
   assert.equal(records.read("faraday").lap.duration, 8);
   assert.equal(getTrack("unrecognized"), undefined);
+});
+
+test("Halo Run and Eclipse Crown allow every pilot to finish without taking the jump", () => {
+  for (const id of ["halo-run", "eclipse-crown"]) {
+    const course = getTrack(id);
+    for (let pilot = 0; pilot < 4; pilot++) {
+      const racer = createRacer(pilot, 0, course);
+      for (let tick = 1; tick < 3600 && !racer.finish; tick++) {
+        const { progress } = course.nearestTrack(racer.x, racer.y);
+        const point = course.pointAt(progress + 130);
+        const aim = Math.atan2(point.y - racer.y, point.x - racer.x);
+        updateRacer(racer, { ...IDLE_INPUT, aim, throttle: true }, tick * STEP, STEP, [], course);
+        assert.ok(!racer.jump && !racer.fall);
+      }
+      assert.equal(racer.laps, LAP_COUNT, id + " pilot " + pilot);
+    }
+  }
+});
+
+test("Eclipse Crown rewards jumping on each lap with a clean gold route", () => {
+  const course = getTrack("eclipse-crown");
+  const { clean, replay, player } = driveCircuit(course, circuitRoutes[course.id][0]);
+  assert.ok(clean);
+  assert.equal(replay.jumps.length, LAP_COUNT);
+  assert.equal(medalFor(player.finish, course), "Gold");
+});
+
+test("the polarity preview follows the nearest upcoming lane across the start line", () => {
+  const course = getTrack("periapsis");
+  const [first, second] = course.zones;
+  assert.equal(approachingLane(course, course.length - 80), first);
+  assert.equal(approachingLane(course, first.progress), null);
+  assert.equal(approachingLane(course, second.progress - 300 + course.length), second);
+});
+
+test("combined best sectors come from the current run, including ties", () => {
+  assert.equal(bestSectors([]), null);
+  assert.deepEqual(bestSectors([{ sectors: [2, 4, 5] }, { sectors: [3, 4, 3] }]),
+    { sectors: [2, 4, 3], duration: 9 });
 });

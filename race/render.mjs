@@ -1,4 +1,4 @@
-import { clamp } from "./circuit.mjs";
+import { angleDelta, clamp } from "./circuit.mjs";
 import { CHECKPOINT_EXTENSION } from "./checkpoints.mjs";
 import { clipCourseDeck, paintCourseFeatures } from "./mission-art.mjs";
 import { FALL_DURATION } from "./mission-physics.mjs";
@@ -9,6 +9,7 @@ import { defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULD
 const ship = new Path2D("M 21 0 L -9 -9 L -15 -15 L -13 -5 L -10 0 L -13 5 L -15 15 L -9 9 Z");
 const windscreen = new Path2D("M 12 0 L -4 -4 L -7 0 L -4 4 Z");
 const trailIcon = new Path2D("M -13 7 L -6 -2 L 0 5 L 11 -8 M 5 -8 L 11 -8 L 11 -2");
+const bolt = new Path2D("M 6 -20 L -13 3 L -2 3 L -6 20 L 13 -3 L 2 -3 Z");
 const diamond = new Path2D("M 0 -1 L 1 0 L 0 1 L -1 0 Z");
 function makeTrackPaths(track) {
   const centerPath = new Path2D();
@@ -196,6 +197,28 @@ export function createRenderer(canvas, minimap) {
     ctx.strokeStyle = "#67908e";
     ctx.lineWidth = 3;
     ctx.stroke(paths.railMarkers);
+    // Point down-course along the outside rail so turns read before the apex.
+    if (!track.open) {
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#d4edeeaa";
+      for (let d = 45; d < track.length; d += 76) {
+        const point = track.pointAt(d);
+        const bend = angleDelta(point.angle, track.pointAt(d + 145).angle);
+        if (Math.abs(bend) < .46) continue;
+        ctx.save();
+        ctx.translate(point.x, point.y);
+        ctx.rotate(point.angle);
+        ctx.translate(0, -Math.sign(bend) * (track.radius - 6));
+        ctx.beginPath();
+        for (const x of [-7, 5]) {
+          ctx.moveTo(x - 4, -5);
+          ctx.lineTo(x + 3, 0);
+          ctx.lineTo(x - 4, 5);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     for (const strip of track.rechargeStrips) {
       ctx.save();
       ctx.translate(strip.x, strip.y);
@@ -203,8 +226,17 @@ export function createRenderer(canvas, minimap) {
       ctx.beginPath();
       ctx.roundRect(-RECHARGE_STRIP_LENGTH / 2, -RECHARGE_STRIP_WIDTH / 2,
         RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, 14);
-      ctx.fillStyle = "#337e88";
+      ctx.fillStyle = "#235e69";
       ctx.fill();
+      ctx.strokeStyle = "#7be1d4";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#59b7bc";
+      for (const side of [-1, 1]) {
+        for (let x = 24; x <= 60; x += 12) ctx.fillRect(side * x - 3, -18, 6, 36);
+      }
+      ctx.fillStyle = "#bbfff2";
+      ctx.fill(bolt);
       ctx.restore();
     }
     for (const pad of track.speedPads) {
@@ -528,7 +560,52 @@ export function createRenderer(canvas, minimap) {
     ctx.restore();
   }
 
-  function draw(now, racer, rivals, elapsed, dt, ghost, pickupAge = Infinity) {
+  // Follow the bronze route near the player's position, independent of the race clock.
+  function drawRacingLine(racer, { frames, checkpointTimes }) {
+    let nearest = 0;
+    let distance = Infinity;
+    // Use one complete flying lap so the line wraps cleanly through the start.
+    const gates = track.gates.length;
+    for (let i = 0; i < frames.length; i++) {
+      if (frames[i][0] < checkpointTimes[gates]) continue;
+      if (frames[i][0] >= checkpointTimes[2 * gates]) break;
+      const [, x, y] = frames[i];
+      const d = (x / 10 - racer.x) ** 2 + (y / 10 - racer.y) ** 2;
+      if (d < distance) {
+        nearest = i;
+        distance = d;
+      }
+    }
+    let ahead = 0;
+    ctx.save();
+    ctx.strokeStyle = "#b7f9ff";
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (let i = nearest + 1; i < frames.length && ahead < 355; i++) {
+      const [, x, y] = frames[i];
+      const dx = (x - frames[i - 1][1]) / 10;
+      const dy = (y - frames[i - 1][2]) / 10;
+      const length = Math.hypot(dx, dy);
+      if (length > 100) break;
+      ahead += length;
+      if (ahead < 35 || length < 10) continue;
+      ctx.save();
+      ctx.translate(x / 10, y / 10);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.globalAlpha = .75 * (1 - ahead / 400);
+      ctx.beginPath();
+      ctx.moveTo(-5, -6);
+      ctx.lineTo(3, 0);
+      ctx.lineTo(-5, 6);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function draw(now, racer, rivals, elapsed, dt, ghost, pickupAge = Infinity, line) {
+    if (!racer && reduceMotion.matches) now = 0;
     updateCamera(width, height, now, dt, racer, track.bounds);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -541,15 +618,35 @@ export function createRenderer(canvas, minimap) {
     if (!racer) {
       for (let i = 0; i < pilots.length; i++) {
         if (track.open) break;
-        drawShip({ ...track.pointAt(now * .34 + track.length * i / pilots.length), pilot: i, throttle: true }, clock, false);
+        const distance = now * .34 + track.length * i / pilots.length;
+        const nose = track.pointAt(distance);
+        ctx.save();
+        ctx.strokeStyle = pilots[i].color;
+        ctx.lineCap = "round";
+        ctx.shadowColor = pilots[i].color;
+        ctx.shadowBlur = 9;
+        let last = nose;
+        for (let j = 1; j <= 12; j++) {
+          const point = track.pointAt(distance - j * 14);
+          ctx.globalAlpha = (13 - j) / 15;
+          ctx.lineWidth = (14 - j) * .85;
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(point.x, point.y);
+          ctx.stroke();
+          last = point;
+        }
+        ctx.restore();
+        drawShip({ ...nose, pilot: i, throttle: true }, clock, false);
       }
       return;
     }
+    if (line && !racer.missedGate) drawRacingLine(racer, line);
     for (const rival of rivals) drawTrail(rival, elapsed);
     drawTrail(racer, elapsed);
     for (const rival of rivals) drawShip(rival, elapsed, false);
-    drawShip(racer, elapsed, true);
     if (ghost) drawShip(ghost, elapsed, false, true);
+    drawShip(racer, elapsed, true);
     for (const rival of rivals) drawShield(rival, elapsed);
     drawShield(racer, elapsed);
     drawPickupBurst(racer, pickupAge);
@@ -557,7 +654,7 @@ export function createRenderer(canvas, minimap) {
     drawImpact(racer, elapsed);
   }
 
-  function drawMap(racer, rivals) {
+  function drawMap(racer, rivals, ghost) {
     map.setTransform(minimap.width / 186, 0, 0, minimap.height / 110, 0, 0);
     map.clearRect(0, 0, 186, 110);
     const { x, y, width, height } = track.bounds;
@@ -567,23 +664,52 @@ export function createRenderer(canvas, minimap) {
     map.strokeStyle = "#59747f";
     map.lineWidth = 32;
     map.stroke(paths.centerPath);
+    // Highlight the stretch ahead, even when the next gate is off screen.
+    const position = racer.gateProbe?.progress ?? racer.progress;
+    map.beginPath();
+    for (let i = 0; i <= 16; i++) {
+      const point = track.pointAt(position + i * 28);
+      if (!i) map.moveTo(point.x, point.y);
+      else map.lineTo(point.x, point.y);
+    }
+    map.strokeStyle = "#b1d9dc";
+    map.stroke();
     map.fillStyle = "#7be1d4";
     for (const strip of track.rechargeStrips) map.fillRect(strip.x - 16, strip.y - 16, 32, 32);
     map.fillStyle = "#dcff8b";
     for (const pad of track.speedPads) map.fillRect(pad.x - 14, pad.y - 14, 28, 28);
+    for (const zone of track.zones) {
+      if (zone.angle === undefined) continue;
+      map.fillStyle = zone.polarity === "cyan" ? "#81eaf4" : "#ffba69";
+      map.fillRect(zone.x - 24, zone.y - 24, 48, 48);
+    }
     const gate = track.gates[racer.nextGate];
     map.fillStyle = racer.missedGate ? "#ff8e77" : "#e4fa83";
     map.fillRect(gate.x - 23, gate.y - 23, 46, 46);
+    if (ghost) {
+      map.strokeStyle = "#b2d8fa";
+      map.lineWidth = 1.8 / scale;
+      map.beginPath();
+      map.arc(ghost.x, ghost.y, 4 / scale, 0, Math.PI * 2);
+      map.stroke();
+    }
     for (const entity of [...rivals, racer]) {
       if (entity.eliminatedAt !== null) continue;
       map.fillStyle = pilots[entity.pilot]?.color ?? "#fff";
       map.beginPath();
-      map.arc(entity.x, entity.y, entity === racer ? 40 : 29, 0, Math.PI * 2);
-      map.fill();
       if (entity === racer) {
-        map.lineWidth = 11;
-        map.strokeStyle = "#f4ffed";
-        map.stroke();
+        map.save();
+        map.translate(entity.x, entity.y);
+        map.rotate(entity.angle);
+        map.scale(.42 / scale, .42 / scale);
+        map.strokeStyle = "#07131c";
+        map.lineWidth = 5;
+        map.stroke(ship);
+        map.fill(ship);
+        map.restore();
+      } else {
+        map.arc(entity.x, entity.y, 3 / scale, 0, Math.PI * 2);
+        map.fill();
       }
     }
   }

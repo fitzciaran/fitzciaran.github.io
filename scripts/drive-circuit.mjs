@@ -12,6 +12,8 @@ export const circuitRoutes = {
   "ion-causeway": [[255, 165], [210, 0], [45, 110, false]],
   "cinder-switchback": [[195, 0, true], [150, 0], [45, 0]],
   "umbra-docks": [[210, 135], [150, 0], [95, 0]],
+  "halo-run": [[255, 165], [255, 0], [100, 0]],
+  "eclipse-crown": [[255, 100], [255, 0], [50, 0]],
 };
 
 export function driveCircuit(course, [lookahead, lineBias, overdrive = lineBias > 0]) {
@@ -39,5 +41,5 @@ export function driveCircuit(course, [lookahead, lineBias, overdrive = lineBias 
       aim, throttle: error < .88 && !boost && !coast, brake: error > 1.02, boost, polarity,
     })));
   }
-  return { replay: session.finishGhost(), player, clean: player.impactAt === null };
+  return { submission: session.submission(), replay: session.finishGhost(), player, clean: player.impactAt === null };
 }

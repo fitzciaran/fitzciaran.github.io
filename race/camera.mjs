@@ -19,9 +19,9 @@ export function createCamera() {
       following = false;
       camera.x = bounds.x + bounds.width / 2 + Math.sin(now * .00021) * 25;
       camera.y = bounds.y + bounds.height / 2 + Math.cos(now * .00018) * 18;
-      camera.screenX = width * (portrait ? .55 : .685);
-      camera.screenY = height * (portrait ? .58 : .49);
-      camera.zoom = Math.min(width * (portrait ? .88 : .56) / bounds.width, height * .76 / bounds.height);
+      camera.screenX = width * (portrait ? .55 : .733);
+      camera.screenY = height * (portrait ? .58 : .318);
+      camera.zoom = Math.min(width * (portrait ? .88 : .47) / bounds.width, height * (portrait ? .51 : .362) / bounds.height);
       return;
     }
 

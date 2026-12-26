@@ -1,6 +1,6 @@
 # Slipstream
 
-Slipstream is a top-down canvas racer based on the original space arena prototype. Three-lap time trials and private races for up to six pilots are available on Faraday Loop, Kepler Bend, and Periapsis Weave.
+Slipstream is a top-down canvas racer based on the original space arena prototype. Three-lap time trials and private races for up to six pilots are available on eight circuits.
 
 ## Run locally
 
@@ -12,6 +12,20 @@ npm start
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The racing client runs directly in the browser with no build step. Open a second tab to test a room. Host in one tab, open the invite link in the other, and start from the host tab.
 
 The server binds to loopback by default. Set `HOST=0.0.0.0` to make it reachable from other devices through the host machine's LAN address, and set `PORT` to override 8000. Room members must use the same server. Choose the circuit before hosting so everyone in the room shares the same layout. On static hosting, Time Trial works and room play requires the WebSocket server.
+
+## Online leaderboards
+
+Use Node 22.8 or newer with built-in SQLite. The game and API run together with `npm start`. Choose **Online leaderboards** to browse the overall or individual boards. Select a circuit entry to race its ghost, or pick an overall player and then a circuit. Each board shows 25 players per page. Equal millisecond times share a rank.
+
+Choose a unique public callsign to opt in before a race or publish from the finish screen. This enables automatic sharing for future solo circuit finishes up to 180 seconds. Stop sharing in the same panel to keep future races local. Clearing site data loses the browser's pilot key. Existing public records remain visible.
+
+The server replays the submitted controls, calculates the finish time and stores the fastest run and its ghost together. This checks physics and gate order but cannot rule out automated driving. Older local records lack the inputs needed for verification. Overall time sums each pilot's best published milliseconds once all eight circuits are complete.
+
+### Hosting
+
+Run one Node service with a persistent writable volume, HTTPS and WebSocket support. Use `HOST=0.0.0.0`, the provider's `PORT` and `LEADERBOARD_DB=/data/records.sqlite` with the volume mounted at `/data`. The development default is `.slipstream/records.sqlite`. Keep the database directory across deployments. Test with `GET /api/board?track=overall`.
+
+For GitHub Pages, host the Node service separately. Set its `GAME_ORIGIN=https://fitzciaran.github.io` and put the service's HTTPS origin in the `leaderboard-origin` meta tag in `index.html`. Leave the tag empty when using the Node service for both. The API accepts up to 40 writes per minute per connecting IP. Reverse proxies sharing an IP also share this limit.
 
 ## Missions
 
@@ -31,8 +45,8 @@ Open **Mission board** for four point-to-point Flight missions and the separate 
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Thrust | W or ↑ | Drag on the track |
-| Steer | A/D or ←/→ | Change drag direction |
+| Thrust | W or ↑ | Drag from the centre of the steering ring |
+| Steer | A/D or ←/→ | Change drag direction or centre to coast |
 | Brake | S or ↓ | Hold Brake |
 | Boost | Hold Space | Hold Boost |
 | Drop a hazard in multiplayer | X | Tap Hazard |
@@ -41,11 +55,23 @@ Open **Mission board** for four point-to-point Flight missions and the separate 
 | Pause a time trial | Esc | Pause |
 | Exit the race | Exit to menu in time trials, Esc or Exit in multiplayer | Exit to menu or Exit |
 
+Open **How to boost** in the garage or Controls for a quick comparison of your pilot’s three speed limits. Hold Boost and release the accelerator to reach the highest limit. On touch, keep holding Boost and lift or centre your steering finger. **Try Drag Test** opens the practice sprint.
+
+Each pilot has a distinctive selection sound and on-screen quips for selection, records, retries and knockouts. The original theme gains an extra melody on the last lap and a quieter arrangement on the results screen.
+
 Each pilot's ship has its own acceleration, top speed, boosted speed, and weight. Heavier ships take less recoil and energy damage from contact with a rival.
 
 Energy starts half full in every mode. Boost and impacts spend the same meter. Passive recharge also works from 0%. It resumes after a short delay from boosting or a heavy hit. Cyan strips refill energy faster while the ship is moving. Checkpoint resets carry your current energy and recharge delays. A damaging hit while already empty ends your race. Release boost to re-arm it after the meter runs out.
 
-**Circuit Tour** puts the next outstanding medal in front of you, starting with Bronze across all six circuits before Silver and Gold. Open the **Medal board** to see your PBs and all 18 targets. Select any time to race that ghost. Any solo circuit result counts toward Tour progress.
+## Circuit Tour and standings
+
+Press Enter in the garage or choose **Race now** for a three-lap trial. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
+
+**Circuit Tour** takes you through unplayed circuits first. Any solo finish counts, even outside the medal times. Once you've finished all eight, the tour targets remaining bronze, silver and gold medals in order. Open the **Medal board** to race any of the 24 targets.
+
+**Standings** compares your saved times with 24 built-in rivals. Overall rank unlocks after all eight circuits and uses the sum of your best displayed times, down to the millisecond. Ties favour you. Results and ghosts are local to this browser. Multiplayer and missions are separate.
+
+Choose a circuit in Standings to race a rival, or use the shortcut on the results screen to chase the next place. Rival ghosts follow medal replays adjusted to their target times. Three rivals are faster than gold. The overall board suggests a circuit where the next rival has the biggest advantage.
 
 - **Faraday Loop** uses lime chevrons for the speed pads and solid cyan strips for recharge. The pads are on the straights and the recharge strips are on separate bends. Pads can push Nova up to 715 u/s without spending energy.
 - **Kepler Bend** gives you a choice at the end of the main straight. Follow the lime pad on the right and jump, or take the grounded recharge line on the left. Bumpers guard the infield.
@@ -53,12 +79,16 @@ Energy starts half full in every mode. Boost and impacts spend the same meter. P
 - **Ion Causeway** is a wide, fast triangle. Follow the pad chain for pace or recharge on the outside line.
 - **Cinder Switchback** trades high-speed straights for a tight infield hairpin and offset bumpers.
 - **Umbra Docks** splits the opening straight into a diagonal ramp and a grounded recharge lane, then brings back amber polarity on the return.
+- **Halo Run** opens with two speed pads on a long straight. Carry the extra speed into the sweeping bank or take the outside recharge line.
+- **Eclipse Crown** combines a ramp and a safe recharge lane with offset bumpers and two peaks. Watch the polarity readout for amber, then cyan.
 
 The amber diamonds in multiplayer are pickups. Flying over one arms a trail hazard, which you can deploy with X or the Hazard button. A trail hit sends a ship with energy back to its last checkpoint. Timing gates extend past the shoulder so a forward crossing counts during a wall bounce. A discontinuous jump over the course interrupts progress until you return or reset.
 
-Quick restart keeps the same circuit and pilot and starts a fresh run after a one-second countdown. Race time starts at GO. Lap and sector clocks start at the start line. The HUD compares each completed sector with the matching sector of your fastest reference lap, and time trials also show the cumulative split against gold pace. Completed solo laps and races set separate personal records for each circuit in the current browser. Your earlier Faraday Loop records carry over. The fastest saved lap also supplies the reference for live sector comparisons.
+Quick restart keeps the same circuit and pilot and starts a fresh run after a one-second countdown. Race time starts at GO. Lap and sector clocks start at the start line. The bar under the HUD tracks your lap in three sectors. Brief splits compare each completed sector or full lap with your fastest reference lap and the selected ghost. The minimap marks the next stretch of track and shows the ghost as a blue ring. Completed solo laps and races set separate personal records for each circuit in the current browser. Your earlier Faraday Loop records carry over. The fastest saved lap also supplies the reference for live sector comparisons.
 
-Race now puts Nova on Faraday Loop. In Auto, time trials show the closest medal ghost faster than your circuit record, starting with bronze before your first finish. After gold, Auto uses your fastest recorded run when available and shows the gold ghost when that replay is missing. You can also choose any medal ghost, your own recorded ghost, or Off per circuit. The Ghost gap updates at every checkpoint with the cumulative race-time difference. Negative means ahead and positive means behind. After a solo finish, Challenge a friend creates a link with the circuit, pilot, and time to beat. Open it on a reachable copy of the game to race the target. Live invite links require access to the host's running race server.
+**Race now** uses the selected circuit and pilot. Use the arrows to browse or select the circuit title to open the list. Solo races pause when the tab is hidden or settings open. Results highlight your best sectors and show what they would add up to on one lap.
+
+In Auto, time trials show the closest medal ghost faster than your circuit record, starting with bronze before your first finish. After gold, Auto uses your fastest recorded run when available and shows the gold ghost when that replay is missing. You can also choose any medal ghost, your own recorded ghost, or Off per circuit. The Ghost gap updates at every checkpoint with the cumulative race-time difference. Negative means ahead and positive means behind. The results map highlights the stretch where you lost the most time against the ghost. Race again also compares your finish with the previous completed attempt. After a solo finish, Challenge a friend creates a link with the circuit, pilot, and time to beat. Open it on a reachable copy of the game to race the target. Live invite links require access to the host's running race server.
 
 | Circuit | Gold | Silver | Bronze |
 | --- | ---: | ---: | ---: |
@@ -68,6 +98,8 @@ Race now puts Nova on Faraday Loop. In Auto, time trials show the closest medal 
 | Ion Causeway | 24.3 s | 26.5 s | 30 s |
 | Cinder Switchback | 36.3 s | 38 s | 41.5 s |
 | Umbra Docks | 23.8 s | 27 s | 30 s |
+| Halo Run | 33 s | 36.5 s | 40.5 s |
+| Eclipse Crown | 32.5 s | 37.5 s | 45 s |
 
 The original game is available at [Classic Arena](classic.html). Use `npm run build` to rebuild its tracked Webpack bundle. It retains the original external PeerJS and Firebase dependencies.
 
