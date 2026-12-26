@@ -7,13 +7,47 @@
   <meta name="leaderboard-origin" content="">
   <title>Slipstream — Orbital racing</title>
   <link rel="icon" href="images/favicon-32x32.png">
+  <link rel="preload" href="images/slipstream-grid.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="race/style.css">
+  <link rel="stylesheet" href="race/title.css">
 </head>
 <body>
   <canvas id="world" aria-label="Orbital race circuit"></canvas>
-  <div id="shell">
+  <section id="title-screen" aria-label="Slipstream main menu">
+    <div class="title-art"></div>
+    <div class="title-stack">
+      <h1 class="wordmark" aria-label="Slipstream">
+        <svg viewBox="0 0 682 86" fill="currentColor" aria-hidden="true">
+          <g transform="translate(30 3) skewX(-19)" fill-rule="evenodd">
+            <path id="letter-s" d="M66 0H13L0 13V34L9 43H43V51H0V67H52L65 54V33L56 25H22V16H66Z"/>
+            <path d="M71 0H94V49H125V67H71ZM130 0H153V67H130ZM159 0H214L224 10V36L212 48H181V67H159ZM181 16V32H202V16Z"/>
+            <g fill="#e1ff51">
+              <use href="#letter-s" x="231"/>
+              <path d="M302 0H368V18H346V67H323V18H302ZM373 0H428L438 10V34L426 45L441 67H415L403 47H395V67H373ZM395 16V31H416V16ZM445 0H504V16H467V25H499V40H467V51H504V67H445ZM508 67V14L522 0H573V67H551V48H530V67ZM530 17V32H551V17ZM579 0H601L614 25L627 0H648V67H628V33L614 56L599 33V67H579Z"/>
+            </g>
+            <path fill="#e1ff51" d="M0 74H605L0 80Z"/>
+          </g>
+        </svg>
+      </h1>
+      <nav id="launch-options" aria-label="Play">
+        <button id="launch-race" class="active" type="button"><span>Race now</span><small id="launch-detail"></small></button>
+        <button id="launch-garage" type="button">Garage <small>Track &amp; pilot</small></button>
+        <button id="launch-tour" type="button">Circuit tour <small id="launch-medals"></small></button>
+        <button id="launch-missions" type="button">Missions</button>
+        <button id="launch-ranks" type="button">Standings</button>
+      </nav>
+    </div>
+    <div class="title-tools">
+      <button id="launch-controls" type="button">Controls</button>
+      <button data-audio-settings type="button">Settings</button>
+      <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+      </button>
+    </div>
+  </section>
+  <div id="shell" hidden>
     <header class="masthead">
-      <a class="brand" href="./" aria-label="Slipstream home"><span class="brand-mark" aria-hidden="true"></span>SLIPSTREAM</a>
+      <button id="title-back" class="brand" type="button">‹ MAIN MENU</button>
       <div class="masthead-actions">
         <button data-audio-settings type="button">Settings</button>
         <a class="classic" href="classic.html">Classic Arena <span aria-hidden="true">↗</span></a>
@@ -75,6 +109,10 @@
       </section>
 
       <aside class="race-options">
+        <div id="pilot-stage" aria-hidden="true" hidden>
+          <canvas id="pilot-star"></canvas>
+          <div><small id="star-role"></small><strong id="star-name"></strong><p id="star-quote"></p></div>
+        </div>
         <button id="open-online" type="button">Online leaderboards <span>Race ghosts →</span></button>
         <button id="open-ranks" class="rank-strip" type="button">
           <span class="rank-emblem" aria-hidden="true">★</span>
@@ -115,45 +153,6 @@
           </div>
         </form>
       </dialog>
-      <dialog id="boost-lesson" class="menu-dialog" aria-labelledby="boost-title">
-        <form method="dialog"><button aria-label="Close boost tutorial">×</button></form>
-        <p id="lesson-pilot" class="eyebrow"></p>
-        <h2 id="boost-title">Lift off to go faster</h2>
-        <p>Above normal top speed, holding the accelerator adds <strong>engine braking</strong>, even with Boost on.</p>
-        <dl class="speed-limits" aria-label="Speed limits in units per second">
-          <div><dt>Accelerator</dt><dd id="limit-normal"></dd></div>
-          <div><dt>Accelerator + Boost</dt><dd id="limit-both"></dd></div>
-          <div><dt>Boost alone</dt><dd id="limit-boost"></dd></div>
-        </dl>
-        <p class="lesson-keys">Build speed with <kbd>W</kbd> or <kbd>↑</kbd>. Hold <kbd>Space</kbd> and release the accelerator for the fastest boost.</p>
-        <p class="touch-help">Drag to build speed. Hold <strong>Boost</strong> and lift your steering finger or centre it for the fastest boost.</p>
-        <p>After a boost or lime pad, coast until you’re back near <strong id="coast-speed"></strong>. Then accelerate again.</p>
-        <div class="actions">
-          <form method="dialog"><button class="primary">Got it</button></form>
-          <button id="try-drag" type="button">Try Drag Test</button>
-        </div>
-      </dialog>
-      <dialog id="controls-card" class="menu-dialog" aria-labelledby="controls-title">
-        <form method="dialog"><button aria-label="Close controls">×</button></form>
-        <h2 id="controls-title">Controls</h2>
-        <dl class="desktop-help">
-          <div><dt>Thrust</dt><dd><kbd>W</kbd></dd></div>
-          <div><dt>Steer</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd></div>
-          <div><dt>Brake</dt><dd><kbd>S</kbd></dd></div>
-          <div><dt>Boost</dt><dd><kbd>Space</kbd></dd></div>
-          <div><dt>Switch polarity</dt><dd><kbd>Q</kbd></dd></div>
-          <div><dt>Drop hazard in multiplayer</dt><dd><kbd>X</kbd></dd></div>
-          <div><dt>Restart time trial</dt><dd><kbd>R</kbd></dd></div>
-          <div><dt>Return to checkpoint</dt><dd><kbd>C</kbd></dd></div>
-        </dl>
-        <p class="touch-help">Drag to aim and thrust. Return to the centre of the ring to coast. Hold Boost for a burst of speed.</p>
-        <p class="strip-help"><span aria-hidden="true"></span> Cyan strips refill energy.</p>
-        <p class="strip-help">Lime chevrons give a speed burst.</p>
-        <p class="strip-help">Release the accelerator when boosting or crossing lime pads to carry more speed.</p>
-        <button class="boost-help" type="button" aria-haspopup="dialog">How to boost</button>
-        <p class="strip-help pickup-help"><span aria-hidden="true"></span> In multiplayer, collect amber diamonds to arm a trail. Use X or Hazard to drop it.</p>
-      </dialog>
-
     </main>
     <main id="mission-board" class="mission-board" aria-labelledby="mission-board-title" hidden>
       <header class="mission-header">
@@ -404,6 +403,45 @@
       <button class="primary">Done</button>
     </form>
   </dialog>
+      <dialog id="boost-lesson" class="menu-dialog" aria-labelledby="boost-title">
+        <form method="dialog"><button aria-label="Close boost tutorial">×</button></form>
+        <p id="lesson-pilot" class="eyebrow"></p>
+        <h2 id="boost-title">Lift off to go faster</h2>
+        <p>Above normal top speed, holding the accelerator adds <strong>engine braking</strong>, even with Boost on.</p>
+        <dl class="speed-limits" aria-label="Speed limits in units per second">
+          <div><dt>Accelerator</dt><dd id="limit-normal"></dd></div>
+          <div><dt>Accelerator + Boost</dt><dd id="limit-both"></dd></div>
+          <div><dt>Boost alone</dt><dd id="limit-boost"></dd></div>
+        </dl>
+        <p class="lesson-keys">Build speed with <kbd>W</kbd> or <kbd>↑</kbd>. Hold <kbd>Space</kbd> and release the accelerator for the fastest boost.</p>
+        <p class="touch-help">Drag to build speed. Hold <strong>Boost</strong> and lift your steering finger or centre it for the fastest boost.</p>
+        <p>After a boost or lime pad, coast until you’re back near <strong id="coast-speed"></strong>. Then accelerate again.</p>
+        <div class="actions">
+          <form method="dialog"><button class="primary">Got it</button></form>
+          <button id="try-drag" type="button">Try Drag Test</button>
+        </div>
+      </dialog>
+      <dialog id="controls-card" class="menu-dialog" aria-labelledby="controls-title">
+        <form method="dialog"><button aria-label="Close controls">×</button></form>
+        <h2 id="controls-title">Controls</h2>
+        <dl class="desktop-help">
+          <div><dt>Thrust</dt><dd><kbd>W</kbd></dd></div>
+          <div><dt>Steer</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd></div>
+          <div><dt>Brake</dt><dd><kbd>S</kbd></dd></div>
+          <div><dt>Boost</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>Switch polarity</dt><dd><kbd>Q</kbd></dd></div>
+          <div><dt>Drop hazard in multiplayer</dt><dd><kbd>X</kbd></dd></div>
+          <div><dt>Restart time trial</dt><dd><kbd>R</kbd></dd></div>
+          <div><dt>Return to checkpoint</dt><dd><kbd>C</kbd></dd></div>
+        </dl>
+        <p class="touch-help">Drag to aim and thrust. Return to the centre of the ring to coast. Hold Boost for a burst of speed.</p>
+        <p class="strip-help"><span aria-hidden="true"></span> Cyan strips refill energy.</p>
+        <p class="strip-help">Lime chevrons give a speed burst.</p>
+        <p class="strip-help">Release the accelerator when boosting or crossing lime pads to carry more speed.</p>
+        <button class="boost-help" type="button" aria-haspopup="dialog">How to boost</button>
+        <p class="strip-help pickup-help"><span aria-hidden="true"></span> In multiplayer, collect amber diamonds to arm a trail. Use X or Hazard to drop it.</p>
+      </dialog>
+
   <dialog id="audio-settings" aria-labelledby="audio-settings-title">
     <form method="dialog">
       <h2 id="audio-settings-title">Settings</h2>

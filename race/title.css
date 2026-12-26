@@ -1,0 +1,135 @@
+#title-screen {
+  --lime: #e1ff51;
+  --line: min(7.5dvh, 4.5rem);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #070b1c;
+  color: #fff;
+  user-select: none;
+  touch-action: manipulation;
+}
+.title-art {
+  position: absolute;
+  inset: 0;
+  background: url(../images/slipstream-grid.webp) 63% center / cover no-repeat;
+  z-index: -2;
+}
+#title-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #04092299, transparent 56%), linear-gradient(0deg,#02071780,transparent 19%);
+  z-index: -1;
+}
+.title-stack {
+  position: absolute;
+  left: 6vw;
+  top: 46%;
+  transform: translateY(-50%);
+}
+.wordmark {
+  margin: 0 0 min(8dvh, 5vw) -1vw;
+  width: min(49vw, 90dvh);
+  color: white;
+  filter: drop-shadow(0 5px 0 #07091c) drop-shadow(0 0 18px #3ad5ff30);
+}
+.wordmark svg { display: block; width: 100%; }
+#launch-options {
+  width: clamp(18rem, 28vw, 34rem);
+  display: grid;
+  gap: min(.7dvh, .5rem);
+}
+#launch-options button {
+  position: relative;
+  min-height: 0;
+  height: var(--line);
+  padding: 0 8% 0 9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  text-align: left;
+  border: none;
+  border-radius: 0;
+  background: linear-gradient(90deg, #11213ec4, #0b142978);
+  color: #fafcff;
+  font: italic 900 clamp(1.05rem, min(2vw, 3.3dvh), 2.3rem)/1 "Segoe UI", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+  clip-path: polygon(4% 0,100% 0,96% 100%,0 100%);
+}
+#launch-options small {
+  font: 650 clamp(.75rem, 1vw, 1rem)/1.1 "Segoe UI", sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  text-align: right;
+  opacity: .84;
+}
+#launch-options button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #6a90a9;
+  clip-path: polygon(4% 0,5% 0,1% 100%,0 100%);
+}
+#launch-options button.active, #launch-options button:focus-visible {
+  background: var(--lime);
+  color: #071022;
+  transform: translateX(3%);
+}
+#launch-options button.active::before { background: #fff; clip-path: polygon(4% 0,6% 0,2% 100%,0 100%); }
+.title-tools {
+  display: flex;
+  position: absolute;
+  left: 6vw;
+  bottom: max(4dvh,env(safe-area-inset-bottom));
+  gap: .6rem;
+}
+.title-tools button, #title-back {
+  background: #070e20b0;
+  color: #d7e5f6;
+  min-height: 42px;
+  padding: .5rem .85rem;
+  border: 1px solid #a2dcff47;
+  border-radius: 3px;
+  font-size: .94rem;
+}
+#title-back { font-style: italic; letter-spacing: .05em; }
+#fullscreen svg { display: block; width: 1.15rem; }
+.title-tools button:hover, #title-back:hover { color: #e1ff51; border-color: currentColor; }
+@media (max-aspect-ratio: 6/5) {
+  .title-art { inset: 0 0 auto; height: 57%; background-position: 89% center; }
+  #title-screen::before { background: linear-gradient(0deg,#060a19 42%, transparent 65%); }
+  .title-stack { top: auto; bottom: 12%; left: 50%; transform: translateX(-50%); }
+  .wordmark { width: min(91vw, 62dvh); margin: 0 auto 3dvh; }
+  #launch-options { width: min(83vw, 47dvh); margin: auto; gap: .6dvh; }
+  #launch-options button { height: min(6.4dvh, 74px); font-size: clamp(1rem, 2.45dvh, 1.8rem); }
+  .title-tools { left: 50%; transform: translateX(-50%); bottom: max(3dvh, env(safe-area-inset-bottom)); }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 540px) {
+  .title-stack { top: 50%; }
+  .wordmark { margin-bottom: 5dvh; }
+  #launch-options { width: min(43vw, 70dvh); }
+  #launch-options button { font-size: 4dvh; height: 11dvh; }
+  #launch-options small { font-size: 2.9dvh; }
+  .title-tools { left: auto; right: 3vw; }
+  .title-tools button { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #launch-options button { transition: transform .12s ease-out; }
+  .wordmark { animation: grid-arrival .38s cubic-bezier(.15,.83,.3,1) both; }
+  #launch-options { animation: grid-arrival .36s .08s ease-out both; }
+  #title-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg,transparent 40%,#dbfffb52 50%,transparent 60%);
+    mix-blend-mode: screen;
+    animation: grid-flash .75s ease-out both;
+  }
+  @keyframes grid-flash { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes grid-arrival { from { transform: translateX(-5vw); opacity: 0; } }
+}

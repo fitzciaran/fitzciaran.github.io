@@ -57,6 +57,8 @@ Open **Mission board** for four point-to-point Flight missions and the separate 
 
 Open **How to boost** in the garage or Controls for a quick comparison of your pilot’s three speed limits. Hold Boost and release the accelerator to reach the highest limit. On touch, keep holding Boost and lift or centre your steering finger. **Try Drag Test** opens the practice sprint.
 
+The title menu supports arrow keys and Enter, touch, and fullscreen where available. In **Garage**, hover over a pilot or use the left and right arrows to preview their animation and musical part. Click, tap or press Enter to select. Nova brings brass, Ember a vibrato lead, Moss percussion and Violet glass mallets. Reduced motion keeps the poses still.
+
 Each pilot has a distinctive selection sound and on-screen quips for selection, records, retries and knockouts. The original theme gains an extra melody on the last lap and a quieter arrangement on the results screen.
 
 Each pilot's ship has its own acceleration, top speed, boosted speed, and weight. Heavier ships take less recoil and energy damage from contact with a rival.
@@ -65,7 +67,7 @@ Energy starts half full in every mode. Boost and impacts spend the same meter. P
 
 ## Circuit Tour and standings
 
-Press Enter in the garage or choose **Race now** for a three-lap trial. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
+Press Enter on the title screen or choose **Race now** for a three-lap trial. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
 
 **Circuit Tour** takes you through unplayed circuits first. Any solo finish counts, even outside the medal times. Once you've finished all eight, the tour targets remaining bronze, silver and gold medals in order. Open the **Medal board** to race any of the 24 targets.
 

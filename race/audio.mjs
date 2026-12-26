@@ -38,6 +38,15 @@ export function createRaceAudio(preferences) {
   let noteIndex = 0;
   let eventState;
   let finalLap = false;
+  let featured = null;
+  let parts = [];
+
+  function featurePilot(index) {
+    if (featured === index) return;
+    featured = index;
+    if (!context) return;
+    parts.forEach((part, i) => part.gain.setTargetAtTime(i === index ? 1 : 0, context.currentTime, .065));
+  }
 
   function selectPilot(index) {
     if (!visible || !volumes.effects || scene !== "menu") return;
@@ -115,6 +124,62 @@ export function createRaceAudio(preferences) {
   const sprintLead = [2, null, null, 3, null, null, 1, null, 2, null, 3, null, null, 1, null, null];
   const cooldown = [3, null, null, null, null, 2, null, null, null, null, 1, null, 2, null, null, null];
 
+  // Match each pilot's instrumental part to the existing bar and harmony.
+  function playFeature(step, chord, at, beat) {
+    const bus = parts[featured];
+    if (!bus) return;
+    const pitch = (degree, octave = 1) => hz(chord[degree] + 12 * octave);
+    if (featured === 0) {
+      // Nova • clipped brass stabs with a quick scoop into each attack.
+      if (![0, 3, 6, 10, 12, 15].includes(step)) return;
+      const f = pitch(step === 6 || step === 12 ? 3 : 2);
+      tone(bus, at, f * .975, beat * 2.2, .119, "triangle", f);
+      tone(bus, at, f * 2, beat * 1.65, .041, "square");
+      tone(bus, at, pitch(1), beat * 2, .08, "triangle");
+    } else if (featured === 1) {
+      // Ember • sustained, vowel-shaped lead with a little pitch vibrato.
+      if (![0, 3, 8, 11].includes(step)) return;
+      const f = pitch([3, 2, 1, 2][[0, 3, 8, 11].indexOf(step)]);
+      const duration = beat * (step % 8 ? 5 : 3);
+      const voice = context.createOscillator();
+      const envelope = context.createGain();
+      const vibrato = context.createOscillator();
+      const depth = context.createGain();
+      voice.type = "triangle";
+      voice.frequency.setValueAtTime(f * .93, at);
+      voice.frequency.exponentialRampToValueAtTime(f, at + .08);
+      vibrato.frequency.value = 5.6;
+      depth.gain.value = 15;
+      vibrato.connect(depth).connect(voice.detune);
+      envelope.gain.setValueAtTime(0, at);
+      envelope.gain.linearRampToValueAtTime(.148, at + .08);
+      envelope.gain.linearRampToValueAtTime(.106, at + duration * .78);
+      envelope.gain.linearRampToValueAtTime(0, at + duration + .06);
+      voice.connect(envelope).connect(bus);
+      for (const oscillator of [voice, vibrato]) {
+        oscillator.start(at);
+        oscillator.stop(at + duration + .07);
+      }
+      voice.onended = () => { for (const n of [voice, envelope, vibrato, depth]) n.disconnect(); };
+      tone(bus, at, f * 3, duration, .04);
+      tone(bus, at + .05, f * 2, duration, .052);
+    } else if (featured === 2) {
+      // Moss • low toms and the metallic snap of a workshop backbeat.
+      if ([0, 3, 7, 8, 10, 14].includes(step)) tone(bus, at, 156, .29, .29, "sine", pitch(0, 0));
+      if (step % 8 === 4) noise(bus, at, .24, .18, 1150, "bandpass");
+      if (step % 4 === 2) {
+        tone(bus, at, 790, .11, .047);
+        tone(bus, at, 1253, .09, .029);
+      }
+    } else if (step % 2 === 0) {
+      // Violet • glass mallets with a delayed answer.
+      const f = pitch([1, 2, 3, 1, 2, 3, 2, 1][step / 2], 2);
+      tone(bus, at, f, .43, .115);
+      tone(bus, at, f * 3.01, .09, .043);
+      tone(bus, at + beat, f * 2, .29, .046);
+    }
+  }
+
   function scheduleMusic() {
     if (!context || context.state !== "running" || !visible) return;
     const beat = scene === "race" ? .12 : .15;
@@ -128,6 +193,7 @@ export function createRaceAudio(preferences) {
         if (step === 0) {
           for (const note of chord.slice(1)) tone(music, nextNote, hz(note + 12), beat * 15, .038, "sine");
         }
+        if (scene === "menu" && featured !== null) playFeature(step, chord, nextNote, beat);
         if (scene === "results") {
           // Let the drums drop out for a softer reprise under the debrief.
           if (step === 0 || step === 8) tone(music, nextNote, hz(chord[step === 0 ? 0 : 1]), beat * 9, .115, "triangle");
@@ -163,6 +229,12 @@ export function createRaceAudio(preferences) {
       context = new AudioContext();
       music = context.createGain();
       effects = context.createGain();
+      parts = pilotSounds.map((_, i) => {
+        const part = context.createGain();
+        part.gain.value = featured === i ? 1 : 0;
+        part.connect(music);
+        return part;
+      });
       const output = context.createDynamicsCompressor();
       music.connect(output);
       effects.connect(output);
@@ -293,5 +365,5 @@ export function createRaceAudio(preferences) {
     });
   }
 
-  return { volumes, selectPilot, unlock, setVisible, setVolume, setScene, beginRace, updateRace, play };
+  return { volumes, featurePilot, selectPilot, unlock, setVisible, setVolume, setScene, beginRace, updateRace, play };
 }

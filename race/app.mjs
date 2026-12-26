@@ -1,5 +1,6 @@
 import { createOnlineBoards } from "./online.mjs";
 import { rankings, rivalGhost, paintRankings, chaseLabel } from "./rankings.mjs";
+import { createTitle } from "./title.mjs";
 import { createRaceAudio } from "./audio.mjs";
 import { OVERDRIVE_BOOST_FACTOR, PICKUP_COOLDOWN } from "./circuit.mjs";
 import { circuitTour, paintTourBoard } from "./circuit-tour.mjs";
@@ -26,6 +27,8 @@ const renderer = createRenderer(el("world"), el("minimap"));
 const controls = createControls(el("world"), el("brake"), el("boost"), el("hazard"), el("mission-polarity"), el("mission-phase"));
 const hud = createRaceHud(document);
 const audio = createRaceAudio(preferences);
+const title = createTitle(el, audio);
+let fromTitle = false;
 const settings = el("audio-settings");
 const shareDialog = el("share-link");
 const pauseMenu = el("pause-menu");
@@ -147,7 +150,7 @@ function startTour() {
   const { next } = tourProgress();
   if (next) startTourTarget(next);
   else {
-    if (race) showMenu();
+    if (race || title.visible()) showMenu();
     openTourBoard();
   }
 }
@@ -185,6 +188,59 @@ function bindGhostMenu(getCourse, picker, preview) {
 }
 
 const nextLine = pilots.map(() => 0);
+const stage = el("pilot-stage");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let preview = null;
+let poseStart = 0;
+let lastPortrait = -Infinity;
+let musicPilot = null;
+const compactGarage = matchMedia("(max-width: 960px)");
+function placeStage() {
+  document.querySelector(compactGarage.matches ? ".garage" : ".race-options").prepend(stage);
+}
+placeStage();
+compactGarage.addEventListener("change", placeStage);
+stage.addEventListener("click", endSpotlight);
+
+function spotlight(index, quote = pilots[index].intro) {
+  preview = index;
+  poseStart = performance.now();
+  const profile = pilots[index];
+  stage.style.setProperty("--pilot", profile.color);
+  el("star-role").textContent = profile.role;
+  el("star-name").textContent = profile.name;
+  el("star-quote").textContent = "“" + quote + "”";
+  stage.hidden = false;
+  lastPortrait = -Infinity;
+}
+
+function endSpotlight() {
+  preview = null;
+  stage.hidden = true;
+  lastPortrait = -Infinity;
+  pilotButtons.forEach(button => button.classList.remove("preview"));
+}
+
+function animateGarage(now) {
+  const garage = !race && !title.visible() && !el("menu").hidden && !el("shell").hidden;
+  if (preview !== null && (!garage || now - poseStart > 3400)) endSpotlight();
+  const focused = garage ? pilotButtons.findIndex(button => button.matches(":focus-visible, :hover")) : -1;
+  const featured = garage ? (preview ?? (focused >= 0 ? focused : pilot)) : null;
+  if (featured !== musicPilot) {
+    audio.featurePilot(featured);
+    musicPilot = featured;
+  }
+  if (!garage || (still.matches && lastPortrait !== -Infinity) || now - lastPortrait < 1000 / 30) return;
+  lastPortrait = now;
+  const elapsed = (now - poseStart) / 1000;
+  pilotButtons.forEach((button, index) => {
+    const posing = index === preview;
+    const canvas = button.querySelector("canvas");
+    drawPortrait(canvas, index, still.matches ? null : posing ? elapsed : now / 1000, posing ? "pose" : "idle");
+    button.classList.toggle("preview", posing && index !== pilot);
+    if (posing && stage.offsetWidth) drawPortrait(el("pilot-star"), index, still.matches ? null : elapsed, "pose");
+  });
+}
 
 function selectPilot(index, announce = false) {
   pilot = index;
@@ -192,6 +248,7 @@ function selectPilot(index, announce = false) {
   const profile = pilots[pilot];
   const line = announce ? profile.lines[nextLine[index]] : profile.intro;
   if (announce) {
+    spotlight(index, line);
     audio.selectPilot(index);
     nextLine[index] = (nextLine[index] + 1) % profile.lines.length;
   }
@@ -209,7 +266,8 @@ function selectPilot(index, announce = false) {
 
 function paintPortraits() {
   for (const [index, button] of pilotButtons.entries()) {
-    drawPortrait(button.querySelector("canvas"), index, null, index === pilot ? "pose" : "idle");
+    button.style.setProperty("--pilot", pilots[index].color);
+    drawPortrait(button.querySelector("canvas"), index, null, "idle");
     button.querySelector(".pilot-role").textContent = pilots[index].role;
   }
 }
@@ -283,7 +341,20 @@ function showLobby() {
   }));
 }
 
+function showTitle() {
+  fromTitle = true;
+  title.show(selectedTrack.name, pilots[pilot].name, el("tour-count").textContent);
+}
+
+function leaveRace() {
+  if (race?.course.open) return showMissionBoard();
+  showMenu();
+  if (fromTitle) showTitle();
+}
+
 function showMenu(message = "") {
+  title.hide();
+  lastPortrait = -Infinity;
   online.clear();
   if (pauseMenu.open) pauseMenu.close();
   acceptRoom = false;
@@ -306,6 +377,7 @@ function showMenu(message = "") {
 }
 
 function startRace(session, trial) {
+  title.hide();
   online.clear();
   if (pauseMenu.open) pauseMenu.close();
   if (shareDialog.open) shareDialog.close();
@@ -640,7 +712,21 @@ bindGhostMenu(() => selectedTrack, ghostPicker, el("ghost-preview"));
 window.addEventListener("resize", paintPortraits);
 const savedPilot = Number(preferences("slipstream-pilot"));
 selectPilot(pilots[savedPilot] ? savedPilot : 0);
-for (const [index, button] of pilotButtons.entries()) button.addEventListener("click", () => selectPilot(index, true));
+for (const [index, button] of pilotButtons.entries()) {
+  button.addEventListener("click", () => selectPilot(index, true));
+  button.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") spotlight(index);
+  });
+  button.addEventListener("pointerleave", () => {
+    if (preview === index && index !== pilot && !button.matches(":focus-visible")) endSpotlight();
+  });
+  button.addEventListener("focus", () => spotlight(index));
+  button.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.code)) return;
+    event.preventDefault();
+    pilotButtons[(index + (event.code === "ArrowRight" ? 1 : -1) + pilotButtons.length) % pilotButtons.length].focus();
+  });
+}
 el("pilot-name").value = preferences("slipstream-name") ?? "";
 el("pilot-name").addEventListener("input", () => preferences("slipstream-name", el("pilot-name").value));
 if (invite?.code) {
@@ -665,7 +751,27 @@ el("result-rank").onclick = () => openRanks(race.course.id);
 el("tour-play").addEventListener("click", startTour);
 el("tour-next").addEventListener("click", startTour);
 el("open-missions").addEventListener("click", showMissionBoard);
-el("mission-back").addEventListener("click", () => showMenu());
+el("mission-back").addEventListener("click", () => {
+  showMenu();
+  if (fromTitle) showTitle();
+});
+el("launch-race").onclick = () => startTimeTrial();
+el("launch-garage").onclick = () => {
+  fromTitle = false;
+  showMenu();
+  el("race-now").focus({ preventScroll: true });
+};
+el("launch-missions").onclick = showMissionBoard;
+el("launch-tour").onclick = startTour;
+el("launch-ranks").onclick = () => openRanks();
+el("launch-controls").onclick = () => el("controls-card").showModal();
+el("title-back").onclick = () => {
+  if (invite) { location.assign("./"); return; }
+  if (room) showMenu();
+  showTitle();
+};
+if (invite) showMenu();
+else showTitle();
 el("mission-result-board").addEventListener("click", showMissionBoard);
 el("start-flight-set").addEventListener("click", () => {
   setRun = createFlightRun();
@@ -736,10 +842,19 @@ el("again").addEventListener("click", () => {
   else quickRestart();
 });
 for (const button of document.querySelectorAll("[data-leave]")) {
-  button.addEventListener("click", () => race?.course.open ? showMissionBoard() : showMenu());
+  button.addEventListener("click", leaveRace);
 }
 window.addEventListener("keydown", event => {
   if (settings.open || shareDialog.open || el("rankings").open || el("online").open) return;
+  if (title.visible()) {
+    if (!document.querySelector("dialog[open]")) title.navigate(event);
+    return;
+  }
+  if (!race && !room && event.code === "Escape" && !event.repeat && !document.querySelector("dialog[open]")) {
+    if (!el("mission-board").hidden) el("mission-back").click();
+    else el("title-back").click();
+    return;
+  }
   if (!race && !room && !event.repeat && event.code === "Enter" &&
       event.target === document.body && !el("menu").hidden && !document.querySelector("dialog[open]")) {
     el("race-now").click();
@@ -756,8 +871,7 @@ window.addEventListener("keydown", event => {
     if (event.repeat) return;
     event.preventDefault();
     if (race?.pause && !race.result) pauseTrial();
-    else if (race?.course.open) showMissionBoard();
-    else showMenu();
+    else leaveRace();
     return;
   }
   if (!race || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -808,6 +922,7 @@ document.addEventListener("visibilitychange", () => {
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));
   lastFrame = now;
+  animateGarage(now);
   if (race) {
     const paused = pauseMenu.open;
     const { elapsed, countdown, player, renderPlayer, rivals, justEnded, audioPlayer = player } = race.advance(now, dt, controls.read);
@@ -851,7 +966,7 @@ function frame(now) {
       renderer.drawMap(renderPlayer, rivals, ghost);
       lastHud = now;
     }
-  } else {
+  } else if (!title.visible()) {
     renderer.draw(now, null, [], 0, dt);
   }
   requestAnimationFrame(frame);

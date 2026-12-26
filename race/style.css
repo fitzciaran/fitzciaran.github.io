@@ -1011,3 +1011,38 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
 @media (max-width: 380px) {
   #open-online span { font-size: .75rem; }
 }
+.race-options { position: relative; }
+#pilot-stage {
+  position: absolute;
+  inset: .5rem 0 auto;
+  height: calc(39dvh - 1.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 58%) 1fr;
+  background: linear-gradient(110deg, #0b182c, #131c2c);
+  align-items: center;
+  border-block: 2px solid var(--pilot);
+  overflow: hidden;
+  pointer-events: none;
+}
+#pilot-star { width: 100%; height: 100%; object-fit: contain; background: #09151c; min-height: 0; }
+#pilot-stage > div { padding: .8rem; }
+#pilot-stage small { color: var(--pilot); font-weight: 850; text-transform: uppercase; letter-spacing: .14em; }
+#pilot-stage strong { font: italic 900 clamp(1.7rem, 3.3vw, 4rem)/1.1 "Segoe UI",sans-serif; display: block; }
+#pilot-stage p { font-size: clamp(.85rem,1.22vw,1.25rem); color: #e2edf8; line-height: 1.35; margin: .7rem 0 0; }
+.pilots button.preview { border-color: var(--pilot); background: #203348; }
+@media (max-width: 960px) {
+  .garage { position: relative; }
+  .garage #pilot-stage {
+    inset: auto 0 100%;
+    height: min(9rem, 38vw);
+    grid-template-columns: 52% 1fr;
+    z-index: 3;
+    pointer-events: auto;
+  }
+  #pilot-stage > div { padding: .5rem; }
+  #pilot-stage strong { font-size: 1.5rem; }
+  #pilot-stage p { font-size: .79rem; margin-top: .2rem; }
+}
+@media (max-height: 440px) {
+  #pilot-stage { display: none; }
+}

@@ -1,3 +1,4 @@
+import { drawEmber, drawGesture } from "./pilot-poses.mjs";
 const designWidth = 168;
 const designHeight = 126;
 const outline = "#211a25";
@@ -33,33 +34,7 @@ const profiles = [
     record: "Oh, was that your record?",
     retry: "One more dance?",
     out: "Our little secret. Agreed?",
-    name: "Ember", role: "Siren", color: "#ff9d77", suit: "#24172f", light: "#ffce99", shade: "#db5e4a", greens: "#821632",
-    leaves: "M24 111 Q9 92 28 69 Q14 30 53 21 C66 -2 101 -3 113 16 Q143 14 141 55 Q134 81 160 88 Q153 105 126 103 L87 114Z",
-    jacket: "M4 126 Q23 98 60 99 L76 89 L103 90 L110 98 Q146 98 165 126Z",
-    face: "M49 54 Q57 21 94 23 Q126 24 125 53 L119 72 Q111 90 91 105 Q86 109 78 102 L53 80Z",
-    collar: "M8 126 L43 109 L30 80 Q56 85 82 115 L94 126Z M96 126 Q110 94 156 77 L132 108 L161 126Z",
-    eyes: [[69, 57, 9, 4, .18], [104, 55, 10, 4.6, -.21]],
-    brows: "M56 45 Q68 39 80 49 M92 47 Q110 34 119 42",
-    mouth: "M71 79 Q80 77 84 75 L89 77 Q99 72 107 71 Q96 84 87 85 Q79 85 71 79Z",
-    boostMouth: "M71 78 Q82 75 88 77 Q98 73 106 70 Q99 88 88 88 Q77 87 71 78Z",
-    boostBrows: "M56 42 Q67 41 80 48 M93 48 Q105 35 118 39",
-    teeth: ["#ff9694", "M81 81 Q89 80 99 76 Q90 83 81 81Z"],
-    details: [
-      ["#522139", "M94 54 Q102 44 116 46 L127 40 L118 53 L113 56 Q110 47 94 54Z M96 52 Q110 48 121 39 L117 49Z"],
-      ["#260f28", "M92 55 Q102 47 115 48 L126 43 L113 55 Q111 49 92 55Z M96 58 Q106 60 114 54 Q111 61 96 58Z"],
-      ["#ef786c", "M100 65 L120 58 L112 68Z"],
-      ["#8c3945", "M88 60 L84 69 L92 69 L89 67Z"],
-      ["#47112b", "M96 15 C125 6 152 35 135 64 Q127 79 150 80 Q114 91 120 60 Q130 32 96 15Z"],
-      ["#d14349", "M105 17 Q144 16 134 53 Q133 26 105 17Z"],
-      ["#4b1029", "M102 18 Q71 0 41 25 Q15 41 34 70 C48 88 32 104 10 96 Q25 119 56 110 Q79 100 65 79 Q60 68 82 50Z"],
-      ["#a11937", "M111 20 C91 -7 36 8 33 40 Q29 54 43 72 Q51 89 34 100 Q58 100 59 80 Q60 67 79 58 Q106 45 111 20Z"],
-      ["#e13840", "M111 20 Q83 13 58 42 Q54 50 46 69 Q71 48 83 47 Q105 38 111 20Z"],
-      ["#ff8463", "M43 42 Q49 13 91 15 Q65 18 43 42Z M68 45 Q84 25 104 25 L91 31Z"],
-      ["#351128", "M73 99 L88 106 L103 98 L101 107 L88 114 L74 107Z"],
-      ["#ffd285", "M32 108 L70 121 L62 126Z M110 123 L146 93 L128 114Z M87 103 L94 110 L87 121 L80 110Z"],
-      ["#dc1e40", "M87 106 L91 110 L87 117 L83 110Z"],
-    ],
-    jewelry: true,
+    name: "Ember", role: "Siren", color: "#ff9d77", singer: true,
   },
   {
     lines: ["Hear that rattle? That’s character.", "Brakes? In my day, we had a parachute!", "Move over, son. I’ll drive."],
@@ -117,7 +92,7 @@ function pathShape(value) {
   return new Path2D(value);
 }
 
-export const pilots = profiles.map(profile => ({
+export const pilots = profiles.map(profile => profile.singer ? profile : ({
   ...profile,
   leaves: pathShape(profile.leaves), jacket: pathShape(profile.jacket),
   face: pathShape(profile.face), collar: pathShape(profile.collar),
@@ -159,12 +134,12 @@ function drawEyes(ctx, pilot, eyeScale, look, mood) {
       ctx.stroke();
       continue;
     }
-    const openness = mood === "scrape" && index === (pilot.jewelry ? 1 : 0) ? .13 : eyeScale;
+    const openness = mood === "scrape" && index === 0 ? .13 : eyeScale;
     const lid = Math.max(.8, ry * openness);
     ellipse(ctx, x, y, rx + 1.5, lid + 1.25, outline, tilt);
     if (openness > .25) {
       ellipse(ctx, x, y, rx, lid, "#fff2cf", tilt);
-      ellipse(ctx, x + look, y + .3, Math.min(3.7, rx / 2), lid * .95, pilot.jewelry ? "#058578" : "#3b5959");
+      ellipse(ctx, x + look, y + .3, Math.min(3.7, rx / 2), lid * .95, "#3b5959");
       ellipse(ctx, x + look + .45, y + .55, 1.6, lid * .65, "#161820");
       ellipse(ctx, x + look - .65, y - .65, .85, .85, "#fff9ed");
     }
@@ -175,18 +150,10 @@ function drawEyes(ctx, pilot, eyeScale, look, mood) {
   ctx.stroke(mood === "boost" ? pilot.boostBrows : pilot.brows);
 }
 
-const pendant = pathShape("M121 69 L129 80 L121 95 L113 80Z");
-const ruby = pathShape("M121 73 L126 80 L121 90 L116 80Z");
-
-function drawAccessories(ctx, pilot) {
-  if (pilot.jewelry) {
-    ellipse(ctx, 121, 68, 3, 3, "#ffe099");
-    fill(ctx, pendant, "#ffd584", 1.5);
-    fill(ctx, ruby, "#e8274e");
-    ellipse(ctx, 119, 79, 1.3, 3, "#ffe9d0", .35);
-    ellipse(ctx, 108, 66, 2, 2, "#47112b");
-  }
+function drawAccessories(ctx, pilot, drop) {
   if (pilot.goggles) {
+    ctx.save();
+    ctx.translate(3 * drop, 22 * drop);
     ellipse(ctx, 69, 44, 12, 8, outline, -.16);
     ellipse(ctx, 99, 42, 12.5, 8, outline, .15);
     ellipse(ctx, 69, 43, 8.7, 5.5, "#93deec", -.16);
@@ -195,6 +162,7 @@ function drawAccessories(ctx, pilot) {
     ellipse(ctx, 96, 39, 4, 1.1, "#e4faf7", -.35);
     ctx.fillStyle = outline;
     ctx.fillRect(79, 41, 8, 3);
+    ctx.restore();
   }
 }
 
@@ -205,7 +173,7 @@ const clench = pathShape("M76 82 L80 78 Q89 82 98 79 L96 83 Q84 85 76 82Z");
 const spark = pathShape("M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2Z");
 
 function portraitContext(canvas) {
-  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const scale = canvas.id === "pilot-star" ? 4 : Math.min(window.devicePixelRatio || 1, 2);
   const width = designWidth * scale;
   const height = designHeight * scale;
   if (canvas.width !== Math.round(width) || canvas.height !== Math.round(height)) {
@@ -266,7 +234,7 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
   const phase = time ?? 0;
   const motion = time !== null;
   const background = ctx.createRadialGradient(84, 56, 8, 84, 56, 96);
-  background.addColorStop(0, shocked ? "#62404b" : scrape ? "#554335" : active ? "#31556a" : pilot.jewelry ? "#b45151" : "#283841");
+  background.addColorStop(0, shocked ? "#62404b" : scrape ? "#554335" : active ? "#31556a" : pilot.singer ? "#cf647d" : "#283841");
   background.addColorStop(1, "#09151c");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, designWidth, designHeight);
@@ -299,36 +267,17 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
     ctx.rotate(lean);
     ctx.translate(-84, -70);
   }
-  if (mood === "pose") {
-    ctx.translate(84, 68);
-    ctx.rotate([-.08, -.10, -.035, .09][index]);
-    ctx.scale(1.08, 1.08);
-    ctx.translate(-84, -68);
+
+  const pose = mood === "pose";
+  const blink = motion && (phase + index * .73) % 3.8 > 3.66;
+  const t = motion ? phase : .63;
+  if (pilot.singer) {
+    drawEmber(ctx, t, mood, blink);
+  } else {
+    drawPilot(ctx, pilot, index, t, mood, blink);
+    if (pose) drawGesture(ctx, index, t);
   }
-  fill(ctx, pilot.jacket, pilot.suit, 2.2);
-  if (pilot.longLeaves) fill(ctx, pilot.longLeaves, "#61815e", 2);
-  fill(ctx, pilot.leaves, pilot.greens, 2);
-  const root = ctx.createLinearGradient(53, 46, 112, 103);
-  root.addColorStop(0, pilot.light);
-  root.addColorStop(1, pilot.shade);
-  fill(ctx, pilot.face, root, 2.5);
-  fill(ctx, pilot.collar, pilot.suit, 2.2);
-  const blink = mood === "idle" && motion && (phase + index * .73) % 3.8 > 3.66;
-  const look = active ? 2 : pilot.jewelry ? -2.5 : 1;
-  drawEyes(ctx, pilot, blink ? .12 : active ? boostEyes[index] : 1, look, mood);
-  const mouth = shocked ? heavyMouth : scrape ? scrapeMouth : active ? pilot.boostMouth : pilot.mouth;
-  fill(ctx, mouth, pilot.jewelry ? "#c30835" : "#68263c", 1.35);
-  if ((mood === "idle" || mood === "pose") && pilot.teeth) fill(ctx, pilot.teeth[1], pilot.teeth[0]);
-  if (scrape) fill(ctx, clench, "#fff1cc");
-  for (const [color, shape] of pilot.details) fill(ctx, shape, color);
-  drawAccessories(ctx, pilot);
   ctx.restore();
-  if (mood === "pose") {
-    ctx.save();
-    ctx.translate(138, 27);
-    fill(ctx, spark, pilot.color);
-    ctx.restore();
-  }
   if (scrape || shocked) {
     const sparks = shocked ? [[32, 35], [131, 23], [145, 65]] : [[128, 35]];
     for (const [index, [x, y]] of sparks.entries()) {
@@ -340,4 +289,43 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
       ctx.restore();
     }
   }
+}
+
+function drawPilot(ctx, pilot, index, t, mood, blink) {
+  const pose = mood === "pose";
+  const beat = t * Math.PI / .6;
+  const wave = pose ? Math.sin(beat) : 0;
+  const drop = pose && pilot.goggles ? Math.max(0, Math.min(1,(t % 2.4 - .15)*5, (2.12 - t % 2.4)*6)) : 0;
+  fill(ctx, pilot.jacket, pilot.suit, 2.2);
+  ctx.save();
+  if (pose) {
+    ctx.translate(index === 2 ? -7 : 10, index === 3 ? -7*Math.abs(wave) : 3*wave);
+    ctx.translate(84, 100);
+    ctx.rotate(index === 0 ? -.1 - wave*.09 : index === 2 ? .09*wave : -.1*wave);
+    ctx.translate(-84, -100);
+  }
+  ctx.save();
+  ctx.translate(84,38);
+  ctx.rotate(wave*.14);
+  ctx.translate(-84,-38);
+  if (pilot.longLeaves) fill(ctx, pilot.longLeaves, "#61815e", 2);
+  fill(ctx, pilot.leaves, pilot.greens, 2);
+  ctx.restore();
+  const root = ctx.createLinearGradient(53, 46, 112, 103);
+  root.addColorStop(0, pilot.light);
+  root.addColorStop(1, pilot.shade);
+  fill(ctx, pilot.face, root, 2.5);
+  fill(ctx, pilot.collar, pilot.suit, 2.2);
+  const wink = pose && index === 0 && t % 2.4 > .18 && t % 2.4 < .68;
+  drawEyes(ctx, pilot, blink ? .12 : mood === "boost" ? boostEyes[index] : 1 + .18 * wave,
+    mood === "boost" ? 2 : 1 - wave * 2, wink ? "scrape" : mood);
+  const talking = pose && (wave > .25 || wave < -.65);
+  const mouth = mood === "wreck" ? heavyMouth : mood === "scrape" ? scrapeMouth :
+    mood === "boost" || talking ? pilot.boostMouth : pilot.mouth;
+  fill(ctx, mouth, "#68263c", 1.35);
+  if (mouth === pilot.mouth && pilot.teeth) fill(ctx, pilot.teeth[1], pilot.teeth[0]);
+  if (mood === "scrape") fill(ctx, clench, "#fff1cc");
+  for (const [color, shape] of pilot.details) fill(ctx, shape, color);
+  drawAccessories(ctx, pilot, drop);
+  ctx.restore();
 }

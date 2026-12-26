@@ -21,7 +21,9 @@ function setupAudio(t) {
     connect: () => node,
     gain: { setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
   };
+  let clock, schedule;
   class SilentAudioContext {
+    constructor() { clock = this; }
     state = "running";
     currentTime = 0;
     sampleRate = 1;
@@ -32,15 +34,23 @@ function setupAudio(t) {
     createBuffer() { return { getChannelData: () => new Float32Array(1) }; }
     createOscillator() {
       return {
-        connect: () => node, start() {}, stop() {},
+        connect: () => node, start() {}, stop() {}, detune: {},
         frequency: { setValueAtTime: pitch => pitches.push(pitch), exponentialRampToValueAtTime() {} },
       };
     }
   }
-  globalThis.window = { AudioContext: SilentAudioContext, setInterval() {} };
+  globalThis.window = { AudioContext: SilentAudioContext, setInterval(callback) { schedule = callback; } };
   t.after(() => { delete globalThis.window; });
   const audio = createRaceAudio(() => null);
-  return { audio, pitches };
+  function bar() {
+    pitches.length = 0;
+    for (let i = 0; i < 16; i++) {
+      schedule();
+      clock.currentTime += .15;
+    }
+    return pitches.join(",");
+  }
+  return { audio, pitches, bar };
 }
 
 test("pilot sound effects are distinct and respect mute and race state", t => {
@@ -73,4 +83,31 @@ test("strip entry and confirmed trail pickups play distinct cues once per event"
   audio.updateRace("", player, confirmed, false);
   audio.updateRace("", player, confirmed, false);
   assert.deepEqual(pitches, [185, 370, 659, 988, 1318]);
+});
+
+test("pilot instruments follow the menu clock independently of the selection effects", t => {
+  const signatures = new Set();
+  for (const index of [null, 0, 1, 2, 3]) {
+    const { audio, bar } = setupAudio(t);
+    audio.setVolume("effects", 0);
+    audio.featurePilot(index);
+    audio.unlock();
+    signatures.add(bar());
+    audio.setVolume("music", 0);
+    assert.equal(bar(), "");
+  }
+  assert.equal(signatures.size, 5);
+});
+
+test("leaving the garage drops the featured layer without restarting the song", t => {
+  const base = setupAudio(t);
+  base.audio.unlock();
+  const first = base.bar();
+  const second = base.bar();
+  const garage = setupAudio(t);
+  garage.audio.unlock();
+  garage.audio.featurePilot(1);
+  assert.notEqual(garage.bar(), first);
+  garage.audio.featurePilot(null);
+  assert.equal(garage.bar(), second);
 });
