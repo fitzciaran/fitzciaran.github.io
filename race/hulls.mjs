@@ -26,15 +26,32 @@ const fins = [
   "M0 6 L-17 11 -10 4Z",
 ].map(path => new Path2D(path));
 
+// Mirrored wing insignia and exhaust colours follow each pilot's costume.
+const trim = ["#ff6641", "#ff4f98", "#ffc058", "#65fff4", "#fc6541", "#7feaff"];
+const insignia = [
+  "M-9 12 L-5 7 3 5 -4 9Z",
+  "M-9 9 Q-2 7 6 12 Q-2 11 -9 9Z",
+  "M-9 9 H-6 V12 H-9Z M-4 9 H-1 V12 H-4Z M1 9 H4 V12 H1Z",
+  "M-7 12 L-5 5 -3 8Z",
+  "M-9 10 L-4 8 -6 12Z M-2 8 H2 L0 12 H-4Z M4 8 L9 10 2 12Z",
+  "M-15 10 L-9 6 -4 9 -9 8Z",
+].map(d => new Path2D(d));
+const articulation = [.22, .15, .09, .29, .13, .25];
+
 export const silhouette = pilot => hulls[pilot] ?? hulls[0];
 
 // Local coordinates face right. Bank the fins into the turn and vector the twin jets.
-export function drawHull(ctx, pilot, color, bank, boost, thrust, time) {
+export function drawHull(ctx, pilot, color, bank, boost, thrust, time, polarity, compression = 0, hit = 0) {
   const body = silhouette(pilot);
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#071326";
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = polarity ? 5 : 2.6;
   ctx.stroke(body);
+  if (polarity) {
+    ctx.strokeStyle = polarity;
+    ctx.lineWidth = 2.8;
+    ctx.stroke(body);
+  }
   ctx.fillStyle = color;
   ctx.fill(body);
   ctx.save();
@@ -47,22 +64,29 @@ export function drawHull(ctx, pilot, color, bank, boost, thrust, time) {
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(1, side);
-    ctx.rotate(bank * side * .14 + (boost ? .09 : 0));
+    // Hinges fold on landing and deploy asymmetrically into a turn.
+    ctx.translate(-5, 6);
+    ctx.rotate((bank * side + (boost ? .64 : 0) + compression) * articulation[pilot]);
+    ctx.translate(5, -6);
     ctx.fillStyle = "#183048";
     ctx.fill(fins[pilot] ?? fins[0]);
+    ctx.fillStyle = trim[pilot];
+    ctx.fill(insignia[pilot]);
     ctx.translate(-10, pilot === 2 || pilot === 4 ? 10 : 7);
     ctx.fillStyle = "#0a1830";
     ctx.fillRect(-4, -2, 8, 4);
     ctx.fillStyle = thrust ? "#f8ffff" : color;
     ctx.fillRect(-4, -1.3, 2, 2.6);
     if (thrust) {
-      const length = (boost ? 27 : 8) + side * bank * 4 + Math.sin(time * 32 + side) * 2;
-      ctx.fillStyle = boost ? "#83eeffce" : color + "bf";
+      const length = (boost ? 26 : 4 + 6 * thrust) + side * bank * 4 + Math.sin(time * 32 + side) * 1.5;
+      ctx.fillStyle = boost ? "#83eeffce" : trim[pilot] + "ce";
       ctx.beginPath();
       ctx.moveTo(-4, -1.5);
       ctx.lineTo(-4 - length, bank * side * 3);
       ctx.lineTo(-4, 1.5);
       ctx.fill();
+      ctx.fillStyle = "#fffbe8";
+      ctx.fillRect(-4 - length * .36, -.72, length * .36, 1.44);
     }
     ctx.restore();
   }
@@ -70,4 +94,11 @@ export function drawHull(ctx, pilot, color, bank, boost, thrust, time) {
   ctx.fill(canopy);
   ctx.fillStyle = "#ddfaff";
   ctx.fill(glint);
+  if (hit > 0) {
+    ctx.save();
+    ctx.globalAlpha *= hit * .68;
+    ctx.fillStyle = "#ffb570";
+    ctx.fill(body);
+    ctx.restore();
+  }
 }

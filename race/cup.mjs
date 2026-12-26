@@ -110,9 +110,11 @@ export function createCup(el, preferences, begin, exit) {
   function paintShip(t) {
     preview.clearRect(0, 0, 200, 120);
     preview.save();
-    preview.translate(99, 60 + Math.sin(t * 3) * 4);
-    preview.scale(3, 3);
-    drawHull(preview, featured, pilots[featured].color, Math.sin(t * 2), complete, true, t);
+    const roll = Math.sin(t * 2);
+    preview.translate(complete ? 125 : 103, 60 + Math.sin(t * 3) * 4);
+    preview.rotate(roll * .09);
+    preview.scale(complete ? 2.65 : 3, 3 - Math.abs(roll) * .36);
+    drawHull(preview, featured, pilots[featured].color, roll, complete, 1, t);
     preview.restore();
   }
 

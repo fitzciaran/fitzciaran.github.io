@@ -377,6 +377,7 @@ export function createRenderer(canvas, minimap) {
     const duration = knockout ? 1.25 : heavy ? .52 : .29;
     if (age < 0 || age >= duration) return;
     const progress = age / duration;
+    if (reduceMotion.matches) return;
     const rays = knockout ? 18 : heavy ? 11 : 6;
     const reach = knockout ? 124 : heavy ? 49 : 23;
     ctx.save();
@@ -392,7 +393,9 @@ export function createRenderer(canvas, minimap) {
     }
 
     for (let i = 0; i < rays; i++) {
-      const angle = i * Math.PI * 2 / rays + racer.slot * .79;
+      const angle = knockout || !Number.isFinite(racer.impactAngle)
+        ? i * Math.PI * 2 / rays + racer.slot * .79
+        : racer.impactAngle + (i / (rays - 1) - .5) * 2.75;
       const distance = (8 + progress * reach) * (.66 + (i % 4) * .14);
       const tail = (knockout ? 14 : 7) * (1 - progress * .6);
       const x = Math.cos(angle);
@@ -517,8 +520,8 @@ export function createRenderer(canvas, minimap) {
 
   function drawShip(racer, elapsed, isLocal, ghost = false) {
     if (racer.eliminatedAt != null) return;
-    const color = ghost ? "#b2d8fa" : track.zones.length
-      ? (racer.polarity === "amber" ? "#ffb167" : "#85e9fa") : (pilots[racer.pilot] ?? pilots[0]).color;
+    const color = ghost ? "#b2d8fa" : (pilots[racer.pilot] ?? pilots[0]).color;
+    const polarity = !ghost && track.zones.length ? (racer.polarity === "amber" ? "#ffb167" : "#85e9fa") : null;
     ctx.save();
     if (ghost) ctx.globalAlpha = .64;
     const lift = flightArc(racer.jump, elapsed);
@@ -534,10 +537,14 @@ export function createRenderer(canvas, minimap) {
       if (!reduceMotion.matches) ctx.scale(1 - fall * .6, 1 - fall * .6);
     }
 
-    if (isLocal && racer.recoveryUntil > elapsed && ctx.globalAlpha === 1) ctx.globalAlpha = .55 + .2 * Math.sin(elapsed * 22);
-    ctx.rotate(racer.angle);
-    if (!reduceMotion.matches) {
-      const settle = age >= 0 && age < .2 ? Math.sin(age * 35) * Math.exp(-age * 14) : 0;
+    if (isLocal && racer.recoveryUntil > elapsed && ctx.globalAlpha === 1) ctx.globalAlpha = reduceMotion.matches ? .7 : .55 + .2 * Math.sin(elapsed * 22);
+    const still = reduceMotion.matches;
+    const settle = !still && age >= 0 && age < .28 ? Math.sin(age * 35) * Math.exp(-age * 14) : 0;
+    const sinceHit = elapsed - (racer.impactAt ?? -Infinity);
+    const hit = sinceHit >= 0 ? Math.max(0, 1 - sinceHit / .22) : 0;
+    const recoil = hit && !still ? Math.sin((racer.impactAngle ?? racer.angle) - racer.angle) * hit * .22 : 0;
+    ctx.rotate(racer.angle - recoil);
+    if (!still) {
       const scale = 1 + .52 * lift;
       ctx.scale(scale + .11 * settle, scale - .22 * settle);
     }
@@ -555,6 +562,21 @@ export function createRenderer(canvas, minimap) {
       ctx.lineTo(tip, 0);
       ctx.lineTo(-10, flameWidth);
       ctx.fill();
+      if (racer.boosting && !still) {
+        // A pair of shock diamonds travels down the core.
+        ctx.fillStyle = "#e7ffffba";
+        for (const phase of [0, .5]) {
+          const u = (elapsed * 3 + phase) % 1;
+          const x = -17 + (tip + 17) * u;
+          const r = 3.5 * (1 - u);
+          ctx.beginPath();
+          ctx.moveTo(x-6,0);
+          ctx.lineTo(x,r);
+          ctx.lineTo(x+6,0);
+          ctx.lineTo(x,-r);
+          ctx.fill();
+        }
+      }
       if (boostOnly) {
         ctx.fillStyle = "#cdf8ffe3";
         ctx.beginPath();
@@ -571,7 +593,8 @@ export function createRenderer(canvas, minimap) {
     const bank = reduceMotion.matches ? 0 : clamp(slip * 2.5, -1, 1);
     ctx.scale(1, 1 - .16 * Math.abs(bank));
     drawHull(ctx, racer.pilot, color, bank, racer.boosting || padBurst,
-      racer.throttle || padBurst, reduceMotion.matches ? 0 : elapsed);
+      racer.boosting || padBurst ? 1 : racer.throttle ? racer.engineThrottle ?? 1 : 0,
+      still ? 0 : elapsed, polarity, settle * 1.6, hit);
     ctx.restore();
   }
 
