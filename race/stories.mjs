@@ -36,3 +36,38 @@ export const victoryCalls = [
   "All wings accounted for.",
   "I’m keeping the replay!",
 ];
+
+// Respond to the last race, even when the points leader is someone else.
+// Each pair of lines is ordered by whether the respondent beat the speaker.
+const replies = {
+  beacon: [
+    [3, "If I light the first coil, Moss, you sign my flight licence. In ink this time."],
+    [1, "I already passed you, darling. Try leaving it in front of me.", "Enjoy the lead, Nova. The second verse is mine."],
+    [2, "I beat you by reading that manual. Page one. Keep the ship.", "Fine, rookie. You passed me. Bring me that licence."],
+    [0, "I’m ahead of you, Ember. Better save me a spotlight.", "You got me at the gap. This time I’m taking the high note."],
+  ],
+  horizon: [
+    [0, "Deal. Loser sings the winner’s anthem on the podium."],
+    [1, "You owe me a song, ace. I’ll let your double sing harmony.", "I owe you a song. Your double gets nothing."],
+    [3, "I got a clear look while you were behind me. That’s your old wing badge.", "I was following your exhaust. Then it split in two."],
+    [2, "You lost ground checking the logs. Keep digging. I’ll cover you.", "You outran me and cracked the logs? I’ll take that licence out of pencil."],
+  ],
+  apex: [
+    [2, "Take the inside line, ace. I’ll tell you the truth if you can hold it."],
+    [0, "Watch my line, Violet. I can make that coin sing.", "How’d you slip past me? Give me that cheat code again."],
+    [0, "I beat you. Forget the bet. Let me help you find them.", "You beat me, Moss. Why tell me now?"],
+    [2, "I was first between us. This time I’ll follow your count.", "I missed your downbeat. Give an old pilot one more bar."],
+  ],
+  paradox: [
+    [2, "My whole pension was on that credit, rookie. Make it count."],
+    [3, "I beat you to the relay. The hidden track is a distress call!", "You got there first. Keep singing while I tune the dishes."],
+    [1, "Brakes? Is that why I passed you, or do you just like my music?", "You beat me flat out. Now try outsmarting yourself."],
+    [0, "I got here first. I’ll hold the door. Go get them, Captain.", "You finally passed me, old man. Now bring them home."],
+  ],
+};
+
+export function rivalReply(cup, round, lastFinish) {
+  const [pilot, ahead, behind] = replies[cup][round];
+  const speaker = stories[cup][round][1];
+  return [pilot, round === 0 || lastFinish.indexOf(pilot) < lastFinish.indexOf(speaker) ? ahead : behind];
+}

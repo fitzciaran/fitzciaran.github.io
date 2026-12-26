@@ -110,3 +110,15 @@
 @media (prefers-reduced-motion: no-preference) {
   #arcade[open] .bubble { animation: comic-in .32s ease-out; }
 }
+
+#radio-reply {
+  display: flex; align-items: center; gap: .75rem; background: #101933;
+  border-left: .35rem solid var(--voice); padding-right: .8rem;
+  font: italic 650 clamp(.87rem,1.35vw,1.2rem)/1.25 "Segoe UI",sans-serif;
+}
+#reply-face { width: clamp(56px, 9dvh, 85px); aspect-ratio: 4/3; flex: none; }
+#reply-name { color: var(--voice); margin-right: .4em; text-transform: uppercase; }
+@media (max-height: 780px) {
+  .comic { gap: .55rem; }
+  #radio-reply div { padding-block: .3rem; }
+}

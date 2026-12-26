@@ -1,4 +1,4 @@
-import { stories, victoryCalls } from "./stories.mjs";
+import { rivalReply, stories, victoryCalls } from "./stories.mjs";
 import { cups, createArcadeRace, scoreRound } from "./arcade.mjs";
 import { tracks } from "./tracks.mjs";
 import { pilots, drawPortrait } from "./portraits.mjs";
@@ -29,7 +29,7 @@ export function createCup(el, preferences, begin, exit) {
   const pace = el("arcade-pace");
   const go = el("arcade-go");
   const names = pilots.map(p => p.name);
-  let round, scores, nextScores, order, single, pilot, difficulty, complete;
+  let lastFinish, round, scores, nextScores, order, single, pilot, difficulty, complete;
   event.replaceChildren(...cups.map(c => new Option(c.name + " · " + c.level, c.id)), ...tracks.map(t => new Option("Single · " + t.name, t.id)));
   driver.replaceChildren(...names.map(name => new Option(name)));
   let cup;
@@ -62,6 +62,14 @@ export function createCup(el, preferences, begin, exit) {
     drawPortrait(el("comic-pilot"), index, null, "pose");
   }
 
+  function reply(index, text) {
+    el("radio-reply").hidden = false;
+    el("radio-reply").style.setProperty("--voice", pilots[index].color);
+    el("reply-name").textContent = names[index];
+    el("reply-line").textContent = text;
+    drawPortrait(el("reply-face"), index, null, "pose");
+  }
+
   function standings() {
     el("cup-scores").replaceChildren(...order.map((index, i) => {
       const row = document.createElement("span");
@@ -73,6 +81,7 @@ export function createCup(el, preferences, begin, exit) {
 
   function paint() {
     const setup = round === 0;
+    el("radio-reply").hidden = true;
     el("arcade-setup").hidden = !setup;
     el("cup-scores").hidden = setup;
     if (!setup) standings();
@@ -98,6 +107,7 @@ export function createCup(el, preferences, begin, exit) {
       el("arcade-title").textContent = single ? "Single race" : cup.name;
       el("chapter").textContent = single ? single.name : (round + 1) + " / 4   " + chapter;
       speak(speaker, text);
+      if (!single) reply(...rivalReply(cup.id, round, lastFinish));
       el("arcade-tip").textContent = single ? "Three laps against the other pilots. Collect orange diamonds to drop trails." :
         setup ? "Four races · 9 / 6 / 4 / 2 points by place. " + (difficulty ? "Knockouts score zero." : "No knockouts on Rookie.") :
           "Next up · " + course().name + " · " + course().description;
@@ -142,7 +152,8 @@ export function createCup(el, preferences, begin, exit) {
   function finish(race) {
     const place = race.order.indexOf(race.result);
     nextScores = scoreRound(scores, race.order);
-    order = race.order.map(r => r.pilot).sort((a,b) => nextScores[b] - nextScores[a]);
+    lastFinish = race.order.map(r => r.pilot);
+    order = [...lastFinish].sort((a,b) => nextScores[b] - nextScores[a]);
     if (race.result.finish !== null) el("results-title").textContent = places[place] + " place";
     el("finish-mode").textContent = single ? "Arcade" : cup.name + " · " + (round + 1) + " / 4";
     el("finish-comparison").hidden = !!single;
