@@ -74,6 +74,10 @@ export const endings = {
       "I traced the switch to Umbra Docks. Captain, I think we’ve got a pickup."],
     ["Licensed to fly", "Moss signed my licence! I used it to start a night school on the old service bridge.", 2,
       "First lesson’s on me. Second lesson, you teach me how you took that ramp."],
+    ["Service restored", "I rerouted the beacon through my spare battery. Estimated runtime… forty years. Sable, bring a charger.", 5,
+      "Express delivery costs double, tin can. This one’s on me."],
+    ["Special delivery", "Last parcel on the manifest. A bulb for the beacon. I carried it through four races without a scratch.", 4,
+      "Inspection complete. One intact bulb. Twelve dents in the courier."],
   ],
   horizon: [
     ["Dead heat", "I found tomorrow’s credit in the empty ship. I spent it today entering my ghost as an official rival.", 1,
@@ -84,6 +88,10 @@ export const endings = {
       "Heads, you tell me what happened. Tails, we race for it. Why’s it still spinning?"],
     ["Passenger manifest", "I fed the coin into the dock terminal. Nine missing pilots just checked in. I booked them all return flights.", 2,
       "You kept a seat for me too. Good. I’m going out there to bring them back."],
+    ["Loose change", "I pulled that coin from the seat. The ship remembers every pilot who flipped it. Moss, you’re on the list.", 2,
+      "Play the last recording, Pip. I need to hear the order I gave."],
+    ["Return address", "I held the coin up to the suns. Two shadows, one address. I’m taking the night route to Gate Nine.", 0,
+      "I’ll race you there. If my double signs for it, keep the receipt."],
   ],
   apex: [
     ["No more bets", "Moss told me everything. He turned back to save me as a kid. The moon key’s his. I’m flying cover.", 2,
@@ -94,6 +102,10 @@ export const endings = {
       "I read the last page too. You went back alone. This time you get a wingmate."],
     ["Player two", "The coin was only half the key. I linked my controls to Moss’s. Now the moon wants two pilots to press Start.", 2,
       "I spent thirty years trying to beat that lock solo. Count us in, partner."],
+    ["Factory reset", "The coin fits my charging port. I remember my first job now. I built the lock on that moon.", 3,
+      "You’re the final boss? I’ve been feeding you spare parts for weeks!"],
+    ["Priority mail", "The key was addressed to Captain Moss. I’ve charged him thirty years of late fees. He can pay by flying me through.", 2,
+      "One seat, no luggage. And I’m not signing for any more moons."],
   ],
   paradox: [
     ["The lap I gave away", "I braked at the gate. All nine ships slipped past. My ghost kept going, straight into a future we don’t need.", 1,
@@ -104,5 +116,9 @@ export const endings = {
       "On one condition, Captain. You’re my first instructor. Bring the manual."],
     ["Free play", "I found another credit inside the helmet. I jammed it in the return slot. The gate stays open for everyone now.", 0,
       "The first visitor wants a rematch. Violet… it’s you, with grey hair and a faster ship."],
+    ["Spare parts", "Nine pilots, eight working engines. My motor got the last one home. I’m a pedestrian now.", 5,
+      "Get in, Pip. We’re opening a two-seat courier service."],
+    ["Proof of delivery", "Nine signatures on the manifest. The last pilot gave me this helmet. That’s my mother’s name inside.", 2,
+      "She used to fly the same impossible line. Come on. She’s waiting at the hangar."],
   ],
 };

@@ -21,7 +21,7 @@ function routeCard(track, active) {
 }
 
 
-const places = ["1st", "2nd", "3rd", "4th"];
+const places = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 
 export function createCup(el, preferences, begin, exit) {
   const panel = el("arcade");
@@ -170,7 +170,7 @@ export function createCup(el, preferences, begin, exit) {
       speak(speaker, text);
       if (!single) reply(...rivalReply(cup.id, round, lastFinish));
       el("arcade-tip").textContent = single ? "Three laps against the other pilots. Collect orange diamonds to drop trails." :
-        setup ? "Four races · 9 / 6 / 4 / 2 points by place. " + (difficulty ? "Knockouts score zero." : "No knockouts on Rookie.") :
+        setup ? "Four races · 9 / 6 / 4 / 2 / 1 / 0 points by place. " + (difficulty ? "Knockouts score zero." : "No knockouts on Rookie.") :
           "Next up · " + course().name + " · " + course().description;
       go.textContent = "Race " + course().name;
     }

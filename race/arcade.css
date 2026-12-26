@@ -135,7 +135,7 @@
 #gallery .comic { width: 94%; min-height: 0; padding-block: 1rem; }
 #gallery h2 { font-size: clamp(1.65rem, 4vw, 3.25rem); }
 #gallery p { margin: 0; color: #c9d6f7; }
-#shelves section { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .6rem; }
+#shelves section { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .6rem; }
 #shelves h3 { grid-column: 1/-1; margin: .7rem 0 0; font-style: italic; }
 #shelves button {
   display: grid; padding: 0 0 .45rem; overflow: hidden; align-content: start; gap: .2rem;
@@ -147,7 +147,10 @@
 #shelves button:enabled strong { color: var(--team); }
 #shelves span { font-size: .8rem; }
 #shelves button:enabled:is(:hover,:focus-visible) { outline: 2px solid var(--team); }
-@media (max-width: 640px) {
+@media (max-width: 790px) {
+  #shelves section { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 480px) {
   #shelves section { grid-template-columns: repeat(2, 1fr); }
 }
 @media (orientation: landscape) and (max-height: 540px) {

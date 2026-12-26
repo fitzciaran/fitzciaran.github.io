@@ -56,12 +56,12 @@ function setupAudio(t) {
 test("pilot sound effects are distinct and respect mute and race state", t => {
   const { audio, pitches } = setupAudio(t);
   const signatures = new Set();
-  for (let pilot = 0; pilot < 4; pilot++) {
+  for (let pilot = 0; pilot < 6; pilot++) {
     audio.selectPilot(pilot);
     assert.ok(pitches.length);
     signatures.add(pitches.splice(0).join(","));
   }
-  assert.equal(signatures.size, 4);
+  assert.equal(signatures.size, 6);
   audio.setVolume("effects", 0);
   audio.selectPilot(0);
   audio.setVolume("effects", .5);

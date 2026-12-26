@@ -4,14 +4,14 @@ import assert from "node:assert/strict";
 import { createArcadeRace, cups, cupTracks, scoreRound } from "./arcade.mjs";
 import { tracks } from "./tracks.mjs";
 
-const names = ["Nova", "Ember", "Moss", "Violet"];
+const names = ["Nova", "Ember", "Moss", "Violet", "Pip", "Sable"];
 const rookie = course => createArcadeRace({ start: 0, course, names, pilot: 1, difficulty: 0 });
 const idle = () => ({ turn: 0 });
 
 test("Arcade freezes all pilots on pause and resumes without catch-up", () => {
   const race = rookie(cupTracks[0]);
   const { elapsed, player, rivals } = race.advance(100, .1, idle);
-  assert.deepEqual([player, ...rivals].map(r => r.name), ["Ember", "Moss", "Violet", "Nova"]);
+  assert.deepEqual([player, ...rivals].map(r => r.name), ["Ember", "Moss", "Violet", "Pip", "Sable", "Nova"]);
   race.pause(100);
   assert.equal(race.advance(8100, .1, idle).elapsed, elapsed);
   race.resume(8100);
@@ -42,7 +42,7 @@ test("the flag freezes the order and announces the result once", () => {
   for (let i = 1; i <= 1000 && !race.result; i++) frame = race.advance(i * 100, .1, read);
   assert.ok(frame.justEnded);
   assert.ok(player.finish > 0);
-  assert.equal(race.order.length, 4);
+  assert.equal(race.order.length, 6);
   const next = race.advance(101000, .1, idle);
   assert.equal(next.justEnded, false);
   assert.equal(next.elapsed, frame.elapsed);

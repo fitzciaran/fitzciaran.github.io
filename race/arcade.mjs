@@ -13,12 +13,12 @@ export const cups = [
   { id: "paradox", name: "Paradox Cup", level: "Time warp",
     courses: ["lunar-mint", "echo-basin", "zero-hour", "gate-nine"].map(getTrack) },
 ];
-export const prizes = [9, 6, 4, 2];
+export const prizes = [9, 6, 4, 2, 1, 0];
 
 // The driver steers toward a point on the road. It has the same steering,
 // energy, checkpoint and impact rules as the human pilot.
 function driver(ship, course, difficulty) {
-  const lane = [0, -26, 22, -4][ship.slot];
+  const lane = [0, -26, 22, -4, 35, -36][ship.slot];
   let lastGate = 0;
   let lastAdvance = 0;
   let lastDrop = 0;
@@ -56,7 +56,7 @@ function driver(ship, course, difficulty) {
     const aim = Math.atan2(ahead.y + Math.cos(ahead.angle) * offset - ship.y,
       ahead.x - Math.sin(ahead.angle) * offset - ship.x);
     const error = Math.abs(angleDelta(ship.angle, aim));
-    const pace = [310, 388, 485][difficulty] + (2 - ship.slot) * 32;
+    const pace = [310, 388, 485][difficulty] + [0, 32, 0, -32, 14, -14][ship.slot];
     const target = onApproach ? 540 : pace - Math.min(95, Math.abs(bend) * 55);
     const boost = difficulty > 0 && ship.energy > .23 && speed > 300 && speed < target + 40 &&
       Math.abs(bend) < .24 && error < .15;

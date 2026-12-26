@@ -1,3 +1,4 @@
+import { drawPip, drawSable } from "./rookies.mjs";
 import { drawEmber, drawGesture } from "./pilot-poses.mjs";
 const designWidth = 168;
 const designHeight = 126;
@@ -92,7 +93,16 @@ function pathShape(value) {
   return new Path2D(value);
 }
 
-export const pilots = profiles.map(profile => profile.singer ? profile : ({
+profiles.push(
+  { name: "Pip", role: "Mechanic", color: "#ffce55", draw: drawPip,
+    intro: "Warranty void at the sound of the starting horn.",
+    lines: ["I fixed the brakes. Please try them.", "Sable owes me a new antenna.", "Repair estimate… one victory lap."] },
+  { name: "Sable", role: "Courier", color: "#ff8ab5", draw: drawSable,
+    intro: "Signed, sealed and already over the line.",
+    lines: ["Pip says the short cut is illegal. It’s just very, very short.", "No signature? I’ll take a trophy.", "My next delivery was due yesterday. Perfect."] }
+);
+
+export const pilots = profiles.map(profile => profile.singer || profile.draw ? profile : ({
   ...profile,
   leaves: pathShape(profile.leaves), jacket: pathShape(profile.jacket),
   face: pathShape(profile.face), collar: pathShape(profile.collar),
@@ -271,7 +281,9 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
   const pose = mood === "pose";
   const blink = motion && (phase + index * .73) % 3.8 > 3.66;
   const t = motion ? phase : 1.65;
-  if (pilot.singer) {
+  if (pilot.draw) {
+    pilot.draw(ctx, t, mood, blink);
+  } else if (pilot.singer) {
     drawEmber(ctx, t, mood, blink);
   } else {
     if (pose) {

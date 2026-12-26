@@ -55,7 +55,7 @@ test("Kepler bumpers bounce and damage the ship with the shared obstacle rules",
 
 test("Kepler's straight opening launches every pilot and settles on the far lip", () => {
   const course = getTrack("kepler");
-  for (const pilot of [0, 1, 2, 3]) {
+  for (const pilot of [0, 1, 2, 3, 4, 5]) {
     for (const boost of [false, true]) {
       const racer = createRacer(pilot, 0, course);
       let flight;
@@ -99,7 +99,7 @@ test("Kepler rewards the jump through the bend even if the bridge pilot boosts o
     assert.equal(Boolean(ship.touchdown?.boosted), lane > 0);
     return ship;
   }
-  for (const pilot of [0, 1, 2, 3]) {
+  for (const pilot of [0, 1, 2, 3, 4, 5]) {
     const jump = run(pilot, 32, false);
     for (const boost of [false, true]) {
       const bridge = run(pilot, -32, boost);
@@ -260,7 +260,7 @@ test("race and lap records persist independently per track and Faraday retains i
 test("Halo Run and Eclipse Crown allow every pilot to finish without taking the jump", () => {
   for (const id of ["halo-run", "eclipse-crown"]) {
     const course = getTrack(id);
-    for (let pilot = 0; pilot < 4; pilot++) {
+    for (let pilot = 0; pilot < 6; pilot++) {
       const racer = createRacer(pilot, 0, course);
       for (let tick = 1; tick < 3600 && !racer.finish; tick++) {
         const { progress } = course.nearestTrack(racer.x, racer.y);

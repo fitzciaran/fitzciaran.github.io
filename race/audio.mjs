@@ -7,6 +7,8 @@ const pilotSounds = [
   { id: "ember", engine: 206 },
   { id: "moss", engine: 84 },
   { id: "violet", engine: 255 },
+  { id: "pip", engine: 110 },
+  { id: "sable", engine: 229 },
 ];
 
 const DEFAULT_VOLUMES = { music: .36, effects: .65 };
@@ -72,6 +74,14 @@ export function createRaceAudio(preferences) {
           tone(effects, now + offset, 156, .16, .22, "triangle", 61);
           noise(effects, now + offset, .1, .17, 740, "bandpass");
         }
+        break;
+      case "pip":
+        tone(effects, now, 540, .09, .12, "square", 290);
+        tone(effects, now + .11, 900, .08, .07, "square", 1060);
+        break;
+      case "sable":
+        noise(effects, now, .24, .12, 2100, "bandpass");
+        tone(effects, now, 225, .27, .12, "triangle", 987);
         break;
       case "violet":
         [659, 988, 1318, 1760].forEach((pitch, i) =>

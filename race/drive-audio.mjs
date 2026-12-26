@@ -10,7 +10,7 @@ export function createDriveAudio(context, bus) {
   let bank, motor, lastPass = -Infinity;
   let crash = 0;
   const last = new Map();
-  const pitch = [1, 1.14, .8, 1.26];
+  const pitch = [1, 1.14, .8, 1.26, .9, 1.21];
   const nearby = new Set();
 
   // A slow connection or missing file must never hold up the race.

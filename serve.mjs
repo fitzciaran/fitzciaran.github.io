@@ -1,3 +1,4 @@
+import { pilotStats } from "./race/pilots.mjs";
 import { defaultTrack, getTrack } from "./race/tracks.mjs";
 import { createServer } from "node:http";
 import { randomInt, randomUUID } from "node:crypto";
@@ -131,7 +132,7 @@ sockets.on("connection", socket => {
       leave(player);
       const room = message.type === "create" ? createRoom(track) : existing;
       player.name = typeof message.name === "string" ? message.name.trim().slice(0, 16) || "Pilot" : "Pilot";
-      player.pilot = Number.isInteger(message.pilot) && message.pilot >= 0 && message.pilot < 4 ? message.pilot : 0;
+      player.pilot = Number.isInteger(message.pilot) && message.pilot >= 0 && message.pilot < pilotStats.length ? message.pilot : 0;
       player.room = room;
       room.host ??= player.id;
       room.players.set(player.id, player);

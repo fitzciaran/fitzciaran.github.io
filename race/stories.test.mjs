@@ -19,16 +19,16 @@ for (const cup of cups) {
 test("each champion gets a unique story, consequence and rival response", () => {
   const chapters = new Set(), lines = new Set(), reactions = new Set();
   for (const { id } of cups) {
-    assert.equal(endings[id].length, 4);
+    assert.equal(endings[id].length, 6);
     for (const [pilot, [chapter, line, rival, reaction]] of endings[id].entries()) {
       assert.ok(chapter && line && reaction);
-      assert.ok(rival >= 0 && rival < 4 && rival !== pilot);
+      assert.ok(rival >= 0 && rival < 6 && rival !== pilot);
       chapters.add(chapter);
       lines.add(line);
       reactions.add(reaction);
     }
   }
-  for (const set of [chapters, lines, reactions]) assert.equal(set.size, 16);
+  for (const set of [chapters, lines, reactions]) assert.equal(set.size, cups.length * 6);
 });
 
 test("cup points beat a last-race win, with finish order breaking ties", () => {

@@ -233,7 +233,7 @@ h1 {
 .field-label { display: block; color: var(--ink); font-size: 1.12rem; font-weight: 700; line-height: 1.35; }
 .garage { display: grid; gap: .45rem; grid-template-columns: minmax(0, 1fr) auto; }
 #pilot-label { margin-top: .65rem; }
-.pilots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+.pilots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
 .pilots button {
   position: relative;
   display: grid;
