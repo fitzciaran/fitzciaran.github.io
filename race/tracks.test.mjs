@@ -5,7 +5,7 @@ import { angleDelta, createRacer, STEP, updateRacer } from "./circuit.mjs";
 import { circuitTour } from "./circuit-tour.mjs";
 import { createGhostRecords, ghostCheckpointTimes } from "./ghost.mjs";
 import { ghostOptions, resolveGhost } from "./medal-ghosts.mjs";
-import { approachingLane } from "./mission-physics.mjs";
+import { approachingLane, flightArc } from "./mission-physics.mjs";
 import { IDLE_INPUT } from "./netcode.mjs";
 import { createTrackRecords } from "./records.mjs";
 import { bestSectors, goldSplit, LAP_COUNT, medalFor } from "./timing.mjs";
@@ -51,6 +51,28 @@ test("Kepler bumpers bounce and damage the ship with the shared obstacle rules",
   assert.equal(racer.impactAt, STEP);
   assert.ok(racer.energy < .5);
   assert.ok(racer.vx * bumper.cos + racer.vy * bumper.sin < 0);
+});
+
+test("Kepler's straight opening launches every pilot and settles on the far lip", () => {
+  const course = getTrack("kepler");
+  for (const pilot of [0, 1, 2, 3]) {
+    for (const boost of [false, true]) {
+      const racer = createRacer(pilot, 0, course);
+      let flight;
+      for (let tick = 1; tick <= 145 && !racer.touchdown; tick++) {
+        updateRacer(racer, { ...IDLE_INPUT, throttle: true, boost }, tick * STEP, STEP, [], course);
+        assert.equal(racer.fall, null);
+        flight ??= racer.jump;
+      }
+      assert.ok(racer.speedPadAt > 0 && racer.speedPadAt < flight.launch);
+      assert.ok(racer.touchdown && flight.deckAt < flight.landBy);
+      assert.ok(Math.abs(flight.deckAt - racer.touchdown.at) < 1e-8);
+      assert.equal(flightArc(flight, flight.launch), 0);
+      assert.ok(flightArc(flight, (flight.launch + flight.deckAt) / 2) > .999);
+      assert.equal(flightArc(flight, flight.deckAt), 0);
+      assert.equal(flightArc(flight, flight.landBy), 0);
+    }
+  }
 });
 
 test("Kepler's ramp can be cleared at boost pace, bypassed on the left, or missed at low speed", () => {

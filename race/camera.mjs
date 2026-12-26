@@ -13,7 +13,7 @@ export function createCamera() {
   const camera = { x: 930, y: 540, zoom: 1, screenX: 0, screenY: 0 };
   let following = false;
 
-  function update(width, height, now, dt, racer, bounds = defaultTrack.bounds) {
+  function update(width, height, now, dt, racer, bounds = defaultTrack.bounds, lift = 0, bump = 0) {
     const portrait = width < PORTRAIT_BREAKPOINT;
     if (!racer) {
       following = false;
@@ -33,9 +33,9 @@ export function createCamera() {
     const ease = following ? 1 - Math.exp(-dt * 6.5) : 1;
     camera.x += (racer.x + Math.cos(heading) * lead - camera.x) * ease;
     camera.y += (racer.y + Math.sin(heading) * lead - camera.y) * ease;
-    camera.zoom += (zoom - camera.zoom) * ease;
+    camera.zoom += (zoom * (1 - .095 * lift) - camera.zoom) * ease;
     camera.screenX = width / 2;
-    camera.screenY = height / 2;
+    camera.screenY = height / 2 + (9 * lift - 5 * bump) * camera.zoom;
     following = true;
   }
 

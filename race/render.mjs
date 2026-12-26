@@ -1,11 +1,12 @@
 import { angleDelta, clamp } from "./circuit.mjs";
 import { CHECKPOINT_EXTENSION } from "./checkpoints.mjs";
 import { clipCourseDeck, paintCourseFeatures } from "./mission-art.mjs";
-import { FALL_DURATION } from "./mission-physics.mjs";
+import { FALL_DURATION, flightArc } from "./mission-physics.mjs";
 import { baseRaceZoom, createCamera } from "./camera.mjs";
 import { pilots } from "./portraits.mjs";
 import { defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
 
+const JUMP_HEIGHT = 43;
 const ship = new Path2D("M 21 0 L -9 -9 L -15 -15 L -13 -5 L -10 0 L -13 5 L -15 15 L -9 9 Z");
 const windscreen = new Path2D("M 12 0 L -4 -4 L -7 0 L -4 4 Z");
 const trailIcon = new Path2D("M -13 7 L -6 -2 L 0 5 L 11 -8 M 5 -8 L 11 -8 L 11 -2");
@@ -407,20 +408,74 @@ export function createRenderer(canvas, minimap) {
     ctx.restore();
   }
 
+  function drawFlight(racer, elapsed, lift, color) {
+    ctx.save();
+    ctx.translate(racer.x, racer.y);
+    ctx.rotate(racer.angle);
+    ctx.scale(1 - .22 * lift, 1 - .22 * lift);
+    ctx.fillStyle = "#030712cb";
+    ctx.strokeStyle = "#92dfff66";
+    ctx.lineWidth = 1.5;
+    ctx.fill(ship);
+    ctx.stroke(ship);
+    ctx.restore();
+    if (reduceMotion.matches || (!racer.vx && !racer.vy)) return;
+    // Trace the wingtips back along the actual parabola.
+    ctx.save();
+    ctx.strokeStyle = color;
+    for (const side of [-1, 1]) {
+      const wingX = -11 * Math.cos(racer.angle) - side * 12 * Math.sin(racer.angle);
+      const wingY = -11 * Math.sin(racer.angle) + side * 12 * Math.cos(racer.angle);
+      let x = racer.x + wingX, y = racer.y + wingY - lift * JUMP_HEIGHT;
+      for (let i = 1; i <= 10; i++) {
+        const age = i * .013;
+        if (elapsed - age < racer.jump.launch) break;
+        ctx.globalAlpha = .94 * (1 - i / 11);
+        ctx.lineWidth = 4.2 - .33 * i;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        x = racer.x - racer.vx * age + wingX;
+        y = racer.y - racer.vy * age + wingY - flightArc(racer.jump, elapsed - age) * JUMP_HEIGHT;
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawTouchdown(hit, age) {
+    ctx.save();
+    ctx.translate(hit.x, hit.y);
+    ctx.rotate(hit.angle);
+    const t = age / .32;
+    ctx.globalAlpha = .84 * (1 - t) ** 2;
+    ctx.strokeStyle = "#c9fffa";
+    ctx.lineWidth = 4 - t * 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 10 + t * 35, 15 + t * 60, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#d3ffff";
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const x = -6 - (i * 13 + 25) * t;
+        const y = side * (10 + (62 - i * 9) * t);
+        ctx.fillRect(x, y, 14 - 8 * t, 2.5);
+      }
+    }
+    ctx.restore();
+  }
+
   function drawShip(racer, elapsed, isLocal, ghost = false) {
     if (racer.eliminatedAt != null) return;
     const color = ghost ? "#b2d8fa" : track.zones.length
       ? (racer.polarity === "amber" ? "#ffb167" : "#85e9fa") : (pilots[racer.pilot] ?? pilots[0]).color;
     ctx.save();
     if (ghost) ctx.globalAlpha = .64;
-    if (racer.jump) {
-      ctx.fillStyle = "#0006";
-      ctx.beginPath();
-      ctx.ellipse(racer.x, racer.y, 18, 9, racer.angle, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const jumpHeight = racer.jump ? 25 * Math.sin(Math.PI * clamp((elapsed - racer.jump.launch) /
-      (racer.jump.landBy - racer.jump.launch), 0, 1)) : 0;
+    const lift = flightArc(racer.jump, elapsed);
+    if (racer.jump) drawFlight(racer, elapsed, lift, color);
+    const jumpHeight = lift * (reduceMotion.matches ? 14 : JUMP_HEIGHT);
+    const age = elapsed - (racer.touchdown?.at ?? -Infinity);
+    if (age >= 0 && age < .32 && !reduceMotion.matches) drawTouchdown(racer.touchdown, age);
     const fall = racer.fall ? clamp((elapsed - racer.fall.at) / FALL_DURATION, 0, 1) : 0;
     if (elapsed < racer.phaseUntil) ctx.globalAlpha = .45;
     ctx.translate(racer.x, racer.y - jumpHeight + (reduceMotion.matches ? 0 : 47 * fall ** 2));
@@ -436,6 +491,11 @@ export function createRenderer(canvas, minimap) {
     }
     if (isLocal && racer.recoveryUntil > elapsed && ctx.globalAlpha === 1) ctx.globalAlpha = .55 + .2 * Math.sin(elapsed * 22);
     ctx.rotate(racer.angle);
+    if (!reduceMotion.matches) {
+      const settle = age >= 0 && age < .2 ? Math.sin(age * 35) * Math.exp(-age * 14) : 0;
+      const scale = 1 + .52 * lift;
+      ctx.scale(scale + .11 * settle, scale - .22 * settle);
+    }
     const padBurst = racer.speedPadAt != null && elapsed - racer.speedPadAt < .28;
     if (racer.throttle || padBurst) {
       const boostOnly = racer.boosting && racer.boostOnly;
@@ -606,7 +666,9 @@ export function createRenderer(canvas, minimap) {
 
   function draw(now, racer, rivals, elapsed, dt, ghost, pickupAge = Infinity, line) {
     if (!racer && reduceMotion.matches) now = 0;
-    updateCamera(width, height, now, dt, racer, track.bounds);
+    const age = elapsed - (racer?.touchdown?.at ?? -Infinity);
+    const bump = !reduceMotion.matches && age >= 0 && age < .22 ? Math.sin(age * 40) * Math.exp(-age * 13) : 0;
+    updateCamera(width, height, now, dt, racer, track.bounds, reduceMotion.matches ? 0 : flightArc(racer?.jump, elapsed), bump);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawSky();

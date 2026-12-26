@@ -56,6 +56,7 @@ function recover(racer, elapsed, course) {
     gateProbe: null, missedGate: false,
   });
   if (course.gaps.length) {
+    racer.touchdown = null;
     racer.jump = null;
     racer.fall = null;
   }

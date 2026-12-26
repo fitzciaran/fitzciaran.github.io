@@ -20,6 +20,56 @@ export function clipCourseDeck(ctx, course) {
   ctx.clip(deck, "evenodd");
 }
 
+function paintJumpLane(ctx, gap, top, bottom) {
+  const lip = gap.start;
+  const deck = gap.end;
+  const span = bottom - top;
+  const center = (top + bottom) / 2;
+  // Exposed deck faces, with the void between them left transparent.
+  for (const edge of [lip, deck]) {
+    const sign = edge === lip ? 1 : -1;
+    ctx.fillStyle = "#0e1929";
+    ctx.fillRect(edge, top, sign * 11, span + 17);
+    for (let y = top + 5; y < bottom + 12; y += 12) {
+      ctx.fillStyle = "#294056";
+      ctx.fillRect(edge, y, sign * 8, 6);
+    }
+  }
+  const ramp = ctx.createLinearGradient(lip - 96, 0, lip, 0);
+  ramp.addColorStop(0, "#183427");
+  ramp.addColorStop(.83, "#519044");
+  ramp.addColorStop(1, "#b8fa6c");
+  ctx.fillStyle = ramp;
+  ctx.fillRect(lip - 94, top, 94, span);
+  ctx.strokeStyle = "#edffad";
+  ctx.lineWidth = 5;
+  for (const x of [-82, -58, -34]) {
+    ctx.beginPath();
+    ctx.moveTo(lip + x, top + 12);
+    ctx.lineTo(lip + x + 14, center);
+    ctx.lineTo(lip + x, bottom - 12);
+    ctx.stroke();
+  }
+  const runway = ctx.createLinearGradient(deck, 0, deck + 92, 0);
+  runway.addColorStop(0, "#2a7382");
+  runway.addColorStop(1, "#21668100");
+  ctx.fillStyle = runway;
+  ctx.fillRect(deck, top, 92, span);
+  for (const y of [top, bottom - 5]) {
+    ctx.fillStyle = "#19202f";
+    ctx.fillRect(lip - 95, y - 2, 95, 9);
+    ctx.fillStyle = "#dfff82";
+    ctx.fillRect(lip - 95, y, 95, 5);
+    ctx.fillStyle = "#9efffa";
+    for (let i = 0; i < 5; i++) ctx.fillRect(deck + 5 + i * 18, y, 11, 5);
+  }
+  ctx.fillStyle = "#f3ffd9";
+  ctx.fillRect(lip - 5, top, 5, span);
+  ctx.fillStyle = "#b9ffff";
+  ctx.fillRect(deck, top, 5, span);
+  for (let i = 0; i < 4; i++) ctx.fillRect(deck + 11 + i * 7, top + 14, 3, span - 28);
+}
+
 export function paintCourseFeatures(ctx, course) {
   const y = 540;
   const lane = course.radius - 11;
@@ -60,6 +110,11 @@ export function paintCourseFeatures(ctx, course) {
     ctx.rotate(gap.angle ?? 0);
     const minY = gap.width ? -gap.width / 2 : -lane;
     const maxY = gap.width ? Math.min(gap.width / 2, lane - gap.offset) : lane;
+    if (course.id === "kepler") {
+      paintJumpLane(ctx, gap, minY, maxY);
+      ctx.restore();
+      continue;
+    }
     const middle = (minY + maxY) / 2;
     ctx.fillStyle = "#567d87";
     ctx.fillRect(gap.start - 7, minY, 7, maxY - minY);

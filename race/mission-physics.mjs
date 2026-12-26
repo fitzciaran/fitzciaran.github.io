@@ -68,7 +68,11 @@ export function updateJump(racer, previousX, previousY, nearest, course, elapsed
     if (!reachesDeck && elapsed < jump.landBy) return;
     const deckAt = reachesDeck ? elapsed - dt * (position - gap.end) / (position - before) : Infinity;
     racer.jump = null;
-    if (deckAt <= jump.landBy && nearest.distance <= course.radius - SHIP_CLEARANCE) return;
+    if (deckAt <= jump.landBy && nearest.distance <= course.radius - SHIP_CLEARANCE) {
+      const age = elapsed - deckAt;
+      racer.touchdown = { at: deckAt, x: racer.x - racer.vx * age, y: racer.y - racer.vy * age, angle: racer.angle };
+      return;
+    }
     racer.fall = { at: elapsed, reason: deckAt > jump.landBy ? "Short jump · Boost before the ramp" : "Missed landing" };
     const overshoot = Math.max(0, position - gap.end + 1);
     racer.x -= overshoot * (gap.cos ?? 1);
@@ -89,7 +93,19 @@ export function updateJump(racer, previousX, previousY, nearest, course, elapsed
     return;
   }
   const launch = elapsed - dt * (position - gap.start) / (position - before);
-  racer.jump = { launch, landBy: launch + gap.flightTime, gap: index };
+  // Velocity stays constant in flight. A fast ship reaches the deck before
+  // the deadline, so animate the whole arc in its actual crossing time.
+  const crossing = dt * (gap.end - gap.start) / (position - before);
+  racer.touchdown = null;
+  racer.jump = { launch, landBy: launch + gap.flightTime, deckAt: launch + Math.min(gap.flightTime, crossing), gap: index };
+}
+
+export function flightArc(jump, elapsed) {
+  if (!jump) return 0;
+  const duration = (jump.deckAt ?? jump.landBy) - jump.launch;
+  if (duration <= 0) return 0;
+  const t = (elapsed - jump.launch) / duration;
+  return Math.max(0, 4 * t * (1 - t));
 }
 
 export function courseObstacleContact(racer, previousX, elapsed, course) {

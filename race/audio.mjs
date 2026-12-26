@@ -330,11 +330,12 @@ export function createRaceAudio(preferences) {
         tone(effects, now + .06, 585, .21, .12, "sine", 990);
         break;
       case "takeoff":
-        tone(effects, now, 170, .28, .15, "triangle", 410);
+        tone(effects, now, 114, .22, .21, "triangle", 285);
+        tone(effects, now, 85, .17, .18, "sine", 46);
         break;
       case "landing":
         noise(effects, now, .13, .10, 510, "bandpass");
-        tone(effects, now, 180, .19, .18, "sine", 56);
+        tone(effects, now, 126, .31, .29, "sine", 42);
         noise(effects, now + .06, .21, .065, 1800, "bandpass");
         break;
       case "charge":

@@ -28,7 +28,8 @@ const definitions = [
       [204, 460], [238, 710], [360, 885],
     ],
     strips: [[.10, -40], [.45, 35], [.78, -39]],
-    pads: [[.091, 43]],
+    // Bring the accelerator up to the lip and cover the straight line off the grid.
+    pads: [[.0935, 35, 64]],
     jumpLanes: [[.126, 61, 214, 108, .45]],
     obstacles: [[.245, 55, 24], [.393, -54, 25], [.758, 51, 26]],
   },
@@ -202,7 +203,7 @@ export function buildTrack({
     return { ...point, x: point.x - sin * offset, y: point.y + cos * offset, cos, sin };
   }
   const rechargeStrips = strips.map(([fraction, offset]) => featureAt(fraction, offset));
-  const speedPads = pads.map(([fraction, offset]) => ({ ...featureAt(fraction, offset), length: 92, width: 48 }));
+  const speedPads = pads.map(([fraction, offset, width = 48]) => ({ ...featureAt(fraction, offset), length: 92, width }));
   const polarity = polarityLanes.map(([fraction, offset, length, width, polarity]) =>
     ({ ...featureAt(fraction, offset), progress: trackLength * fraction, length, width, polarity }));
   const barriers = obstacles.map(([fraction, offset, radius]) => ({ ...featureAt(fraction, offset), radius }));

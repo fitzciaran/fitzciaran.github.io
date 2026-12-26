@@ -27,7 +27,7 @@ export function createGhostRecorder(player) {
       if (player.jump && !airborne) {
         jumps.push([player.jump.launch, player.jump.landBy, player.jump.landBy].map(time => Math.round(time * 1000)));
       } else if (!player.jump && airborne) {
-        jumps.at(-1)[2] = Math.min(jumps.at(-1)[1], Math.round(elapsed * 1000));
+        jumps.at(-1)[2] = Math.min(jumps.at(-1)[1], Math.round((player.touchdown?.at ?? elapsed) * 1000));
       }
       airborne = Boolean(player.jump);
       if (elapsed + 1e-8 < nextSample || elapsed >= maxDuration || raceEnded(player)) return;
@@ -71,7 +71,7 @@ export function ghostPose(ghost, elapsed) {
     y: (y + (nextY - y) * fraction) / 10,
     angle: angle / 1000 + angleDelta(angle / 1000, nextAngle / 1000) * fraction,
     pilot: ghost.pilot,
-    ...(flight ? { jump: { launch: flight[0] / 1000, landBy: flight[1] / 1000 } } : {}),
+    ...(flight ? { jump: { launch: flight[0] / 1000, landBy: flight[1] / 1000, deckAt: flight[2] / 1000 } } : {}),
   };
 }
 

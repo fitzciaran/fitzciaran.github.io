@@ -1,7 +1,8 @@
 // Seconds in drive.wav. Each one-shot has a short silent guard after its tail.
 const clips = {
   engine: [0, 4.5], boost: [4.55, 1.32], rush: [5.92, 1.28],
-  thump: [7.25, .47], crack: [7.77, .68], clash: [8.5, .7],
+  // Start further into the flyby so its crest falls near the jump apex.
+  lift: [6.25, .76], thump: [7.25, .47], crack: [7.77, .68], clash: [8.5, .7],
   slam: [9.25, 1.18], charge: [10.48, .99], zap: [11.52, 1.14],
 };
 
@@ -26,6 +27,13 @@ export function createDriveAudio(context, bus) {
     source.playbackRate.value = rate;
     const gain = context.createGain();
     gain.gain.value = volume;
+    if (name === "lift") {
+      const now = context.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(volume, now + .045);
+      gain.gain.setValueAtTime(volume, now + .25);
+      gain.gain.linearRampToValueAtTime(0, now + .365);
+    }
     source.connect(gain);
     const stereo = pan && context.createStereoPanner ? context.createStereoPanner() : null;
     if (stereo) {
@@ -51,8 +59,8 @@ export function createDriveAudio(context, bus) {
     switch (event) {
       case "go": voice("thump", .4, 1); break;
       case "boost": voice("boost", .175, rate * pitch[pilot] * 1.42); break;
-      case "takeoff": voice("rush", .31, rate * 1.85); break;
-      case "landing": voice("thump", .62, rate * .85); break;
+      case "takeoff": voice("lift", .23, rate * 1.55); break;
+      case "landing": voice("thump", .65, rate * .76); break;
       case "impact": voice(["crack", "clash", "slam"][crash++ % 3], .44, rate); break;
       case "scrape": voice("crack", .13, rate * 1.65); break;
       case "knockout": voice("slam", .72, .68); break;
