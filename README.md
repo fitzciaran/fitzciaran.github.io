@@ -89,7 +89,7 @@ Energy starts half full except in Relay Cup. Boost and impacts spend the same me
 
 ## Circuit Tour and standings
 
-Choose **Time trial** to review your saved circuit and pilot. Select either panel to change it, choose a ghost, then press **Start race**. Press Enter twice from the title screen to race with your current choices. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
+Choose **Time trial** to review your saved circuit and pilot. Select either panel to change it. Filter tracks by cup and follow the yellow arrow to see the starting direction. Choose a ghost from the menu or select a medal time to race that ghost, then press **Start race**. Press Enter twice from the title screen to race with your current choices. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
 
 **Circuit Tour** takes you through unplayed circuits first. Any solo finish counts, even outside the medal times. Once you've finished all 16 original circuits, the tour targets remaining bronze, silver and gold medals in order. Open the **Medal board** to race any of the 48 tour targets.
 
@@ -107,6 +107,8 @@ Choose a circuit in Standings to race a rival, or use the shortcut in Race analy
 - **Umbra Docks** splits the opening straight into a diagonal ramp and a grounded recharge lane, then brings back amber polarity on the return.
 - **Halo Run** opens with two speed pads on a long straight. Carry the extra speed into the sweeping bank or take the outside recharge line.
 - **Eclipse Crown** combines a ramp and a safe recharge lane with offset bumpers and two peaks. Watch the polarity readout for amber, then cyan.
+
+Double chevrons mark jumps on the minimap. As you approach a ramp, a dashed line predicts the crossing at your current velocity. A check at the far edge means you can clear it. A cross shows a short jump. Boost before takeoff and straighten up if the landing is too wide. Steering, speed pads and contact can change the forecast until you leave the ramp.
 
 The amber diamonds in Arcade (outside Relay Cup) and multiplayer are pickups. Flying over one arms a trail hazard, which you can deploy with X or the Hazard button. A trail hit sends a ship with energy back to its last checkpoint. Timing gates extend past the shoulder so a forward crossing counts during a wall bounce. A discontinuous jump over the course interrupts progress until you return or reset.
 

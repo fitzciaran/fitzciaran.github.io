@@ -5,7 +5,7 @@ import { drawHull, silhouette } from "./hulls.mjs";
 import { angleDelta, clamp } from "./circuit.mjs";
 import { CHECKPOINT_EXTENSION } from "./checkpoints.mjs";
 import { clipCourseDeck, paintCourseFeatures } from "./mission-art.mjs";
-import { FALL_DURATION, flightArc } from "./mission-physics.mjs";
+import { FALL_DURATION, flightArc, jumpApproach } from "./mission-physics.mjs";
 import { baseRaceZoom, createCamera } from "./camera.mjs";
 import { pilots } from "./portraits.mjs";
 import { allTracks, defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
@@ -270,6 +270,43 @@ export function createRenderer(canvas, minimap) {
     }
   }
 
+  function drawLandingGuide({ gap, launch, reach, offset, state }) {
+    if (reach === undefined) return;
+    const ready = state === "ready";
+    const color = ready ? "#e4ff83" : "#ff9c6e";
+    ctx.save();
+    ctx.translate(gap.x ?? 0, gap.y);
+    ctx.rotate(gap.angle ?? 0);
+    ctx.translate(gap.start, 0);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(0, launch);
+    ctx.lineTo(reach, offset);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.translate(reach, offset);
+    ctx.scale(1 / camera.zoom, 1 / camera.zoom);
+    ctx.lineWidth = 2;
+    ctx.fillStyle = "#071126e6";
+    ctx.beginPath();
+    ctx.arc(0,0,10,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    if (ready) {
+      ctx.moveTo(-5,0);
+      ctx.lineTo(-1,4);
+      ctx.lineTo(5,-4);
+    } else {
+      ctx.moveTo(-4,-4); ctx.lineTo(4,4);
+      ctx.moveTo(4,-4); ctx.lineTo(-4,4);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawTrack(racer, elapsed) {
     const activeGate = racer?.nextGate;
     const missedGate = racer?.missedGate;
@@ -318,6 +355,8 @@ export function createRenderer(canvas, minimap) {
       ctx.restore();
     }
 
+    const approach = racer && track.gaps.length && jumpApproach(track, racer);
+    if (approach) drawLandingGuide(approach);
     if (racer?.hazardsEnabled === false) return;
     const available = !racer || (!racer.armed && elapsed >= racer.pickupReady);
     for (const pickup of track.pickups) {
@@ -813,6 +852,23 @@ export function createRenderer(canvas, minimap) {
       if (zone.angle === undefined) continue;
       map.fillStyle = zone.polarity === "cyan" ? "#81eaf4" : "#ffba69";
       map.fillRect(zone.x - 24, zone.y - 24, 48, 48);
+    }
+    for (const gap of track.gaps) {
+      map.save();
+      map.translate(gap.x ?? 0, gap.y);
+      map.rotate(gap.angle ?? 0);
+      map.translate(gap.start, 0);
+      map.scale(1 / scale, 1 / scale);
+      map.beginPath();
+      map.moveTo(-4,-4); map.lineTo(0,0); map.lineTo(-4,4);
+      map.moveTo(0,-4); map.lineTo(4,0); map.lineTo(0,4);
+      map.strokeStyle = "#071525";
+      map.lineWidth = 4;
+      map.stroke();
+      map.strokeStyle = "#fff09a";
+      map.lineWidth = 2;
+      map.stroke();
+      map.restore();
     }
     const gate = track.gates[racer.nextGate];
     map.fillStyle = racer.missedGate ? "#ff8e77" : "#e4fa83";

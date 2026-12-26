@@ -1,5 +1,5 @@
 import { movingBackwards } from "./checkpoints.mjs";
-import { approachingLane, chargingBridge } from "./mission-physics.mjs";
+import { approachingLane, chargingBridge, jumpApproach } from "./mission-physics.mjs";
 import { OVERDRIVE_BOOST_FACTOR, raceEnded, SPEED_PAD_FACTOR } from "./circuit.mjs";
 import { biggestCheckpointLoss, lostStretch } from "./ghost.mjs";
 import { statsForPilot } from "./pilots.mjs";
@@ -78,6 +78,15 @@ export function showGhostSplits(panel, course, playerTimes, ghostTimes, ghostLab
     displayDelta(row.insertCell(), target === undefined ? null : (time - target) / 1000);
     return row;
   })));
+}
+
+function rampCue({ state, gap, minimum }) {
+  if (state === "ready") return "Jump ready";
+  if (state === "align") return "Straighten for landing";
+  if (state === "short") return "Boost to " + minimum + " u/s";
+  if (state === "bypass") return gap.bridgeSpeed ? "Charging bridge" : "Ground route";
+  if (!gap.width) return "Jump · " + minimum + " u/s";
+  return (gap.bridgeSpeed ? "Left charge" : "Left safe") + " · Right jump";
 }
 
 export function createRaceHud(document) {
@@ -322,9 +331,13 @@ export function createRaceHud(document) {
     updateTiming(player, elapsed, referenceLap, course, runTime, ghostTimes);
     if (course.open || course.gaps.length) {
       const hint = el("mission-hint");
-      hint.textContent = player.fall ? player.fall.reason : player.jump ? "Airborne" :
+      const approach = elapsed > 0 && jumpApproach(course, player);
+      const message = player.fall ? player.fall.reason : player.jump ? "Airborne" :
         chargingBridge(course, player) ? "Charge bridge · Slow lane" :
-        elapsed < player.missionHintUntil ? player.missionHint : course.open ? course.description : "";
+        elapsed < player.missionHintUntil ? player.missionHint : approach ? rampCue(approach) :
+          course.open ? course.description : "";
+      if (hint.textContent !== message) hint.textContent = message;
+      hint.dataset.approach = approach?.state ?? "";
     }
     if (course.open) {
       if (course.dragTest) {

@@ -58,6 +58,38 @@ function acrossGap(x, y, gap) {
   return gap.angle === undefined ? y - gap.y : (y - gap.y) * gap.cos - (x - gap.x) * gap.sin;
 }
 
+// Forecast at the current velocity only. Steering, pads and rivals can change
+// the line until takeoff. Work in the ramp frame, including on angled decks.
+export function jumpApproach(course, racer) {
+  if (racer.jump || racer.fall || racer.missedGate || racer.finish != null || racer.eliminatedAt != null) return;
+  for (const gap of course.gaps) {
+    if (!course.open) {
+      const along = racer.gateProbe?.progress ?? racer.progress;
+      const ahead = courseOffset(gap.progress, along, course.length) + gap.start;
+      if (ahead < -50 || ahead > 600) continue;
+    }
+    const distance = gap.start - alongGap(racer.x, racer.y, gap);
+    if (distance <= 0 || distance > 540) continue;
+    const cos = gap.cos ?? 1, sin = gap.sin ?? 0;
+    const forward = racer.vx * cos + racer.vy * sin;
+    if (forward < 0) continue;
+    const span = gap.end - gap.start;
+    const minimum = Math.ceil(span / gap.flightTime);
+    if (forward < 20 || distance > forward * .7) return { gap, minimum, state: "approach" };
+
+    const drift = (racer.vy * cos - racer.vx * sin) / forward;
+    const launch = acrossGap(racer.x, racer.y, gap) + distance * drift;
+    if (gap.width && launch <= -gap.width / 2) return { gap, minimum, state: "bypass" };
+    const landing = launch + span * drift;
+    const onDeck = (x, y) => course.nearestTrack((gap.x ?? 0) + cos*x - sin*y,
+      gap.y + sin*x + cos*y).distance <= course.radius - SHIP_CLEARANCE;
+    if (!onDeck(gap.start, launch) || !onDeck(gap.end, landing)) return { gap, minimum, state: "align" };
+    const reach = Math.min(forward * gap.flightTime, span);
+    return { gap, minimum, state: reach < span ? "short" : "ready",
+      launch, reach, offset: launch + reach * drift };
+  }
+}
+
 // The intact half of the deck beside Kepler's gap is a charging bridge.
 export function chargingBridge(course, racer) {
   if (racer.jump || racer.fall) return;
