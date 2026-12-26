@@ -1,0 +1,65 @@
+#trial {
+  width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: 0;
+  color: white; background: linear-gradient(110deg,#050c1af7,#071630bf), url(../images/slipstream-grid.webp) center / cover;
+}
+.trial-wrap {
+  width: min(90vw, 70rem); min-height: 100%; margin: auto; padding-block: 3dvh;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(.85rem,3dvh,2rem);
+}
+.trial-wrap header, #trial-actions { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+.trial-wrap h2, #trial-start, #trial strong {
+  font: italic 950 clamp(1.7rem,5vw,4.6rem)/1 "Segoe UI",sans-serif;
+  text-transform: uppercase; margin: 0; color: #e1ff51;
+}
+#trial-pair, #trial-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.4vw; transform: skewX(-3deg); }
+#trial-grid { grid-template-columns: repeat(4,1fr); }
+#trial :is(#trial-pair,#trial-grid) button {
+  --tint: #70ebff;
+  display: flex; flex-direction: column; align-items: center; gap: 1.2dvh; padding: 2dvh .4rem;
+  border-radius: 0; border: 3px solid #72859b; box-shadow: .35rem .35rem #020514;
+  background: radial-gradient(ellipse at top, color-mix(in srgb,var(--tint) 25%, transparent),transparent 80%), #091125;
+}
+#trial :is(#trial-pair,#trial-grid) button:is(:hover,:focus-visible,[aria-pressed=true]) {
+  border-color: var(--tint); background-color: #1c3048;
+}
+#trial strong { font-size: clamp(1.1rem,2.95vw,2.7rem); color: white; }
+#trial small, #trial-pair span { font-size: clamp(.8rem,1.35vw,1.1rem); color: var(--tint); }
+#trial-pair span { border-bottom: 2px solid currentColor; }
+#trial :is(svg,canvas) { width: 90%; height: min(34dvh,25vw); object-fit: contain; transform: skewX(3deg); }
+#trial canvas { clip-path: ellipse(49% 62% at 50% 50%); }
+#trial svg { padding: 1.5rem; overflow: visible; filter: drop-shadow(0 0 7px #14efff69); }
+#trial polygon { fill: #00cfff12; stroke: var(--tint); stroke-width: 6px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+#trial-grid :is(svg,canvas) { height: min(21dvh,14vw); }
+#trial-grid svg { padding: .6rem; }
+#trial-grid polygon { stroke-width: 3px; }
+#trial-grid strong { font-size: clamp(.85rem,1.55vw,1.5rem); }
+#trial-actions { color: #acc3d8; font-weight: 700; }
+#trial-actions > :is(div,label) { display: grid; min-width: 0; gap: .45rem; }
+#trial-actions select { min-width: 0; max-width: 32vw; background: #11213b; color: white; padding: .5rem; border: 1px solid #57728c; }
+#trial-start { border-radius: 0; color: #081322; background: #e1ff51; padding: .65em 1em; font-size: clamp(1.2rem,2.8vw,2.6rem); transform: skewX(-4deg); }
+#trial-start:hover { background: white; }
+@media (max-width: 680px) and (orientation: portrait) {
+  #trial-pair { grid-template-columns: 1fr; gap: .85rem; }
+  #trial #trial-pair button { display: grid; grid-template-columns: 41% 1fr; justify-items: start; text-align: left; }
+  #trial-pair :is(svg,canvas) { grid-row: 1 / 4; width: 100%; height: 15dvh; }
+  #trial-pair svg { padding: .7rem; }
+  #trial-grid { grid-template-columns: repeat(2,1fr); gap: .75rem; transform: skewX(-1deg); }
+  #trial #trial-grid button { gap: .5dvh; padding-block: 1dvh; }
+  #trial-grid :is(svg,canvas) { height: 11dvh; }
+  #trial-actions { flex-wrap: wrap; gap: 1rem; }
+  #trial-actions select { max-width: 51vw; }
+  #trial-start { width: 100%; min-height: 56px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .trial-wrap { padding-block: 1dvh; gap: 2dvh; }
+  .trial-wrap h2 { font-size: 1.7rem; }
+  #trial #trial-pair button, #trial #trial-grid button { padding-block: 1dvh; gap: .6dvh; }
+  #trial-pair :is(svg,canvas) { height: 29dvh; }
+  #trial-pair svg { padding: .65rem; }
+  #trial-grid :is(svg,canvas) { height: 18dvh; }
+  #trial-actions { font-size: .82rem; }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  #trial-grid :is(svg,canvas) { height: 8dvh; }
+  #trial-grid { gap: .45rem; }
+}

@@ -73,7 +73,7 @@ Energy starts half full in every mode. Boost and impacts spend the same meter. P
 
 ## Circuit Tour and standings
 
-Press Enter on the title screen or choose **Time trial** for a three-lap trial. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
+Choose **Time trial** to review your saved circuit and pilot. Select either panel to change it, choose a ghost, then press **Start race**. Press Enter twice from the title screen to race with your current choices. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
 
 **Circuit Tour** takes you through unplayed circuits first. Any solo finish counts, even outside the medal times. Once you've finished all eight, the tour targets remaining bronze, silver and gold medals in order. Open the **Medal board** to race any of the 24 targets.
 

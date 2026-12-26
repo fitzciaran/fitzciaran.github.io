@@ -1,5 +1,6 @@
 import { createOnlineBoards } from "./online.mjs";
 import { rankings, rivalGhost, paintRankings, chaseLabel } from "./rankings.mjs";
+import { createTrialMenu, drawRoute } from "./trial.mjs";
 import { createCup } from "./cup.mjs";
 import { createTitle } from "./title.mjs";
 import { createRaceAudio } from "./audio.mjs";
@@ -83,10 +84,7 @@ function showTrackMenu() {
   updateRaceSummary();
   const number = String(tracks.indexOf(selectedTrack) + 1).padStart(2, "0");
   el("track-number").textContent = "Circuit " + number + " / " + String(tracks.length).padStart(2, "0");
-  const { x, y, width, height } = selectedTrack.bounds;
-  const preview = el("route-preview");
-  preview.setAttribute("viewBox", [x, y, width, height].join(" "));
-  preview.querySelector("polygon").setAttribute("points", selectedTrack.centerline.map(p => p.x + "," + p.y).join(" "));
+  drawRoute(el("route-preview"), selectedTrack);
   const record = records.read(selectedTrack.id);
   trackPicker.value = selectedTrack.id;
   el("game-title").textContent = selectedTrack.name;
@@ -180,7 +178,7 @@ function showGhostMenu(course, picker, preview) {
     return entry;
   }));
   picker.value = choice.id;
-  preview.textContent = choice.label || "Ghosts hidden";
+  if (preview) preview.textContent = choice.label || "Ghosts hidden";
 }
 
 function bindGhostMenu(getCourse, picker, preview) {
@@ -348,7 +346,7 @@ function showLobby() {
 
 function showTitle() {
   fromTitle = true;
-  title.show(selectedTrack.name, pilots[pilot].name, el("tour-count").textContent);
+  title.show(el("tour-count").textContent);
 }
 
 function leaveRace() {
@@ -804,7 +802,18 @@ el("mission-back").addEventListener("click", () => {
   showMenu();
   if (fromTitle) showTitle();
 });
-el("launch-race").onclick = () => startTimeTrial();
+const trialMenu = createTrialMenu(el, audio, {
+  chooseTrack(course) {
+    trackPicker.value = course.id;
+    trackPicker.dispatchEvent(new Event("change"));
+  },
+  choosePilot: selectPilot,
+  best: course => displayTime(records.read(course.id).finish),
+  ghosts: course => showGhostMenu(course, el("trial-ghost")),
+  start: () => startTimeTrial(),
+});
+bindGhostMenu(() => selectedTrack, el("trial-ghost"));
+el("launch-race").onclick = () => trialMenu.open(selectedTrack, pilot);
 el("launch-arcade").onclick = () => cup.open(pilot);
 el("launch-garage").onclick = () => {
   fromTitle = false;
@@ -993,8 +1002,8 @@ document.addEventListener("visibilitychange", () => {
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));
   lastFrame = now;
-  if (cup.visible()) {
-    if (!still.matches) cup.animate(now);
+  if (cup.visible() || el("trial").open) {
+    if (!still.matches) (cup.visible() ? cup : trialMenu).animate(now);
     requestAnimationFrame(frame);
     return;
   }

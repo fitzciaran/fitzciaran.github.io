@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="race/title.css">
   <link rel="stylesheet" href="race/finish.css">
   <link rel="stylesheet" href="race/arcade.css">
+  <link rel="stylesheet" href="race/trial.css">
 </head>
 <body>
   <canvas id="world" aria-label="Orbital race circuit"></canvas>
@@ -32,7 +33,7 @@
         </svg>
       </h1>
       <nav id="launch-options" aria-label="Play">
-        <button id="launch-race" class="active" type="button"><span>Time trial</span><small id="launch-detail"></small></button>
+        <button id="launch-race" class="active" type="button"><span>Time trial</span><small>Solo · 3 laps</small></button>
         <button id="launch-arcade" type="button">Arcade <small>3 CPU rivals</small></button>
         <button id="launch-garage" type="button">Garage <small>Track &amp; pilot</small></button>
         <button id="launch-tour" type="button">Circuit tour <small id="launch-medals"></small></button>
@@ -48,6 +49,31 @@
       </button>
     </div>
   </section>
+  <dialog id="trial" aria-labelledby="trial-heading">
+    <div class="trial-wrap">
+      <header><h2 id="trial-heading">Time trial</h2><button id="trial-back" type="button">‹ Main menu</button></header>
+      <div id="trial-pair">
+        <button id="trial-course" type="button">
+          <small id="trial-number"></small>
+          <svg aria-hidden="true"><polygon/></svg>
+          <strong id="trial-name"></strong>
+          <span>Change track ›</span>
+        </button>
+        <button id="trial-driver" type="button">
+          <small id="trial-role"></small>
+          <canvas id="trial-portrait" aria-hidden="true"></canvas>
+          <strong id="trial-pilot"></strong>
+          <span>Change pilot ›</span>
+        </button>
+      </div>
+      <footer id="trial-actions">
+        <div>Personal best<strong id="trial-best"></strong></div>
+        <label>Ghost<select id="trial-ghost"></select></label>
+        <button id="trial-start" type="button">Start race ›</button>
+      </footer>
+      <div id="trial-grid" hidden></div>
+    </div>
+  </dialog>
   <dialog id="arcade" aria-labelledby="arcade-title">
     <article class="comic">
       <header><h2 id="arcade-title">Beacon Cup</h2><button id="arcade-exit" type="button">Main menu</button></header>

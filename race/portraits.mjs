@@ -173,7 +173,7 @@ const clench = pathShape("M76 82 L80 78 Q89 82 98 79 L96 83 Q84 85 76 82Z");
 const spark = pathShape("M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2Z");
 
 function portraitContext(canvas) {
-  const scale = ["pilot-star", "comic-pilot"].includes(canvas.id) ? 4 : Math.min(window.devicePixelRatio || 1, 2);
+  const scale = ["pilot-star", "comic-pilot", "trial-portrait"].includes(canvas.id) ? 4 : Math.min(window.devicePixelRatio || 1, 2);
   const width = designWidth * scale;
   const height = designHeight * scale;
   if (canvas.width !== Math.round(width) || canvas.height !== Math.round(height)) {

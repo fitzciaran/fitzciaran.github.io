@@ -30,8 +30,7 @@ export function createTitle(el, audio) {
     fullscreen.setAttribute("aria-label", label);
   });
 
-  function show(track, pilot, medals) {
-    el("launch-detail").textContent = track + " · " + pilot;
+  function show(medals) {
     el("launch-medals").textContent = medals + " medals";
     select(options[0]);
     el("shell").hidden = true;
