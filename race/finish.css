@@ -162,3 +162,12 @@
   #finish-badge { animation: award-in .48s cubic-bezier(.15,.83,.3,1.15) both; }
   @keyframes award-in { from { opacity: 0; transform: scale(1.6) rotate(-12deg); } }
 }
+
+#standings { margin: .6rem 0 0; padding-left: 1.8rem; }
+#standings li { border-left: 3px solid var(--team); padding: .18rem .55rem; margin-bottom: .18rem; background: #0c1937cc; }
+#standings .local-finish { color: #e1ff51; background: #2a3743; font-weight: 800; }
+#standings li::marker { color: var(--team); font-weight: 850; }
+@media (max-width: 730px) and (orientation: portrait) {
+  #standings-section { max-height: 31dvh; width: min(96%, 22rem); text-align: left; }
+  #standings li { padding-block: .1rem; line-height: 1.15; font-size: .88rem; }
+}

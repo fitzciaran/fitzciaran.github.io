@@ -9,7 +9,6 @@ import { pilots } from "./portraits.mjs";
 import { tracks, defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
 
 const JUMP_HEIGHT = 43;
-const ship = new Path2D("M 21 0 L -9 -9 L -15 -15 L -13 -5 L -10 0 L -13 5 L -15 15 L -9 9 Z");
 const trailIcon = new Path2D("M -13 7 L -6 -2 L 0 5 L 11 -8 M 5 -8 L 11 -8 L 11 -2");
 const bolt = new Path2D("M 6 -20 L -13 3 L -2 3 L -6 20 L 13 -3 L 2 -3 Z");
 const diamond = new Path2D("M 0 -1 L 1 0 L 0 1 L -1 0 Z");
@@ -471,6 +470,49 @@ export function createRenderer(canvas, minimap) {
     ctx.restore();
   }
 
+  // Lay out labels above clear space only. The dense starting grid and
+  // polarity lanes make ship colour alone unreliable for finding the player.
+  function drawMarkers(player, rivals, elapsed) {
+    const field = [player, ...rivals].filter(ship => ship.eliminatedAt == null && !ship.fall);
+    const labels = [];
+    const size = clamp(13 / camera.zoom, 12, 19);
+    ctx.save();
+    ctx.font = "700 " + size + "px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    for (const ship of field) {
+      const x = ship.x;
+      const y = ship.y - flightArc(ship.jump, elapsed) * (reduceMotion.matches ? 14 : JUMP_HEIGHT);
+      if (ship === player) {
+        ctx.beginPath();
+        ctx.moveTo(x - 7, y - 32);
+        ctx.lineTo(x + 7, y - 32);
+        ctx.lineTo(x, y - 24);
+        ctx.closePath();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#081123";
+        ctx.stroke();
+        ctx.fillStyle = "#ecff74";
+        ctx.fill();
+        labels.push({ x, y: y - 28, half: 9 });
+        continue;
+      }
+      if (!ship.name) continue;
+      const half = Math.min(60, ctx.measureText(ship.name).width / 2) + 4;
+      const top = y - 32;
+      if (field.some(other => other !== ship && Math.abs(other.x - x) < half + 20 &&
+          Math.abs(other.y - top) < 20 + size / 2)) continue;
+      if (labels.some(l => Math.abs(l.x - x) < half + l.half && Math.abs(l.y - top) < size + 4)) continue;
+      labels.push({ x, y: top, half });
+      ctx.strokeStyle = "#081123";
+      ctx.lineWidth = 4;
+      ctx.fillStyle = "#f4fbff";
+      ctx.strokeText(ship.name, x, top + size / 3, 120);
+      ctx.fillText(ship.name, x, top + size / 3, 120);
+    }
+    ctx.restore();
+  }
+
   function drawShip(racer, elapsed, isLocal, ghost = false) {
     if (racer.eliminatedAt != null) return;
     const color = ghost ? "#b2d8fa" : track.zones.length
@@ -489,15 +531,7 @@ export function createRenderer(canvas, minimap) {
       ctx.globalAlpha *= 1 - fall;
       if (!reduceMotion.matches) ctx.scale(1 - fall * .6, 1 - fall * .6);
     }
-    if (!isLocal && racer.name) {
-      ctx.font = "650 15px Segoe UI, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#dce7ee";
-      ctx.strokeStyle = '#081123';
-      ctx.lineWidth = 3;
-      ctx.strokeText(racer.name, 0, -25);
-      ctx.fillText(racer.name, 0, -25);
-    }
+
     if (isLocal && racer.recoveryUntil > elapsed && ctx.globalAlpha === 1) ctx.globalAlpha = .55 + .2 * Math.sin(elapsed * 22);
     ctx.rotate(racer.angle);
     if (!reduceMotion.matches) {
@@ -721,6 +755,7 @@ export function createRenderer(canvas, minimap) {
     drawPickupBurst(racer, pickupAge);
     for (const rival of rivals) drawImpact(rival, elapsed);
     drawImpact(racer, elapsed);
+    if (rivals.length) drawMarkers(racer, rivals, elapsed);
   }
 
   function drawMap(racer, rivals, ghost) {
@@ -773,8 +808,8 @@ export function createRenderer(canvas, minimap) {
         map.scale(.42 / scale, .42 / scale);
         map.strokeStyle = "#07131c";
         map.lineWidth = 5;
-        map.stroke(ship);
-        map.fill(ship);
+        map.stroke(silhouette(entity.pilot));
+        map.fill(silhouette(entity.pilot));
         map.restore();
       } else {
         map.arc(entity.x, entity.y, 3 / scale, 0, Math.PI * 2);

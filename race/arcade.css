@@ -177,3 +177,12 @@
   #arcade-go { padding-block: .65rem; }
   #bonus-progress { font-size: .73rem; }
 }
+
+.cup-medal { display: inline-block; vertical-align: middle; width: 3.8rem; height: 2.2rem; margin-right: .55rem;
+  background: right bottom / 203% 307%; border: 1px solid #e7cd89; border-radius: .2rem; }
+.cup-medal.relay { background-image: url(../images/relay-cup.webp); }
+.cup-medal.aurora { background-image: url(../images/aurora-cup.webp); }
+@media (prefers-reduced-motion: no-preference) {
+  #shelves button:enabled canvas { transition: transform .18s ease-out; }
+  #shelves button:enabled:is(:hover,:focus-visible) canvas { transform: scale(1.055); }
+}

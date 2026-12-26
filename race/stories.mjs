@@ -21,8 +21,8 @@ export const stories = {
   horizon: [
     ["Second sunrise", 1, "Two suns over the speedway. Funny, I only booked one spotlight. Nova, race you to the other one."],
     ["The second shadow", 0, "I just broke the lap record. So why is my own ship still ahead of me?"],
-    ["Orbital pursuit", 2, "Count the engine trails, rookie. Five ships. Four pilots. And the fifth one’s flying my old colours."],
-    ["Docking denied", 3, "Port control says our fifth pilot landed thirty years ago. I’m going to need a bigger logbook."],
+    ["Orbital pursuit", 2, "Count the engine trails, rookie. Seven ships. Six pilots. And the seventh one’s flying my old colours."],
+    ["Docking denied", 3, "Port control says our seventh pilot landed thirty years ago. I’m going to need a bigger logbook."],
   ],
   apex: [
     ["Challenger incoming", 0, "Moss! One lap, no excuses. You beat me, you get the coin. I win, you tell me what happened at Gate Nine."],

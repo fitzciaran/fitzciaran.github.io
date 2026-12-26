@@ -373,7 +373,9 @@ export function createRaceHud(document) {
 
     if (!multiplayer) return;
     const standings = raceOrder(player, rivals);
-    el("position").textContent = (standings.indexOf(player) + 1) + " / " + standings.length;
+    const position = standings.indexOf(player) + 1;
+    el("position").textContent = position + " / " + standings.length;
+    el("position-data").dataset.leading = position === 1 && player.eliminatedAt === null;
     if (!raceEnded(player)) return;
     el("standings-title").textContent = arcade ? "Order at the flag" : "Standings";
     const entries = standings.map(racer => racer.name + (arcade && racer === player ? " (You)" : "") + " · " +
@@ -381,8 +383,11 @@ export function createRaceHud(document) {
     const signature = JSON.stringify(entries);
     if (signature === previousStandings) return;
     previousStandings = signature;
-    el("standings").replaceChildren(...entries.map(entry => {
+    el("standings").replaceChildren(...entries.map((entry, index) => {
       const item = document.createElement("li");
+      const racer = standings[index];
+      item.classList.toggle("local-finish", racer === player);
+      item.style.setProperty("--team", pilots[racer.pilot]?.color ?? "#c4d4e5");
       item.textContent = entry;
       return item;
     }));

@@ -44,8 +44,15 @@ export function createCup(el, preferences, begin, exit) {
     el("shelves").replaceChildren(...cups.map(c => {
       const row = document.createElement("section");
       const heading = document.createElement("h3");
-      heading.textContent = collection.available(c) ? c.name :
+      const found = pilots.filter((_, i) => collection.seen(c.id, i)).length;
+      heading.textContent = collection.available(c) ? c.name + " · " + found + " / " + pilots.length :
         c.name + " · Locked · " + collection.completed() + " / " + c.requires + " original cups";
+      if (c.requires && collection.available(c)) {
+        const medal = document.createElement("i");
+        medal.className = "cup-medal " + c.id;
+        medal.setAttribute("aria-hidden", "true");
+        heading.prepend(medal);
+      }
       row.append(heading);
       pilots.forEach((p, index) => {
         const card = document.createElement("button");
@@ -71,11 +78,13 @@ export function createCup(el, preferences, begin, exit) {
           panel.showModal();
           go.focus();
         };
+        card.setAttribute("aria-label", c.name + " · " + p.name + " · " + caption.textContent);
         row.append(card);
       });
       return row;
     }));
     gallery.showModal();
+    gallery.scrollTop = 0;
   }
   el("launch-gallery").onclick = showGallery;
   el("gallery-close").onclick = () => gallery.close();
@@ -113,7 +122,9 @@ export function createCup(el, preferences, begin, exit) {
     if (now - lastDraw < 1000 / 30) return;
     lastDraw = now;
     if (!reduced.matches) paintShip(now / 1000);
-    drawPortrait(el("comic-pilot"), speaker, (now - poseStart) / 1000, "pose");
+    const age = (now - poseStart) / 1000;
+    drawPortrait(el("comic-pilot"), speaker, age, "pose");
+    if (!el("radio-reply").hidden) drawPortrait(el("reply-face"), respondent, age, age < 1.8 ? "idle" : "pose");
   }
 
   function speak(index, text) {
@@ -125,7 +136,9 @@ export function createCup(el, preferences, begin, exit) {
     drawPortrait(el("comic-pilot"), index, null, "pose");
   }
 
+  let respondent;
   function reply(index, text) {
+    respondent = index;
     el("radio-reply").hidden = false;
     el("radio-reply").style.setProperty("--voice", pilots[index].color);
     el("reply-name").textContent = names[index];
@@ -253,6 +266,7 @@ export function createCup(el, preferences, begin, exit) {
     complete = ++round === cup.courses.length;
     paint();
     panel.showModal();
+    go.focus({ preventScroll: true });
     if (!complete) return;
     const locked = bonuses.filter(c => !collection.available(c));
     if (collection.unlock(cup.id, order[0])) {
@@ -260,7 +274,6 @@ export function createCup(el, preferences, begin, exit) {
       el("arcade-tip").textContent += reward ? " · Unlocked " + reward.name + "!" : " · New gallery ending";
       refreshCount();
     }
-    go.focus({ preventScroll: true });
   };
   return { open, finish, animate, retry: () => launch(1000), visible: () => panel.open };
 }

@@ -95,9 +95,15 @@ function pathShape(value) {
 
 profiles.push(
   { name: "Pip", role: "Mechanic", color: "#ffce55", draw: drawPip,
+    record: "Calibration complete. Faster than factory spec!",
+    retry: "One loose bolt. One more run.",
+    out: "Please collect all my pieces before restarting.",
     intro: "Warranty void at the sound of the starting horn.",
     lines: ["I fixed the brakes. Please try them.", "Sable owes me a new antenna.", "Repair estimate… one victory lap."] },
   { name: "Sable", role: "Courier", color: "#ff8ab5", draw: drawSable,
+    record: "That’s a new express route. Keep it between us.",
+    retry: "Same address. Faster delivery next time.",
+    out: "Return to sender. Gently.",
     intro: "Signed, sealed and already over the line.",
     lines: ["Pip says the short cut is illegal. It’s just very, very short.", "No signature? I’ll take a trophy.", "My next delivery was due yesterday. Perfect."] }
 );
