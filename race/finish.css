@@ -150,7 +150,7 @@
 #results[data-dnf="true"] { --metal: #ff977e; }
 @media (max-width: 730px) and (orientation: portrait) {
   #finish-route { max-height: 19dvh; }
-  .finish-actions:has(#tour-next[hidden]) #analysis-toggle { grid-column: 1 / -1; }
+  .finish-actions:has(#tour-next[hidden]):has(#arcade-next[hidden]) #analysis-toggle { grid-column: 1 / -1; }
   #standings-section { max-height: 25dvh; }
 }
 @media (max-height: 620px) and (orientation: portrait) {

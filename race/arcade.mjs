@@ -1,0 +1,111 @@
+import { angleDelta, clamp, createRacer, raceEnded, resolveShipContact, STEP, updateRacer } from "./circuit.mjs";
+import { polarityZoneAt } from "./mission-physics.mjs";
+import { raceCountdown, raceOrder } from "./session.mjs";
+import { courseOffset, getTrack } from "./tracks.mjs";
+
+export const cupTracks = ["faraday", "ion-causeway", "kepler", "eclipse-crown"].map(getTrack);
+export const prizes = [9, 6, 4, 2];
+
+// The driver steers toward a point on the road. It has the same steering,
+// energy, checkpoint and impact rules as the human pilot.
+function driver(ship, course, difficulty) {
+  const lane = [0, -26, 22, -4][ship.slot];
+  let lastGate = 0;
+  let lastAdvance = 0;
+  let lastDrop = 0;
+  return (elapsed, field) => {
+    if (ship.crossed !== lastGate) {
+      lastGate = ship.crossed;
+      lastAdvance = elapsed;
+    }
+    if ((ship.missedGate || elapsed - lastAdvance > 4) && elapsed > ship.recoveryUntil) {
+      lastAdvance = elapsed;
+      return { reset: true };
+    }
+    const progress = ship.gateProbe?.progress ?? course.nearestTrack(ship.x, ship.y).progress;
+    const speed = Math.hypot(ship.vx, ship.vy);
+    const bend = angleDelta(course.pointAt(progress + 55).angle, course.pointAt(progress + 235).angle);
+    const recovering = elapsed < ship.recoveryUntil + 1 && ship.recoveryUntil > 0;
+    const look = recovering ? 110 : clamp(55 + speed * .29, 90, 200);
+    const ahead = course.pointAt(progress + look);
+    let offset = recovering ? 0 : lane + clamp(bend * 34, -22, 22);
+    const ramp = course.gaps[0];
+    if (ramp && Math.abs(courseOffset(progress, ramp.progress, course.length)) < 440) {
+      offset = -34;
+    }
+    for (const other of field) {
+      if (other === ship || raceEnded(other)) continue;
+      const dx = other.x - ship.x, dy = other.y - ship.y;
+      const along = dx * Math.cos(ship.angle) + dy * Math.sin(ship.angle);
+      const side = dy * Math.cos(ship.angle) - dx * Math.sin(ship.angle);
+      if (along > 0 && along < 105 && Math.abs(side) < 38) offset += side >= 0 ? -28 : 28;
+    }
+    offset = clamp(offset, -48, 48);
+    const aim = Math.atan2(ahead.y + Math.cos(ahead.angle) * offset - ship.y,
+      ahead.x - Math.sin(ahead.angle) * offset - ship.x);
+    const error = Math.abs(angleDelta(ship.angle, aim));
+    const pace = [310, 388, 485][difficulty] + (2 - ship.slot) * 32;
+    const target = pace - Math.min(95, Math.abs(bend) * 55);
+    const boost = difficulty > 0 && ship.energy > .23 && speed > 300 && speed < target + 40 &&
+      Math.abs(bend) < .24 && error < .15;
+    const power = ship.armed && elapsed - lastDrop > 8 && Math.abs(bend) < .35 &&
+      field.some(other => !raceEnded(other) && ship.progress > other.progress && ship.progress - other.progress < 260);
+    if (power) lastDrop = elapsed;
+    const zone = polarityZoneAt(course, ship);
+    return { aim, throttle: error < .9 && speed < target && !boost, boost, power,
+      brake: error > 1 || speed > target + 65, polarity: !!zone && zone.polarity !== ship.polarity };
+  };
+}
+
+export function createArcadeRace({ start, course, pilot, names, difficulty }) {
+  const field = names.map((_, slot) => {
+    const index = (pilot + slot) % names.length;
+    return Object.assign(createRacer(index, slot, course), { name: names[index], knockoutProtection: difficulty === 0 });
+  });
+  const [player, ...rivals] = field;
+  const drivers = rivals.map(ship => driver(ship, course, difficulty));
+  const opponents = field.map(ship => field.filter(other => ship !== other));
+  let tick = 0;
+  let pausedAt = null;
+  let order;
+  function advance(now, dt, read) {
+    const clock = ((pausedAt ?? now) - start) / 1000;
+    const target = Math.min(tick + 8, Math.floor(clock / STEP));
+    while (!order && pausedAt === null && tick < target) {
+      const elapsed = ++tick * STEP;
+      for (const [i, ship] of field.entries()) {
+        if (raceEnded(ship)) continue;
+        const input = i === 0 ? read() : drivers[i - 1](elapsed, field);
+        updateRacer(ship, input, elapsed, STEP, opponents[i], course);
+      }
+      for (let i = 0; i < field.length; i++) {
+        for (let j = i + 1; j < field.length; j++) resolveShipContact(field[i], field[j], elapsed);
+      }
+      if (raceEnded(player)) {
+        // Score the field as it stands at the player's finish, with no waiting.
+        order = raceOrder(player, rivals);
+        break;
+      }
+    }
+    const justEnded = !!order && !reported;
+    if (justEnded) reported = true;
+    return { player, rivals, renderPlayer: player, countdown: raceCountdown(clock), elapsed: tick * STEP, justEnded };
+  }
+  let reported = false;
+  return {
+    arcade: true, course, advance,
+    pause(now) { pausedAt ??= now; },
+    resume(now) {
+      if (pausedAt !== null) start += now - pausedAt;
+      pausedAt = null;
+    },
+    get result() { return order ? player : null; },
+    get order() { return order; },
+  };
+}
+
+export function scoreRound(scores, order) {
+  const next = scores.slice();
+  order.forEach((ship, i) => { if (ship.eliminatedAt === null) next[ship.pilot] += prizes[i]; });
+  return next;
+}

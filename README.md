@@ -1,6 +1,6 @@
 # Slipstream
 
-Slipstream is a top-down canvas racer based on the original space arena prototype. Three-lap time trials and private races for up to six pilots are available on eight circuits.
+Slipstream is a top-down canvas racer based on the original space arena prototype. Arcade races against three CPU pilots, three-lap time trials and private races for up to six pilots are available on eight circuits.
 
 ## Run locally
 
@@ -11,7 +11,13 @@ npm start
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The racing client runs directly in the browser with no build step. Open a second tab to test a room. Host in one tab, open the invite link in the other, and start from the host tab.
 
-The server binds to loopback by default. Set `HOST=0.0.0.0` to make it reachable from other devices through the host machine's LAN address, and set `PORT` to override 8000. Room members must use the same server. Choose the circuit before hosting so everyone in the room shares the same layout. On static hosting, Time Trial works and room play requires the WebSocket server.
+The server binds to loopback by default. Set `HOST=0.0.0.0` to make it reachable from other devices through the host machine's LAN address, and set `PORT` to override 8000. Room members must use the same server. Choose the circuit before hosting so everyone in the room shares the same layout. On static hosting, Arcade and Time Trial work and room play requires the WebSocket server.
+
+## Arcade
+
+Select **Arcade** on the title screen for the four-race Beacon Cup or a single race on any circuit. Choose your pilot and pace. Rookie allows unlimited recoveries. On Sport and Expert, hitting something with an empty energy bar can knock you out.
+
+The cup awards 9, 6, 4 and 2 points in race order when your run ends. Knocked-out pilots score zero. Retry with R or choose Continue to bank the result and see the next comic. Ties go to the better finish in the last race. Leaving the cup ends the session. Arcade results stay separate from time trials, ghosts and leaderboards.
 
 ## Online leaderboards
 
@@ -49,7 +55,7 @@ Open **Mission board** for four point-to-point Flight missions and the separate 
 | Steer | A/D or ←/→ | Change drag direction or centre to coast |
 | Brake | S or ↓ | Hold Brake |
 | Boost | Hold Space | Hold Boost |
-| Drop a hazard in multiplayer | X | Tap Hazard |
+| Drop a hazard in Arcade or multiplayer | X | Tap Hazard |
 | Restart a time trial | R | Restart |
 | Return to the last checkpoint | C, or R in multiplayer | Reset |
 | Pause a time trial | Esc | Pause |
@@ -67,7 +73,7 @@ Energy starts half full in every mode. Boost and impacts spend the same meter. P
 
 ## Circuit Tour and standings
 
-Press Enter on the title screen or choose **Race now** for a three-lap trial. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
+Press Enter on the title screen or choose **Time trial** for a three-lap trial. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
 
 **Circuit Tour** takes you through unplayed circuits first. Any solo finish counts, even outside the medal times. Once you've finished all eight, the tour targets remaining bronze, silver and gold medals in order. Open the **Medal board** to race any of the 24 targets.
 
@@ -86,11 +92,11 @@ Choose a circuit in Standings to race a rival, or use the shortcut in Race analy
 - **Halo Run** opens with two speed pads on a long straight. Carry the extra speed into the sweeping bank or take the outside recharge line.
 - **Eclipse Crown** combines a ramp and a safe recharge lane with offset bumpers and two peaks. Watch the polarity readout for amber, then cyan.
 
-The amber diamonds in multiplayer are pickups. Flying over one arms a trail hazard, which you can deploy with X or the Hazard button. A trail hit sends a ship with energy back to its last checkpoint. Timing gates extend past the shoulder so a forward crossing counts during a wall bounce. A discontinuous jump over the course interrupts progress until you return or reset.
+The amber diamonds in Arcade and multiplayer are pickups. Flying over one arms a trail hazard, which you can deploy with X or the Hazard button. A trail hit sends a ship with energy back to its last checkpoint. Timing gates extend past the shoulder so a forward crossing counts during a wall bounce. A discontinuous jump over the course interrupts progress until you return or reset.
 
 Quick restart keeps the same circuit and pilot and starts a fresh run after a one-second countdown. Race time starts at GO. Lap and sector clocks start at the start line. The bar under the HUD tracks your lap in three sectors. Brief splits compare each completed sector or full lap with your fastest reference lap and the selected ghost. The minimap marks the next stretch of track and shows the ghost as a blue ring. Completed solo laps and races set separate personal records for each circuit in the current browser. Your earlier Faraday Loop records carry over. The fastest saved lap also supplies the reference for live sector comparisons.
 
-**Race now** uses the selected circuit and pilot. Use the arrows to browse or select the circuit title to open the list. Solo races pause when the tab is hidden or settings open. Results highlight your best sectors and show what they would add up to on one lap.
+**Time trial** uses the selected circuit and pilot. Use the arrows to browse or select the circuit title to open the list. Solo races pause when the tab is hidden or settings open. Results highlight your best sectors and show what they would add up to on one lap.
 
 In Auto, time trials show the closest medal ghost faster than your circuit record, starting with bronze before your first finish. After gold, Auto uses your fastest recorded run when available and shows the gold ghost when that replay is missing. You can also choose any medal ghost, your own recorded ghost, or Off per circuit. The Ghost gap updates at every checkpoint with the cumulative race-time difference. Negative means ahead and positive means behind. The results map highlights the stretch where you lost the most time against the ghost. Race again also compares your finish with the previous completed attempt. After a solo finish, Challenge a friend creates a link with the circuit, pilot, and time to beat. Open it on a reachable copy of the game to race the target. Live invite links require access to the host's running race server.
 

@@ -12,7 +12,7 @@ const profiles = [
     out: "Ouch! Yeah, that one’s on me.",
     name: "Nova", role: "Ace", color: "#dcfa81", suit: "#40583b", light: "#ffbc60", shade: "#ca541e", greens: "#92c85c",
     leaves: "M67 42 L32 28 L56 26 L35 7 Q70 9 78 24 L72 3 Q94 6 95 27 L115 13 L104 40Z",
-    jacket: "M14 126 L29 103 Q47 91 70 93 L102 92 Q128 94 144 112 L155 126Z",
+    jacket: "M14 126 L29 103 Q47 91 70 93 L102 92 Q128 94 144 112 L155 126 L161 153 H7 L14 126Z",
     face: "M51 59 Q49 36 74 32 Q95 27 113 37 Q123 44 119 67 Q115 84 98 106 Q92 116 84 111 Q68 100 59 80Z",
     collar: "M43 103 L64 96 L81 111 L70 125Z M105 96 L130 106 L111 125 L93 113Z",
     eyes: [[72, 59, 7, 6, -.12], [100, 58, 7.6, 6.3, .1]],
@@ -44,7 +44,7 @@ const profiles = [
     out: "Fetch the spanner. The big one.",
     name: "Moss", role: "Veteran", color: "#76e3dc", suit: "#355454", light: "#e39d51", shade: "#994729", greens: "#61897c",
     leaves: "M60 43 Q45 36 42 21 L63 28 L62 13 L77 28 L80 9 L92 25 L100 14 L101 34 L116 24 Q114 40 103 49Z",
-    jacket: "M9 126 L16 112 L33 98 L59 95 L72 89 L110 90 L136 100 L154 110 L162 126Z",
+    jacket: "M9 126 L16 112 L33 98 L59 95 L72 89 L110 90 L136 100 L154 110 L162 126 L166 153 H3 L9 126Z",
     face: "M43 48 L56 32 Q81 22 112 34 L125 47 L122 78 L110 107 L91 117 L67 108 L50 81Z",
     collar: "M43 100 L60 94 L74 108 L75 126 L53 124Z M111 95 L127 100 L117 123 L98 125 L98 110Z",
     eyes: [[99, 59, 8, 4.2, .07]],
@@ -71,7 +71,7 @@ const profiles = [
     name: "Violet", role: "Rookie", color: "#bcb0ff", suit: "#4d467b", light: "#ffbf79", shade: "#b95139", greens: "#82a86e",
     leaves: "M67 43 Q55 26 37 31 Q39 20 55 20 L47 11 Q65 10 72 26 Q71 12 84 8 Q91 15 86 29 Q99 10 119 13 L112 22 Q129 18 137 29 Q119 32 107 44Z",
     longLeaves: "M61 25 Q37 21 26 43 Q18 62 32 78 Q42 91 17 110 Q44 109 48 96 Q51 87 43 75 Q40 66 49 53 Q58 44 61 25Z M110 25 Q138 27 143 48 Q147 62 135 77 Q124 92 153 107 Q127 111 116 95 Q110 85 120 73 Q129 58 114 46Z",
-    jacket: "M13 126 Q24 108 52 102 L67 91 L107 91 L121 98 Q147 102 156 126Z",
+    jacket: "M13 126 Q24 108 52 102 L67 91 L107 91 L121 98 Q147 102 156 126 L164 153 H4 L13 126Z",
     face: "M53 54 Q61 34 89 33 Q116 34 119 58 Q119 79 102 94 Q94 110 84 112 Q73 102 68 91 Q50 76 53 54Z",
     collar: "M41 108 L61 98 L82 113 L77 126 L59 118Z M118 99 L138 107 L109 124 L93 116Z",
     eyes: [[72, 66, 7, 7, -.07], [102, 64, 7.5, 7.4, .1]],
@@ -173,7 +173,7 @@ const clench = pathShape("M76 82 L80 78 Q89 82 98 79 L96 83 Q84 85 76 82Z");
 const spark = pathShape("M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2Z");
 
 function portraitContext(canvas) {
-  const scale = canvas.id === "pilot-star" ? 4 : Math.min(window.devicePixelRatio || 1, 2);
+  const scale = ["pilot-star", "comic-pilot"].includes(canvas.id) ? 4 : Math.min(window.devicePixelRatio || 1, 2);
   const width = designWidth * scale;
   const height = designHeight * scale;
   if (canvas.width !== Math.round(width) || canvas.height !== Math.round(height)) {
@@ -270,10 +270,15 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
 
   const pose = mood === "pose";
   const blink = motion && (phase + index * .73) % 3.8 > 3.66;
-  const t = motion ? phase : .63;
+  const t = motion ? phase : 1.65;
   if (pilot.singer) {
     drawEmber(ctx, t, mood, blink);
   } else {
+    if (pose) {
+      ctx.translate(84, 0);
+      ctx.scale(.88, .88);
+      ctx.translate(-84, 0);
+    }
     drawPilot(ctx, pilot, index, t, mood, blink);
     if (pose) drawGesture(ctx, index, t);
   }

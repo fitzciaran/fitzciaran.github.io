@@ -136,7 +136,7 @@ function recordImpact(racer, elapsed, severity, source, damage, angle, allowElim
   racer.impactX = racer.x;
   racer.impactY = racer.y;
   racer.impactAngle = angle;
-  if (racer.energy <= 0 && allowElimination) {
+  if (racer.energy <= 0 && allowElimination && !racer.knockoutProtection) {
     racer.eliminatedAt = elapsed;
     racer.eliminatedBy = source;
     racer.impactSeverity = 2;

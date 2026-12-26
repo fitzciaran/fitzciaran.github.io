@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="race/style.css">
   <link rel="stylesheet" href="race/title.css">
   <link rel="stylesheet" href="race/finish.css">
+  <link rel="stylesheet" href="race/arcade.css">
 </head>
 <body>
   <canvas id="world" aria-label="Orbital race circuit"></canvas>
@@ -31,7 +32,8 @@
         </svg>
       </h1>
       <nav id="launch-options" aria-label="Play">
-        <button id="launch-race" class="active" type="button"><span>Race now</span><small id="launch-detail"></small></button>
+        <button id="launch-race" class="active" type="button"><span>Time trial</span><small id="launch-detail"></small></button>
+        <button id="launch-arcade" type="button">Arcade <small>3 CPU rivals</small></button>
         <button id="launch-garage" type="button">Garage <small>Track &amp; pilot</small></button>
         <button id="launch-tour" type="button">Circuit tour <small id="launch-medals"></small></button>
         <button id="launch-missions" type="button">Missions</button>
@@ -46,6 +48,25 @@
       </button>
     </div>
   </section>
+  <dialog id="arcade" aria-labelledby="arcade-title">
+    <article class="comic">
+      <header><h2 id="arcade-title">Beacon Cup</h2><button id="arcade-exit" type="button">Main menu</button></header>
+      <div class="comic-grid">
+        <div id="comic-scene"><span id="chapter"></span></div>
+        <div class="transmission">
+          <canvas id="comic-pilot" aria-hidden="true"></canvas>
+          <div class="bubble"><strong id="speaker"></strong><p id="dialogue"></p></div>
+        </div>
+      </div>
+      <div id="cup-scores"></div>
+      <div id="arcade-setup">
+        <label>Event<select id="arcade-event"></select></label>
+        <label>Pilot<select id="arcade-pilot"></select></label>
+        <label>CPU pace<select id="arcade-pace"><option>Rookie</option><option>Sport</option><option>Expert</option></select></label>
+      </div>
+      <footer><p id="arcade-tip"></p><button id="arcade-go" class="primary" type="button">Start cup</button></footer>
+    </article>
+  </dialog>
   <div id="shell" hidden>
     <header class="masthead">
       <button id="title-back" class="brand" type="button">‹ MAIN MENU</button>
@@ -102,7 +123,7 @@
           </details>
         </div>
         <div id="quick-start" class="quick-start">
-          <button id="race-now" class="primary" type="button">Race now</button>
+          <button id="race-now" class="primary" type="button">Time trial</button>
           <p id="quick-start-detail">Faraday Loop · Nova · 3 laps</p>
         </div>
         <button id="solo" type="button" hidden>Solo time trial</button>
@@ -435,6 +456,7 @@
       </div>
       <p id="results-notice" class="notice" role="status"></p>
       <footer class="finish-actions">
+        <button id="arcade-next" type="button" hidden>Continue</button>
         <button id="again" class="primary" type="button">Race again</button>
         <button data-leave type="button">Exit</button>
         <button id="analysis-toggle" type="button" aria-controls="finish-analysis" aria-expanded="false">Race analysis</button>
@@ -478,7 +500,7 @@
           <div><dt>Brake</dt><dd><kbd>S</kbd></dd></div>
           <div><dt>Boost</dt><dd><kbd>Space</kbd></dd></div>
           <div><dt>Switch polarity</dt><dd><kbd>Q</kbd></dd></div>
-          <div><dt>Drop hazard in multiplayer</dt><dd><kbd>X</kbd></dd></div>
+          <div><dt>Drop hazard in arcade or multiplayer</dt><dd><kbd>X</kbd></dd></div>
           <div><dt>Restart time trial</dt><dd><kbd>R</kbd></dd></div>
           <div><dt>Return to checkpoint</dt><dd><kbd>C</kbd></dd></div>
         </dl>
@@ -487,7 +509,7 @@
         <p class="strip-help">Lime chevrons give a speed burst.</p>
         <p class="strip-help">Release the accelerator when boosting or crossing lime pads to carry more speed.</p>
         <button class="boost-help" type="button" aria-haspopup="dialog">How to boost</button>
-        <p class="strip-help pickup-help"><span aria-hidden="true"></span> In multiplayer, collect amber diamonds to arm a trail. Use X or Hazard to drop it.</p>
+        <p class="strip-help pickup-help"><span aria-hidden="true"></span> In arcade or multiplayer, collect amber diamonds to arm a trail. Use X or Hazard to drop it.</p>
       </dialog>
 
   <dialog id="audio-settings" aria-labelledby="audio-settings-title">

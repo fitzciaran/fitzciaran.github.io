@@ -97,7 +97,7 @@ export function createRaceHud(document) {
     el("countdown").hidden = value === "";
   }
 
-  function start(multiplayer, hasGhost, course, speedrun = false) {
+  function start(multiplayer, hasGhost, course, speedrun = false, arcade = false) {
     const mission = course.open;
     backwardsSince = null;
     el("lap-progress").hidden = mission;
@@ -114,7 +114,7 @@ export function createRaceHud(document) {
     el("split").hidden = true;
     el("gate-warning").hidden = true;
     el("gate-warning").textContent = "";
-    el("position-data").hidden = !multiplayer;
+    el("position-data").hidden = !multiplayer && !arcade;
     el("lap-data").hidden = Boolean(mission);
     el("sector-data").hidden = Boolean(mission);
     el("mission-gates-data").hidden = !mission;
@@ -125,7 +125,11 @@ export function createRaceHud(document) {
     el("mission-polarity").hidden = !course.zones.length;
     el("mission-phase").hidden = !course.shutters.length;
     el("pause-title").textContent = mission ? "Mission paused" : "Time trial paused";
-    el("hazard").hidden = !multiplayer;
+    if (arcade) el("pause-title").textContent = "Arcade paused";
+    el("pause-restart").textContent = arcade ? "Restart race" : "Restart trial";
+    el("pause").setAttribute("aria-label", arcade ? "Pause race" : "Pause time trial");
+    el("pause").title = arcade ? "Pause race (Esc)" : "Pause time trial (Esc)";
+    el("hazard").hidden = !multiplayer && !arcade;
     el("power-status").hidden = true;
     el("ghost-data").hidden = !hasGhost;
     displayDelta(el("ghost-gap"), null);
@@ -297,7 +301,7 @@ export function createRaceHud(document) {
     el("boost-shortcut").hidden = !boostStatus.hidden;
   }
 
-  function update({ player, rivals, elapsed, multiplayer, connectionNotice, referenceLap, now, course, pickupAge, ghostGap, runTime, ghostTimes = [] }) {
+  function update({ player, rivals, elapsed, multiplayer, arcade, connectionNotice, referenceLap, now, course, pickupAge, ghostGap, runTime, ghostTimes = [] }) {
     updateTiming(player, elapsed, referenceLap, course, runTime, ghostTimes);
     if (course.open || course.gaps.length) {
       const hint = el("mission-hint");
@@ -364,8 +368,9 @@ export function createRaceHud(document) {
     const standings = raceOrder(player, rivals);
     el("position").textContent = (standings.indexOf(player) + 1) + " / " + standings.length;
     if (!raceEnded(player)) return;
-    const entries = standings.map(racer => racer.name + " · " +
-      (racer.eliminatedAt !== null ? "Knocked out" : racer.finish === null ? "Racing" : displayTime(racer.finish)));
+    el("standings-title").textContent = arcade ? "Order at the flag" : "Standings";
+    const entries = standings.map(racer => racer.name + (arcade && racer === player ? " (You)" : "") + " · " +
+      (racer.eliminatedAt !== null ? "Knocked out" : racer.finish === null ? arcade ? "Lap " + (racer.laps + 1) : "Racing" : displayTime(racer.finish)));
     const signature = JSON.stringify(entries);
     if (signature === previousStandings) return;
     previousStandings = signature;

@@ -1,0 +1,68 @@
+#arcade {
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  padding: 0; border: 0; margin: 0; color: white;
+  background: radial-gradient(#344057 1px, transparent 1px) 0 0 / 6px 6px, #080e21;
+}
+.comic {
+  width: min(91vw, 78rem); min-height: 100%; margin: auto;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(.55rem,2dvh,1.3rem); padding-block: 2dvh;
+}
+.comic header, .comic footer, #arcade-setup, #cup-scores { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.comic h2 { font: italic 950 clamp(1.7rem,5vw,4.6rem)/1 "Segoe UI",sans-serif; text-transform: uppercase; margin: 0; color: #e1ff51; }
+.comic-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1vw; transform: skewX(-3deg); }
+#comic-scene, .transmission { border: 5px solid white; box-shadow: 5px 5px #020415; overflow: hidden; }
+#comic-scene {
+  display: flex; align-items: flex-start;
+  background: url(../images/beacon-cup.webp) left top / 201% 201% no-repeat;
+  aspect-ratio: 16/9;
+}
+#comic-scene[data-panel="1"] { background-position: right top; }
+#comic-scene[data-panel="2"] { background-position: left bottom; }
+#comic-scene[data-panel="3"] { background: url(../images/slipstream-grid.webp) center / cover; }
+#comic-scene[data-panel="4"] { background-position: right bottom; }
+#chapter { background: #ffe556; color: #0a1626; padding: .4rem .8rem; font-weight: 900; text-transform: uppercase; font-style: italic; }
+.transmission { display: flex; flex-direction: column; background: #fff; }
+#comic-pilot { width: 100%; flex: 1; min-height: 0; height: 0; object-fit: contain; background: #0a161c; }
+.bubble { padding: .6rem; color: #0a1225; font: italic 700 clamp(.87rem,1.36vw,1.25rem)/1.2 "Segoe UI",sans-serif; }
+.bubble strong { text-transform: uppercase; background: #18132a; color: #fff; padding-inline: .5rem; }
+.bubble p { margin: .4rem 0 0; }
+#arcade-setup label { flex: 1; min-width: 0; font-weight: 700; }
+#arcade-setup label:first-child { flex: 1.65; }
+#arcade-setup select { display: block; width: 100%; font: inherit; margin-top: .25rem; padding: .6rem; color: white; background: #172945; border: 1px solid #67829a; }
+#cup-scores span { font-weight: 800; font-style: italic; }
+#cup-scores .human { color: #e1ff51; }
+#arcade-tip { margin: 0; max-width: 60%; color: #d3e2f5; line-height: 1.35; }
+#arcade-go { font-size: clamp(1rem, 1.7vw, 1.55rem); font-style: italic; padding: .85rem 1.1rem; text-transform: uppercase; }
+.finish-actions #arcade-next { background: #dfff59; color: #091121; flex: 1.5; font-size: clamp(.92rem,1.9vw,2rem); }
+.finish-actions #arcade-next:not([hidden]) + #again { background: #21515c; color: white; font-size: clamp(.9rem,1.6vw,1.4rem); flex: 1; }
+@media (min-aspect-ratio: 6/5) {
+  .comic { width: min(90vw, 155dvh, 78rem); }
+}
+@media (max-aspect-ratio: 6/5) {
+  .comic-grid { grid-template-columns: 1fr; gap: .6rem; }
+  .transmission { flex-direction: row; align-items: stretch; }
+  #comic-pilot { width: 36%; height: auto; flex: none; }
+  #arcade-setup, #cup-scores { display: grid; grid-template-columns: 1fr 1fr; }
+  #arcade-setup label:first-child { grid-column: 1 / -1; }
+  .comic footer { flex-direction: column; }
+  #arcade-go, #arcade-tip { width: 100%; max-width: none; }
+  #arcade-tip { font-size: .88rem; }
+  #title-screen .title-stack { bottom: 11%; }
+  #launch-options button { height: min(6dvh,70px); }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .comic { width: 94%; }
+  .comic-grid { grid-template-columns: 40% 1fr; }
+  .transmission { flex-direction: row; }
+  #comic-pilot { width: 40%; height: auto; flex: none; }
+  .comic h2 { font-size: 1.65rem; }
+  .comic, .comic select { font-size: .8rem; }
+  #arcade-setup select { padding: .35rem; }
+  #arcade-go { font-size: .92rem; padding: .5rem; }
+  #launch-options button { height: 10dvh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #arcade[open] .comic-grid { animation: comic-in .24s ease-out; }
+  @keyframes comic-in { from { opacity: 0; transform: translateX(4rem) skewX(-3deg); } }
+}

@@ -1,5 +1,6 @@
 import { createOnlineBoards } from "./online.mjs";
 import { rankings, rivalGhost, paintRankings, chaseLabel } from "./rankings.mjs";
+import { createCup } from "./cup.mjs";
 import { createTitle } from "./title.mjs";
 import { createRaceAudio } from "./audio.mjs";
 import { OVERDRIVE_BOOST_FACTOR, PICKUP_COOLDOWN } from "./circuit.mjs";
@@ -28,6 +29,10 @@ const controls = createControls(el("world"), el("brake"), el("boost"), el("hazar
 const hud = createRaceHud(document);
 const audio = createRaceAudio(preferences);
 const title = createTitle(el, audio);
+const cup = createCup(el, preferences, session => startRace(session, null), () => {
+  showMenu();
+  showTitle();
+});
 let fromTitle = false;
 const settings = el("audio-settings");
 const shareDialog = el("share-link");
@@ -383,7 +388,7 @@ function startRace(session, trial) {
   if (shareDialog.open) shareDialog.close();
   race = session;
   timeTrial = trial;
-  recordAtStart = race.id || race.course.open ? null : records.read(race.course.id);
+  recordAtStart = trial && !race.course.open ? records.read(race.course.id) : null;
   recordedLaps = 0;
   resultsAt = Infinity;
   renderer.setTrack(race.course);
@@ -405,7 +410,12 @@ function startRace(session, trial) {
       ? "Drag to drive · Hold Boost"
       : "Hold W · A/D steer · S brake · Space boost";
   }
-  hud.start(Boolean(race.id), Boolean(trial?.ghost), race.course, Boolean(setRun && race.course.open));
+  hud.start(Boolean(race.id), Boolean(trial?.ghost), race.course, Boolean(setRun && race.course.open), race.arcade);
+  if (race.arcade) {
+    el("race-guide").hidden = false;
+    el("race-guide").textContent = matchMedia("(pointer: coarse)").matches
+      ? "Drag to steer · Collect diamonds for hazards" : "W thrust · A/D steer · Space boost · X hazard";
+  }
   audio.beginRace();
   document.body.classList.add("playing");
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -505,6 +515,7 @@ function startTimeTrial({
 }
 
 function quickRestart() {
+  if (race?.arcade) return cup.retry();
   if (race?.course.open) {
     if (race.result && el("mission-results").hidden) return;
     if (setRun?.stageCleared) return;
@@ -571,7 +582,8 @@ function showResults() {
   const current = { finish: race.result.finish, lap: bestTimedLap(race.result.lapTimes) };
   const record = recordAtStart ? records.save(race.course.id, current) : null;
   const achievements = record ? recordAchievements(recordAtStart, current, record) : null;
-  hud.showResults(race.result, record, race.practiceFinish, Boolean(race.id), race.course, achievements);
+  hud.showResults(race.result, record, race.practiceFinish, Boolean(race.id || race.arcade), race.course, achievements);
+  el("arcade-next").hidden = true;
   online.finish(timeTrial && current.finish !== null ? race.submission() : null, course, current.finish);
   el("share-challenge").hidden = !timeTrial || current.finish === null;
   const previous = el("previous-gap");
@@ -680,6 +692,7 @@ function showResults() {
     tourNext.textContent = !next ? "Medal board" : next.course === course ? "Go for " + next.name : "Next circuit";
     tourNext.title = next ? next.course.name + " · " + next.name : "All medals";
   }
+  if (race.arcade) cup.finish(race);
   setAnalysis(false);
   if (achievements?.race || achievements?.lap) audio.play("record");
   else if (race.result.finish !== null) audio.play("finish");
@@ -792,6 +805,7 @@ el("mission-back").addEventListener("click", () => {
   if (fromTitle) showTitle();
 });
 el("launch-race").onclick = () => startTimeTrial();
+el("launch-arcade").onclick = () => cup.open(pilot);
 el("launch-garage").onclick = () => {
   fromTitle = false;
   showMenu();
@@ -881,7 +895,7 @@ for (const button of document.querySelectorAll("[data-leave]")) {
   button.addEventListener("click", leaveRace);
 }
 window.addEventListener("keydown", event => {
-  if (settings.open || shareDialog.open || el("rankings").open || el("online").open) return;
+  if (cup.visible() || settings.open || shareDialog.open || el("rankings").open || el("online").open) return;
   if (title.visible()) {
     if (!document.querySelector("dialog[open]")) title.navigate(event);
     return;
@@ -912,7 +926,7 @@ window.addEventListener("keydown", event => {
     }
     if (!analysis && event.target === el("results-title") && event.code === "Enter") {
       event.preventDefault();
-      if (!event.repeat) el("again").click();
+      if (!event.repeat) el(el("arcade-next").hidden ? "again" : "arcade-next").click();
       return;
     }
     if (["ArrowRight", "ArrowLeft"].includes(event.code) && !analysis) {
@@ -979,13 +993,18 @@ document.addEventListener("visibilitychange", () => {
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));
   lastFrame = now;
+  if (cup.visible()) {
+    if (!still.matches) cup.animate(now);
+    requestAnimationFrame(frame);
+    return;
+  }
   animateGarage(now);
   if (race) {
     const paused = pauseMenu.open;
     const { elapsed, countdown, player, renderPlayer, rivals, justEnded, audioPlayer = player } = race.advance(now, dt, controls.read);
     if (race.course.open) missionElapsed = elapsed;
     const visibleCountdown = player.eliminatedAt === null ? countdown : "";
-    if (timeTrial?.guide) {
+    if (timeTrial?.guide || race.arcade) {
       const guide = el("race-guide");
       if (player.recharging || player.laps || justEnded || (elapsed > 4 && player.crossed)) guide.hidden = true;
       else if (!guide.hidden && race.course.zones.length && elapsed > .4)
@@ -1000,7 +1019,7 @@ function frame(now) {
       resultsAt = now + (race.result.eliminatedAt === null ? 0 : 1150);
     }
     if (now >= resultsAt) showResults();
-    else if (!race.id && !race.course.open && player.lapTimes.length > recordedLaps) {
+    else if (recordAtStart && player.lapTimes.length > recordedLaps) {
       recordedLaps = player.lapTimes.length;
       records.save(race.course.id, { lap: bestTimedLap(player.lapTimes) });
     }
@@ -1019,7 +1038,7 @@ function frame(now) {
     if (now - lastHud >= 80) {
       const ghostGap = timeTrial?.ghost ? checkpointGap(timeTrial.ghostSplits, player) : null;
       const runTime = setRun && race.course.open ? setRun.time + (race.result ? 0 : elapsed) : null;
-      hud.update({ player, rivals, elapsed, multiplayer: Boolean(race.id), connectionNotice: raceMessage, referenceLap: recordAtStart?.lap ?? null, now: elapsed * 1000, course: race.course, pickupAge, ghostGap, runTime, ghostTimes: timeTrial?.ghostSplits });
+      hud.update({ player, rivals, elapsed, multiplayer: Boolean(race.id || race.arcade), arcade: race.arcade, connectionNotice: raceMessage, referenceLap: recordAtStart?.lap ?? null, now: elapsed * 1000, course: race.course, pickupAge, ghostGap, runTime, ghostTimes: timeTrial?.ghostSplits });
       renderer.drawMap(renderPlayer, rivals, ghost);
       lastHud = now;
     }
