@@ -1,3 +1,4 @@
+import { makeBackdrop } from "./districts.mjs";
 import { auroraBackdrop } from "./aurora.mjs";
 import { stormBackdrop } from "./storm.mjs";
 import { paintScenery } from "./scenery.mjs";
@@ -116,6 +117,7 @@ export function createRenderer(canvas, minimap) {
   const planet = makePlanet();
   let track = defaultTrack;
   let paths = makeTrackPaths(track);
+  let backdrop = makeBackdrop(track);
 
   function resize() {
     width = canvas.clientWidth;
@@ -150,6 +152,7 @@ export function createRenderer(canvas, minimap) {
   function setTrack(next) {
     if (track === next) return;
     track = next;
+    backdrop = makeBackdrop(track);
     paths = makeTrackPaths(track);
     trackScale = undefined;
     cacheTrack();
@@ -160,7 +163,7 @@ export function createRenderer(canvas, minimap) {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
     const planetWidth = clamp(width * .36, 210, 520);
-    ctx.drawImage(planet, width * .88 - planetWidth / 2 - (camera.x - 930) * .055,
+    if (!backdrop) ctx.drawImage(planet, width * .88 - planetWidth / 2 - (camera.x - 930) * .055,
       height * .15 - planetWidth * .4 - (camera.y - 540) * .055, planetWidth, planetWidth * .8);
     for (const layer of starLayers) {
       ctx.fillStyle = layer.color;
@@ -781,6 +784,7 @@ export function createRenderer(canvas, minimap) {
     ctx.scale(camera.zoom, camera.zoom);
     ctx.translate(-camera.x, -camera.y);
     const clock = racer ? elapsed : now / 1000;
+    backdrop?.(ctx, camera, width, height, reduceMotion.matches ? 0 : clock);
     if (track.cupId === "relay") stormBackdrop(ctx, track, camera, width, height, reduceMotion.matches ? null : clock);
     if (track.cupId === "aurora") auroraBackdrop(ctx, track, camera, width, height, reduceMotion.matches ? 0 : clock);
     drawTrack(racer, clock);
