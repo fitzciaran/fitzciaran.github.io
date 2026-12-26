@@ -577,7 +577,28 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
 .power-status[data-collected="true"] { border-color: #ffe7a9; background: #543621; box-shadow: 0 0 14px #ffb96c70; }
 .race-notice { border-radius: 4px; padding: .35rem .55rem; background: #0b141eee; border: 1px solid #304751; font: 650 .78rem ui-monospace, monospace; color: #ffc989; }
 .race-notice:empty { display: none; }
-.countdown { position: fixed; inset: 28% 0 auto; text-align: center; font-size: clamp(3rem, 12vw, 7rem); font-weight: 900; color: var(--accent); pointer-events: none; text-shadow: 0 4px 24px #090f15; }
+/* Place the start signal clear of the player's nose and the launch grid. */
+.countdown {
+  position: fixed; top: 34%; left: 50%; transform: translate(-50%,-50%) skewX(-7deg);
+  display: flex; align-items: center; justify-content: center; gap: .28em;
+  padding: .08em .34em .15em; border-block: 2px solid currentColor;
+  background: #070f25ed; color: #ffce75; box-shadow: .1em .1em #02071480;
+  font: 950 clamp(2rem,7dvh,5rem)/1 "Segoe UI",sans-serif; pointer-events: none;
+}
+.countdown::before, .countdown::after {
+  content: ""; height: .42em; width: .32em; background: currentColor;
+  clip-path: polygon(0 0,40% 0,100% 50%,40% 100%,0 100%,60% 50%);
+}
+.countdown::after { transform: scaleX(-1); }
+.countdown[data-go=true] { color: #dfff69; }
+@media (prefers-reduced-motion:no-preference) {
+  .countdown[data-go=true] { animation: launch-signal .65s ease-out both; }
+  @keyframes launch-signal {
+    0% { scale: .85; }
+    30% { scale: 1.08; }
+    100% { opacity: 0; translate: 0 -.4em; }
+  }
+}
 .results-panel {
   width: min(calc(100% - 1.5rem), 49rem);
   max-height: calc(100% - 1.5rem);
@@ -696,7 +717,7 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
   .race-pilot figcaption span { display: none; }
 }
 @media (max-width: 620px) {
-  .countdown { inset-block-start: 40%; }
+  .countdown { top: 35%; }
   #restart { display: none; }
   .hud-data > div { padding: .38rem .42rem; }
   .hud-data strong { font-size: .98rem; }
@@ -1024,3 +1045,65 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
 
 #position-data[data-leading="true"] { background: #dfff5917; }
 #position-data[data-leading="true"] strong { color: #e1ff51; }
+
+/* Short landscape displays need a single instrument row above the race. */
+.race-cue:empty { display: none; }
+@media (orientation: landscape) and (max-height: 700px) and (min-width: 520px) {
+  .hud-top {
+    grid-template-areas: "pilot speed energy timing buttons";
+    grid-template-columns: 58px 46px minmax(110px,1fr) minmax(211px,1.6fr) auto;
+    margin-top: max(5px, env(safe-area-inset-top)); gap: .24rem;
+  }
+  .race-pilot figcaption, .boost-readout #boost-shortcut { display: none; }
+  .hud-top .boost-readout {
+    padding: .3rem .44rem; height: 46px; gap: .05rem .2rem; font-size: .79rem;
+  }
+  #energy-percent { font-size: .95rem; }
+  .boost-readout meter { height: 1.1rem; }
+  .boost-readout:has(#boost-status:not([hidden])) label { position: absolute; clip-path: inset(100%); }
+  #boost-status { font-size: .73rem; white-space: nowrap; }
+  .speed { font-size: .92rem; }
+  .speed small { font-size: .57rem; }
+  .hud-buttons { gap: .2rem; }
+  .hud-buttons button { padding: .25rem .4rem; font-size: .84rem; min-width: 44px; }
+  .hud-data { grid-auto-columns: minmax(0,1fr); height: 46px; }
+  .hud-data > div { gap: .12rem; padding: .3rem; }
+  .hud-data span { font-size: .65rem; letter-spacing: 0; }
+  .hud-data strong { font-size: .82rem; }
+  .hud-data #sector-data, #restart { display: none; }
+  #lap-progress { margin-top: .2rem; height: 3px; }
+  .hud-feedback { margin-top: .22rem; gap: .2rem; }
+  .hud-feedback > :is(.race-cue,.split,.race-notice,.power-status,.gate-warning) {
+    padding: .2rem .38rem; font-size: .74rem;
+  }
+  .countdown { top: 34%; }
+  .touch-controls { gap: .25rem; grid-template-columns: repeat(2, minmax(58px,auto)); }
+  .touch-controls button { min-height: 44px; padding: .35rem; font-size: .85rem; }
+  .touch-controls:has(#hazard:not([hidden])):has(#mission-polarity:not([hidden])) {
+    grid-template-columns: repeat(3, minmax(58px,auto));
+  }
+  .touch-controls:has(#hazard:not([hidden])):has(#mission-polarity:not([hidden])) #boost { grid-column: 3; }
+  .touch-controls:has(#hazard:not([hidden])) #mission-polarity { grid-column: 1 / span 2; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (max-width: 700px) and (max-height: 700px) {
+  .hud-top { grid-template-columns: 0 42px minmax(92px,1fr) minmax(177px,1.8fr) auto; }
+  .race-pilot { display: none; }
+  .hud-data strong { font-size: .73rem; }
+  .hud-data > div { padding-inline: .17rem; }
+  #boost-status { font-size: .64rem; }
+  #energy-percent { font-size: .78rem; }
+}
+@media (max-width: 360px) {
+  .hud-top { grid-template-columns: 0 42px minmax(0,1fr) auto; column-gap: .2rem; }
+  .race-pilot { display: none; }
+  .hud-data:has(:is(#position-data,#ghost-data):not([hidden])) {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+  }
+  .hud-data > div { padding: .32rem .15rem; }
+  .hud-data strong { font-size: .73rem; }
+  .hud-data #position-data, .hud-data #ghost-data { border-top: 0; }
+}
+@media (max-width: 519px) and (max-height: 670px) {
+  .race-cue { font-size: .73rem; padding: .2rem .35rem; }
+  .countdown { top: 37%; font-size: 2rem; }
+}

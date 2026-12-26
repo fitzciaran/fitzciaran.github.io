@@ -95,6 +95,7 @@ export function createRaceHud(document) {
     if (value === countdownShown) return;
     countdownShown = value;
     el("countdown").textContent = value;
+    el("countdown").dataset.go = value === "GO";
     el("countdown").hidden = value === "";
   }
 
