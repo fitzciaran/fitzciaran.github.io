@@ -1,3 +1,4 @@
+import { lightTrack, sampleWake, paintWake } from "./track-lights.mjs";
 import { makeBackdrop } from "./districts.mjs";
 import { auroraBackdrop } from "./aurora.mjs";
 import { stormBackdrop } from "./storm.mjs";
@@ -118,6 +119,7 @@ export function createRenderer(canvas, minimap) {
   let track = defaultTrack;
   let paths = makeTrackPaths(track);
   let backdrop = makeBackdrop(track);
+  const wake = [];
 
   function resize() {
     width = canvas.clientWidth;
@@ -151,6 +153,7 @@ export function createRenderer(canvas, minimap) {
 
   function setTrack(next) {
     if (track === next) return;
+    wake.length = 0;
     track = next;
     backdrop = makeBackdrop(track);
     paths = makeTrackPaths(track);
@@ -327,6 +330,7 @@ export function createRenderer(canvas, minimap) {
         visibleWidth * scaleX, visibleHeight * scaleY, left, top, visibleWidth, visibleHeight);
     }
 
+    if (!reduceMotion.matches) lightTrack(ctx, track, racer, elapsed, left, top, right, bottom);
     const gateHalfWidth = track.radius + TRACK_SHOULDER;
     for (let index = 0; index < track.gates.length; index++) {
       const gate = track.gates[index];
@@ -788,6 +792,7 @@ export function createRenderer(canvas, minimap) {
     if (track.cupId === "relay") stormBackdrop(ctx, track, camera, width, height, reduceMotion.matches ? null : clock);
     if (track.cupId === "aurora") auroraBackdrop(ctx, track, camera, width, height, reduceMotion.matches ? 0 : clock);
     drawTrack(racer, clock);
+    sampleWake(wake, reduceMotion.matches ? null : racer, clock);
     if (!racer) {
       for (let i = 0; i < pilots.length; i++) {
         if (track.open) break;
@@ -815,6 +820,7 @@ export function createRenderer(canvas, minimap) {
       return;
     }
     if (line && !racer.missedGate) drawRacingLine(racer, line);
+    paintWake(ctx, wake, elapsed, pilots[racer.pilot].color);
     for (const rival of rivals) drawTrail(rival, elapsed);
     drawTrail(racer, elapsed);
     for (const rival of rivals) drawShip(rival, elapsed, false);
