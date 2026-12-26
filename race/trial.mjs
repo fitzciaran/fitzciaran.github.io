@@ -42,6 +42,7 @@ export function createTrialMenu(el, audio, { chooseTrack, choosePilot, best, gho
   }
 
   function browse(drivers) {
+    audio.play("open");
     pickingPilot = drivers;
     pair.hidden = el("trial-actions").hidden = true;
     grid.hidden = false;
@@ -79,6 +80,7 @@ export function createTrialMenu(el, audio, { chooseTrack, choosePilot, best, gho
         } else {
           course = item;
           chooseTrack(item);
+          audio.play("gate");
         }
         review();
       };

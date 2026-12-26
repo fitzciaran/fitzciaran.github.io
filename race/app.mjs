@@ -1021,7 +1021,7 @@ function frame(now) {
       else if (!guide.hidden && player.boosting && guide.textContent !== rechargeGuide) guide.textContent = rechargeGuide;
     }
     hud.countdown(visibleCountdown);
-    if (!paused) audio.updateRace(visibleCountdown, player, audioPlayer, justEnded);
+    if (!paused) audio.updateRace(visibleCountdown, player, audioPlayer, justEnded, rivals);
     if (justEnded) {
       controls.enable(false);
       lastHud = -Infinity;

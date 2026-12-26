@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
+  ".wav": "audio/wav", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
   ".ico": "image/x-icon", ".svg": "image/svg+xml", ".map": "application/json",
   ".webmanifest": "application/manifest+json",
 };

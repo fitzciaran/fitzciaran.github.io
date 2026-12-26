@@ -3,6 +3,7 @@ export function createTitle(el, audio) {
   const options = [...el("launch-options").children];
   let index = 0;
   function select(button) {
+    if (button !== options[index] && !title.hidden) audio.play("browse");
     options[index].classList.remove("active");
     index = options.indexOf(button);
     button.classList.add("active");
@@ -14,6 +15,7 @@ export function createTitle(el, audio) {
         select(button);
       }
     });
+    button.addEventListener("click", () => { audio.unlock(); audio.play("open"); });
     button.addEventListener("focus", () => select(button));
   }
   const fullscreen = el("fullscreen");
@@ -43,7 +45,6 @@ export function createTitle(el, audio) {
       event.preventDefault();
       const direction = event.code === "ArrowDown" ? 1 : -1;
       options[(index + direction + options.length) % options.length].focus();
-      audio.play("gate");
     } else if (["Enter", "Space"].includes(event.code) && event.target === document.body) {
       event.preventDefault();
       if (!event.repeat) options[index].click();

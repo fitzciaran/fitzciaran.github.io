@@ -1,3 +1,4 @@
+import { createDriveAudio } from "./drive-audio.mjs";
 import { LAP_COUNT } from "./timing.mjs";
 
 const SETTINGS_KEY = "slipstream-audio";
@@ -32,6 +33,8 @@ export function createRaceAudio(preferences) {
   let music;
   let effects;
   let noiseBuffer;
+  let drive;
+  let gateIndex = 0;
   let scene = "menu";
   let visible = true;
   let nextNote = 0;
@@ -229,6 +232,7 @@ export function createRaceAudio(preferences) {
       context = new AudioContext();
       music = context.createGain();
       effects = context.createGain();
+      if (context.decodeAudioData) drive = createDriveAudio(context, effects);
       parts = pilotSounds.map((_, i) => {
         const part = context.createGain();
         part.gain.value = featured === i ? 1 : 0;
@@ -259,12 +263,14 @@ export function createRaceAudio(preferences) {
   }
 
   function setScene(value) {
+    if (value !== "race") drive?.stop();
     scene = value;
     updateMix();
   }
 
   function setVolume(channel, value) {
     volumes[channel] = normalizeVolume(value, volumes[channel]);
+    if (!volumes.effects) drive?.stop();
     preferences(SETTINGS_KEY, JSON.stringify(volumes));
     updateMix();
   }
@@ -272,10 +278,30 @@ export function createRaceAudio(preferences) {
   function play(sound, pilot = 0) {
     if (!context || context.state !== "running" || !visible || !volumes.effects) return;
     const now = context.currentTime + .012;
+    drive?.cue(sound, pilot);
     switch (sound) {
+      case "browse":
+        tone(effects, now, 920, .065, .092, "sine", 680);
+        break;
+      case "open":
+        tone(effects, now, 330, .13, .14, "triangle", 660);
+        tone(effects, now + .045, 990, .14, .06);
+        break;
+      case "empty":
+        tone(effects, now, 184, .21, .15, "triangle", 78);
+        noise(effects, now, .24, .085, 2600, "bandpass");
+        break;
+      case "cyan":
+      case "amber":
+        tone(effects, now, 490, .17, .15, "triangle", sound === "cyan" ? 980 : 245);
+        break;
+      case "final-lap":
+        [659, 784, 988, 1318].forEach((pitch, i) => tone(effects, now + i * .074, pitch, .31, .17, "triangle"));
+        tone(effects, now, 165, .5, .2, "sine", 330);
+        break;
       case "count": tone(effects, now, 392, .14, .25, "triangle"); break;
       case "go": tone(effects, now, 660, .26, .25, "triangle", 880); break;
-      case "gate": tone(effects, now, 585, .085, .12, "sine"); break;
+      case "gate": tone(effects, now, [587, 659, 784, 659][gateIndex++ % 4], .091, .105); break;
       case "sector":
         tone(effects, now, 660, .15, .19, "triangle");
         tone(effects, now + .10, 880, .19, .17, "triangle");
@@ -330,35 +356,45 @@ export function createRaceAudio(preferences) {
   }
 
   function beginRace() {
+    drive?.stop();
+    gateIndex = 0;
     finalLap = false;
     eventState = { countdown: "", crossed: 0, sectorAt: 0, laps: 0, impactAt: -Infinity, boosting: false,
       recharging: false, missedGate: false, pickupReady: 0, trailUntil: 0, speedPadAt: -Infinity, airborne: false };
     setScene("race");
   }
 
-  function updateRace(countdown, player, confirmed, ended) {
+  function updateRace(countdown, player, confirmed, ended, rivals = []) {
     const previous = eventState;
-    if (!previous) return;
-    finalLap = !ended && confirmed.laps === LAP_COUNT - 1;
-    if (countdown && countdown !== previous.countdown) play(countdown === "GO" ? "go" : "count");
+    if (!previous || previous.done || scene !== "race") return;
     if (ended) {
+      previous.done = true;
+      drive?.stop();
       if (player.eliminatedAt !== null) play("knockout");
-    } else if (confirmed.impactAt !== null && confirmed.impactAt > previous.impactAt) {
+      return;
+    }
+    if (visible && volumes.effects) drive?.update(player, rivals);
+    finalLap = confirmed.laps === LAP_COUNT - 1;
+    if (countdown && countdown !== previous.countdown) play(countdown === "GO" ? "go" : "count");
+    if (confirmed.impactAt !== null && confirmed.impactAt > previous.impactAt) {
       play(confirmed.impactSeverity === 1 ? "scrape" : "impact");
     } else if (confirmed.missedGate && !previous.missedGate) play("missed");
-    else if (confirmed.laps > previous.laps) play("lap");
+    else if (confirmed.laps > previous.laps) play(finalLap ? "final-lap" : "lap");
     else if ((confirmed.lastSector?.elapsed ?? 0) > previous.sectorAt) play("sector");
     else if (confirmed.crossed > previous.crossed) play("gate");
+    if (previous.polarity && confirmed.polarity && confirmed.polarity !== previous.polarity) play(confirmed.polarity);
+    if (previous.boosting && !player.boosting && player.energy === 0 &&
+        (confirmed.impactAt ?? -Infinity) === previous.impactAt) play("empty");
     if (player.boosting && !previous.boosting) play("boost", player.pilot);
     if (player.recharging && !previous.recharging) play("charge");
     if (confirmed.speedPadAt != null && confirmed.speedPadAt > previous.speedPadAt) play("speed-pad");
     const airborne = Boolean(confirmed.jump);
     if (airborne && !previous.airborne) play("takeoff");
-    if (!airborne && previous.airborne && !confirmed.fall && !ended && confirmed.recoveryUntil <= confirmed.elapsed) play("landing");
+    if (!airborne && previous.airborne && !confirmed.fall && confirmed.recoveryUntil <= confirmed.elapsed) play("landing");
     if (confirmed.pickupReady > previous.pickupReady) play("pickup");
     if (confirmed.trailUntil > previous.trailUntil) play("hazard");
     Object.assign(previous, {
-      countdown, crossed: confirmed.crossed, sectorAt: confirmed.lastSector?.elapsed ?? 0, laps: confirmed.laps,
+      countdown, polarity: confirmed.polarity, crossed: confirmed.crossed, sectorAt: confirmed.lastSector?.elapsed ?? 0, laps: confirmed.laps,
       impactAt: confirmed.impactAt ?? previous.impactAt, missedGate: confirmed.missedGate,
       boosting: player.boosting, recharging: player.recharging, pickupReady: confirmed.pickupReady, trailUntil: confirmed.trailUntil,
       speedPadAt: confirmed.speedPadAt ?? previous.speedPadAt, airborne,

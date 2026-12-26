@@ -111,3 +111,37 @@ test("leaving the garage drops the featured layer without restarting the song", 
   garage.audio.featurePilot(null);
   assert.equal(garage.bar(), second);
 });
+
+test("polarity changes and boost exhaustion play only on transitions", t => {
+  const { audio, pitches } = setupAudio(t);
+  audio.unlock();
+  audio.beginRace();
+  const ship = { ...createRacer(), polarity: "cyan", boosting: true };
+  const frame = () => audio.updateRace("", ship, ship, false);
+  frame();
+  pitches.length = 0;
+  Object.assign(ship, { polarity: "amber", boosting: false, energy: 0 });
+  frame();
+  frame();
+  assert.deepEqual(pitches, [490, 184]);
+  ship.polarity = "cyan";
+  frame();
+  assert.deepEqual(pitches, [490, 184, 490]);
+});
+
+test("final lap has its own signal and the finish silences further race events", t => {
+  const { audio, pitches } = setupAudio(t);
+  audio.unlock();
+  audio.beginRace();
+  const ship = createRacer();
+  ship.laps = 1;
+  audio.updateRace("", ship, ship, false);
+  const first = pitches.splice(0);
+  ship.laps++;
+  audio.updateRace("", ship, ship, false);
+  assert.notDeepEqual(pitches.splice(0), first);
+  audio.updateRace("", ship, ship, true);
+  ship.boosting = true;
+  audio.updateRace("", ship, ship, false);
+  assert.deepEqual(pitches, []);
+});
