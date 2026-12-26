@@ -600,6 +600,7 @@ function showResults() {
   const achievements = record ? recordAchievements(recordAtStart, current, record) : null;
   hud.showResults(race.result, record, race.practiceFinish, Boolean(race.id || race.arcade), race.course, achievements);
   el("arcade-next").hidden = true;
+  el("flag-report").hidden = true;
   online.finish(timeTrial && current.finish !== null ? race.submission() : null, course, current.finish);
   el("share-challenge").hidden = !timeTrial || current.finish === null;
   const previous = el("previous-gap");

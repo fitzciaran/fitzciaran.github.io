@@ -20,6 +20,11 @@ function routeCard(track, active) {
 }
 
 
+const wins = [
+  "Breakfast is on me!", "One more bow for the crowd.", "Still got a few laps in her.",
+  "I’m writing the next manual!", "New benchmark saved.", "First class. As promised.",
+];
+
 const places = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 
 export function createCup(el, preferences, begin, exit) {
@@ -256,6 +261,20 @@ export function createCup(el, preferences, begin, exit) {
     el("finish-comparison").textContent = "+" + (nextScores[pilot] - scores[pilot]) + " points · " +
       places[order.indexOf(pilot)] + " in cup";
     el("finish-comparison").dataset.record = place === 0;
+    const report = el("flag-report");
+    report.hidden = race.result.finish == null;
+    if (!report.hidden) {
+      const ahead = race.order[place - 1];
+      const delta = ahead ? Math.floor(race.result.finish*1000) - Math.floor(ahead.finish*1000) : 0;
+      const gained = race.finalLapPlace - (place + 1);
+      const highlight = ahead && delta <= 500
+        ? "Photo finish · " + (delta / 1000).toFixed(3) + " s behind " + ahead.name
+        : gained > 0 ? "Final lap · " + places[race.finalLapPlace - 1] + " → " + places[place]
+        : ahead ? (delta / 1000).toFixed(3) + " s behind " + ahead.name
+        : names[pilot] + " · “" + wins[pilot] + "”";
+      report.textContent = highlight;
+      if (place === 0) el("finish-line").textContent = names[pilot] + " · “" + wins[pilot] + "”";
+    }
     el("arcade-next").hidden = !!single;
     if (single) return;
     el("arcade-next").textContent = round === cup.courses.length - 1 ? "Final standings" : "Next · " + cup.courses[round + 1].name;

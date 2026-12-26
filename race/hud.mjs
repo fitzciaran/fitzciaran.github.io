@@ -428,8 +428,11 @@ export function createRaceHud(document) {
     el("position-data").dataset.leading = position === 1 && player.eliminatedAt === null;
     if (!raceEnded(player)) return;
     el("standings-title").textContent = arcade ? "Order at the flag" : "Standings";
-    const entries = standings.map(racer => racer.name + (arcade && racer === player ? " (You)" : "") + " · " +
-      (racer.eliminatedAt !== null ? "Knocked out" : racer.finish === null ? arcade ? "Lap " + (racer.laps + 1) : "Racing" : displayTime(racer.finish)));
+    const entries = standings.map(racer => ({
+      name: racer.name + (arcade && racer === player ? " (You)" : ""),
+      score: racer.eliminatedAt !== null ? "Knocked out" : racer.finish !== null ? displayTime(racer.finish) :
+        arcade ? "Lap " + (racer.laps + 1) : "Racing",
+    }));
     const signature = JSON.stringify(entries);
     if (signature === previousStandings) return;
     previousStandings = signature;
@@ -438,7 +441,16 @@ export function createRaceHud(document) {
       const racer = standings[index];
       item.classList.toggle("local-finish", racer === player);
       item.style.setProperty("--team", pilots[racer.pilot]?.color ?? "#c4d4e5");
-      item.textContent = entry;
+      if (arcade) {
+        const face = document.createElement("canvas");
+        face.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = entry.name;
+        const timing = document.createElement("span");
+        timing.textContent = entry.score;
+        item.append(face,label,timing);
+        drawPortrait(face,racer.pilot,null,racer.eliminatedAt != null ? "wreck" : index === 0 ? "pose" : "idle");
+      } else item.textContent = entry.name + " · " + entry.score;
       return item;
     }));
   }

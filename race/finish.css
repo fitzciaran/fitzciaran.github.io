@@ -171,3 +171,33 @@
   #standings-section { max-height: 31dvh; width: min(96%, 22rem); text-align: left; }
   #standings li { padding-block: .1rem; line-height: 1.15; font-size: .88rem; }
 }
+
+/* The order freezes at the player's flag. Unfinished pilots show their lap. */
+#standings:has(canvas) {
+  counter-reset: place; list-style: none; padding: 0;
+  display: grid; gap: clamp(2px,.55dvh,6px);
+}
+#standings li:has(canvas) {
+  counter-increment: place; display: grid; align-items: center;
+  grid-template-columns: 1.3rem auto minmax(6rem,1fr) auto; gap: .55rem;
+  padding: 0 .6rem 0 .35rem; margin: 0;
+  border-left: 4px solid var(--team); background: #0c1937ed;
+}
+#standings li:has(canvas)::before { content: counter(place); color: var(--team); font-weight: 900; text-align: center; }
+#standings .local-finish:has(canvas) { background: #344449; }
+#standings canvas { width: clamp(2rem,7.2dvh,4.6rem); height: auto; }
+#standings li:has(canvas) span:last-child { font: 700 .88em ui-monospace, monospace; }
+#finish-summary #flag-report { color: #b7d9ee; font-size: clamp(.85rem,1.3vw,1.25rem); }
+@media (max-height: 540px), (max-width: 730px) and (orientation: portrait) {
+  #standings canvas { width: clamp(1.45rem,4.4dvh,2.25rem); }
+  #standings li:has(canvas) { font-size: .82rem; gap: .3rem; grid-template-columns: 1rem auto minmax(5rem,1fr) auto; }
+  #standings:has(canvas) { gap: 2px; margin-top: .25rem; }
+  #standings-section h3 { font-size: .86rem; }
+  #finish-summary #flag-report { font-size: .8rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #standings li:has(canvas) { animation: flag-row .24s ease-out both; }
+  #standings li:nth-child(n+3) { animation-delay: .06s; }
+  #standings li:nth-child(n+5) { animation-delay: .12s; }
+  @keyframes flag-row { from { opacity: 0; transform: translateX(10px); } }
+}

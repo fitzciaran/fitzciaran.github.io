@@ -1,3 +1,4 @@
+import { LAP_COUNT } from "./timing.mjs";
 import { angleDelta, clamp, createRacer, raceEnded, resolveShipContact, STEP, updateRacer } from "./circuit.mjs";
 import { polarityZoneAt } from "./mission-physics.mjs";
 import { raceCountdown, raceOrder } from "./session.mjs";
@@ -95,7 +96,7 @@ export function createArcadeRace({ start, course, pilot, names, difficulty, cup,
   const opponents = field.map(ship => field.filter(other => ship !== other));
   let tick = 0;
   let pausedAt = null;
-  let order;
+  let order, finalLapPlace;
   function advance(now, dt, read) {
     const clock = ((pausedAt ?? now) - start) / 1000;
     const target = Math.min(tick + 8, Math.floor(clock / STEP));
@@ -108,6 +109,9 @@ export function createArcadeRace({ start, course, pilot, names, difficulty, cup,
       }
       for (let i = 0; i < field.length; i++) {
         for (let j = i + 1; j < field.length; j++) resolveShipContact(field[i], field[j], elapsed);
+      }
+      if (finalLapPlace === undefined && player.laps === LAP_COUNT - 1) {
+        finalLapPlace = raceOrder(player, rivals).indexOf(player) + 1;
       }
       if (raceEnded(player)) {
         // Score the field as it stands at the player's finish, with no waiting.
@@ -129,6 +133,7 @@ export function createArcadeRace({ start, course, pilot, names, difficulty, cup,
     },
     get result() { return order ? player : null; },
     get order() { return order; },
+    get finalLapPlace() { return finalLapPlace; },
   };
 }
 

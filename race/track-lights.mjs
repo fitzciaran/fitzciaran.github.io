@@ -115,3 +115,36 @@ export function paintWake(ctx, samples, time, color) {
   }
   ctx.restore();
 }
+
+// Fly a pair of cloth flags outside the shoulder on the last lap.
+export function finishFlags(ctx, gate, radius, time) {
+  ctx.save();
+  ctx.translate(gate.x, gate.y);
+  ctx.rotate(gate.angle);
+  for (const side of [-1,1]) {
+    ctx.save();
+    ctx.scale(1, side);
+    ctx.translate(0,radius+24);
+    ctx.fillStyle="#091026";
+    ctx.fillRect(-6,-6,12,78);
+    ctx.fillStyle="#ffdd70";
+    ctx.fillRect(-3,-4,6,74);
+    const wave = x => Math.sin(x*.095-time*5+side) * Math.min(7,x*.2);
+    for(let i=0;i<8;i++) {
+      const x=i*9+3;
+      const a=wave(x), b=wave(x+9);
+      for(let j=0;j<5;j++) {
+        const y=j*9+20;
+        ctx.fillStyle=(i+j)%2?"#0c1731":"#fff7d9";
+        ctx.beginPath();
+        ctx.moveTo(x,y+a);
+        ctx.lineTo(x+9.5,y+b);
+        ctx.lineTo(x+9.5,y+9.5+b);
+        ctx.lineTo(x,y+9.5+a);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}

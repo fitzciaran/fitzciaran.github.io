@@ -1,4 +1,5 @@
-import { lightTrack, sampleWake, paintWake } from "./track-lights.mjs";
+import { LAP_COUNT } from "./timing.mjs";
+import { finishFlags, lightTrack, sampleWake, paintWake } from "./track-lights.mjs";
 import { makeBackdrop } from "./districts.mjs";
 import { auroraBackdrop } from "./aurora.mjs";
 import { stormBackdrop } from "./storm.mjs";
@@ -331,6 +332,12 @@ export function createRenderer(canvas, minimap) {
     }
 
     if (!reduceMotion.matches) lightTrack(ctx, track, racer, elapsed, left, top, right, bottom);
+    if (!track.open && racer?.laps >= LAP_COUNT - 1) {
+      const gate = track.gates[0];
+      if (gate.x >= left-240 && gate.x <= right+240 && gate.y >= top-240 && gate.y <= bottom+240) {
+        finishFlags(ctx, gate, track.radius, reduceMotion.matches ? 0 : elapsed);
+      }
+    }
     const gateHalfWidth = track.radius + TRACK_SHOULDER;
     for (let index = 0; index < track.gates.length; index++) {
       const gate = track.gates[index];

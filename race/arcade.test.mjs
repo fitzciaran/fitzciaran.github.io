@@ -43,6 +43,7 @@ test("the flag freezes the order and announces the result once", () => {
   assert.ok(frame.justEnded);
   assert.ok(player.finish > 0);
   assert.equal(race.order.length, 6);
+  assert.ok(race.finalLapPlace >= 1 && race.finalLapPlace <= 6);
   const next = race.advance(101000, .1, idle);
   assert.equal(next.justEnded, false);
   assert.equal(next.elapsed, frame.elapsed);
