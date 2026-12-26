@@ -1,3 +1,6 @@
+import { baseCups } from "./arcade.mjs";
+import { pilotStats } from "./pilots.mjs";
+
 // Store each discovery independently so two open tabs can't undo each other.
 export function createCollection(preferences) {
   const session = new Set();
@@ -10,5 +13,9 @@ export function createCollection(preferences) {
     preferences(id, "1");
     return true;
   }
-  return { seen, unlock };
+  function completed() {
+    return baseCups.filter(c => pilotStats.some((_, i) => seen(c.id, i))).length;
+  }
+  const available = cup => !cup.requires || completed() >= cup.requires;
+  return { seen, unlock, completed, available };
 }

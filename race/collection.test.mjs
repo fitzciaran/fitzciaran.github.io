@@ -20,3 +20,20 @@ test("discovery works for the current session when persistence is unavailable", 
   book.unlock("paradox", 3);
   assert.ok(book.seen("paradox", 3));
 });
+
+test("bonus cups require distinct original cups and ignore repeats and bonus discoveries", async () => {
+  const { cups } = await import("./arcade.mjs");
+  const book = createCollection(() => undefined);
+  const [relay, aurora] = cups.slice(4);
+  assert.ok(cups.slice(0,4).every(book.available));
+  assert.ok(!book.available(relay));
+  book.unlock("beacon", 0);
+  book.unlock("beacon", 5);
+  book.unlock("relay", 3);
+  assert.equal(book.completed(), 1);
+  assert.ok(book.available(relay));
+  book.unlock("apex", 4);
+  assert.ok(!book.available(aurora));
+  book.unlock("paradox", 2);
+  assert.ok(book.available(aurora));
+});

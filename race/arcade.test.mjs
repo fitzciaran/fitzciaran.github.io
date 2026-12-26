@@ -1,7 +1,7 @@
 import { stories } from "./stories.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createArcadeRace, cups, cupTracks, scoreRound } from "./arcade.mjs";
+import { baseCups, createArcadeRace, cups, roundMultiplier, cupTracks, scoreRound } from "./arcade.mjs";
 import { tracks } from "./tracks.mjs";
 
 const names = ["Nova", "Ember", "Moss", "Violet", "Pip", "Sable"];
@@ -56,8 +56,8 @@ test("a retry can replace a result without banking it twice and knockouts earn z
   assert.deepEqual(scores, [2, 4, 6, 9]);
 });
 
-test("each arcade circuit appears in exactly one four-round cup", () => {
-  const ids = cups.flatMap(cup => {
+test("each arcade circuit appears in exactly one original cup", () => {
+  const ids = baseCups.flatMap(cup => {
     assert.equal(cup.courses.length, 4);
     return cup.courses.map(course => course.id);
   });
@@ -78,4 +78,18 @@ test("each exhibition runs a full scene with the speaking pilot on track and no 
       assert.equal(race.result, null);
     }
   }
+});
+
+test("Relay charges the whole field and Aurora doubles only finale points", () => {
+  const [relay, aurora] = cups.slice(4);
+  const race = createArcadeRace({ start: 0, course: relay.courses[0], cup: relay, names, pilot: 4, difficulty: 1 });
+  const { player, rivals } = race.advance(0,0,idle);
+  for (const ship of [player,...rivals]) {
+    assert.equal(ship.energy, 1);
+    assert.equal(ship.hazardsEnabled, false);
+  }
+  assert.equal(roundMultiplier(relay, 3), 1);
+  assert.equal(roundMultiplier(aurora, 2), 1);
+  const field = [player,...rivals];
+  assert.deepEqual(scoreRound(names.map(() => 0), field, roundMultiplier(aurora, 3)), [8,4,2,0,18,12]);
 });

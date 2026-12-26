@@ -1,5 +1,5 @@
 import { stories } from "./stories.mjs";
-import { createArcadeRace, cups } from "./arcade.mjs";
+import { createArcadeRace, baseCups } from "./arcade.mjs";
 import { pilots, drawPortrait } from "./portraits.mjs";
 import { hullNames } from "./hulls.mjs";
 
@@ -13,7 +13,7 @@ export function createAttract(el, renderer, selectedTrack, reduced) {
   let idleSince = performance.now();
   let sceneStart, session, previousFocus, pilot;
   // Lead with the newest cup, then play each story in chapter order.
-  const reel = [...cups].reverse().flatMap(cup =>
+  const reel = [...baseCups].reverse().flatMap(cup =>
     cup.courses.map((course, round) => ({ cup, course, episode: stories[cup.id][round] })));
   let index = 0;
   let suppressClick = false;

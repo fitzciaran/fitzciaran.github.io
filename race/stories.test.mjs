@@ -7,8 +7,8 @@ for (const cup of cups) {
   test(cup.name + " rivals react to both finishing orders", () => {
     for (const [round] of cup.courses.entries()) {
       const [, speaker] = stories[cup.id][round];
-      const [rival, first] = rivalReply(cup.id, round, [0, 1, 2, 3]);
-      const [, second] = rivalReply(cup.id, round, [3, 2, 1, 0]);
+      const [rival, first] = rivalReply(cup.id, round, [0, 1, 2, 3, 4, 5]);
+      const [, second] = rivalReply(cup.id, round, [5, 4, 3, 2, 1, 0]);
       assert.notEqual(speaker, rival);
       assert.ok(first && second);
       assert.equal(first === second, round === 0);

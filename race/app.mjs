@@ -413,8 +413,9 @@ function startRace(session, trial) {
   hud.start(Boolean(race.id), Boolean(trial?.ghost), race.course, Boolean(setRun && race.course.open), race.arcade);
   if (race.arcade) {
     el("race-guide").hidden = false;
-    el("race-guide").textContent = matchMedia("(pointer: coarse)").matches
-      ? "Drag to steer · Collect diamonds for hazards" : "W thrust · A/D steer · Space boost · X hazard";
+    el("hazard").hidden = race.cup?.id === "relay";
+    el("race-guide").textContent = race.cup?.rule ?? (matchMedia("(pointer: coarse)").matches
+      ? "Drag to steer · Collect diamonds for hazards" : "W thrust · A/D steer · Space boost · X hazard");
   }
   audio.beginRace();
   document.body.classList.add("playing");

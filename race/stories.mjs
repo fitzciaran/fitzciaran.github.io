@@ -1,5 +1,17 @@
 // Chapter title, speaker and radio dialogue, in race order.
 export const stories = {
+  relay: [
+    ["Emergency postage", 4, "Storm took the relay down. One battery left. Sable, it says FRAGILE. That includes the courier."],
+    ["Crane game", 5, "Dispatch wants a signature by midnight. Pip, can you sign for a city if the city’s underwater?"],
+    ["Open circuit", 3, "The storm ate the bridge! Pip, if I jump that gap, can you catch the battery?"],
+    ["Last mile", 4, "The mast needs two contacts. I can make the jump. Sable, I need your ship on the other terminal."],
+  ],
+  aurora: [
+    ["Follow that fox", 5, "Mum drew that fox on every parcel she sent from Gate Nine. Now it’s running across the sky."],
+    ["Hot mic", 1, "The dishes picked up a lullaby between stations. Sable, that fox is singing your name."],
+    ["Borrowed seconds", 0, "One lap before the clock breaks. I’ll race the second hand. Pip, stall the minute hand."],
+    ["Night delivery", 5, "The fox went through the gate. If I miss the return window, Pip, deliver the letters for me."],
+  ],
   beacon: [
     ["Blackout", 2, "The beacon’s dead. Four circuits, four coils. Race hard enough and the city gets its lights back."],
     ["Live wire", 0, "One coil down! Hey Ember, see those orange diamonds? I left a little something in your racing line."],
@@ -30,6 +42,18 @@ export const stories = {
 // Respond to the last race, even when the points leader is someone else.
 // Each pair of lines is ordered by whether the respondent beat the speaker.
 const replies = {
+  relay: [
+    [5, "I’ve never dropped a package. Just a few clients."],
+    [4, "I beat you here. Already signed. In waterproof ink.", "I was right behind you. Please take your paw off the scanner."],
+    [4, "I’m ahead. Throw it to me on three. Wait, which three?", "You’re faster. Catch me instead!"],
+    [5, "I’ve been waiting for you with the engine running. Hit it!", "I owe you an antenna. Will a lightning rod do?"],
+  ],
+  aurora: [
+    [4, "Tracking paw prints at orbital velocity. Finally, a sensible job."],
+    [5, "I caught the first verse before you. She remembers me.", "You beat me to the signal. Please tell me you hit record."],
+    [4, "I’m a minute ahead of you. Literally. This is alarming.", "I can’t catch you, but I can pull the fuse."],
+    [4, "I got here first. Your letters are already on board.", "You beat me again. You still owe me the return trip."],
+  ],
   beacon: [
     [3, "If I light the first coil, Moss, you sign my flight licence. In ink this time."],
     [1, "I already passed you, darling. Try leaving it in front of me.", "Enjoy the lead, Nova. The second verse is mine."],
@@ -65,6 +89,34 @@ export function rivalReply(cup, round, lastFinish) {
 // Indexed by champion, in pilot order. The reply belongs to a rival even
 // when both characters are CPU pilots.
 export const endings = {
+  relay: [
+    ["A bright idea", "I ran the victory lap backwards. The motor spun up enough charge to light the whole quay.", 4,
+      "Congratulations. You’ve invented a very expensive bicycle."],
+    ["Live from the mast", "First broadcast in six hours. I read the ferry names until every last boat answered.", 2,
+      "Even the captains who hate your records sang along."],
+    ["Safe harbour", "I sent the beacon code I learned as a cadet. Every tug in the bay formed a chain of lights.", 5,
+      "I followed them all the way home. No map, no meter."],
+    ["Patch notes", "I spliced the relay into the arcade network. Every time someone hits Start, a streetlamp comes on.", 0,
+      "Give me a roll of credits. I’m lighting the boulevard."],
+    ["Circuit complete", "Sable grounded the mast with my old antenna. Now every radio in town can hear my thoughts.", 5,
+      "All three stations are asking for a replacement antenna. I get it, Pip."],
+    ["Signed for", "The whole town signed my receipt. It’s long enough to wrap around the tower twice.", 4,
+      "I framed the last signature. It’s your mother’s callsign."],
+  ],
+  aurora: [
+    ["Northern line", "I chased the fox until my tank ran dry. It doubled back and towed me home by starlight.", 5,
+      "You finally lost a race and won a friend."],
+    ["Goodnight, Gate Nine", "I broadcast the lullaby. Six thousand lanterns went up, one for each family listening.", 5,
+      "Mum added a verse. This time I know how it ends."],
+    ["The old route", "The fox traced the convoy route we lost in the war. I’ve marked it open for civilian traffic.", 3,
+      "First flight leaves at dawn. You’re my passenger this time."],
+    ["Save point", "I mapped the fox into the navigation chip. Any lost pilot can call it up with two taps.", 4,
+      "It fetched my missing socket wrench. Impressive."],
+    ["Home address", "I decoded the fox’s tail. It’s a postmark. Every missing letter just got a forwarding address.", 5,
+      "You sorted thirty years of mail. I’ll need a bigger ship."],
+    ["Dear Sable", "I found Mum’s last letter in the gate. It was blank until the lanterns went up. Now it says ‘Look behind you.’", 4,
+      "Two foxes on radar. One of them is hugging the other."],
+  ],
   beacon: [
     ["A lap for the night shift", "I spent the purse on a midnight circuit. The pit crew get first dibs. Ember, you’re on lights.", 1,
       "Fine. But when the beacon blinked, a second sun blinked back. Is that in your budget?"],
