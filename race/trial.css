@@ -11,7 +11,7 @@
   font: italic 950 clamp(1.7rem,5vw,4.6rem)/1 "Segoe UI",sans-serif;
   text-transform: uppercase; margin: 0; color: #e1ff51;
 }
-#trial-pair, #trial-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.4vw; transform: skewX(-3deg); }
+#trial-pair, #trial-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.4vw; }
 #trial-grid { grid-template-columns: repeat(4,1fr); }
 #trial :is(#trial-pair,#trial-grid) button {
   --tint: #70ebff;
@@ -43,7 +43,7 @@
   #trial #trial-pair button { display: grid; grid-template-columns: 41% 1fr; justify-items: start; text-align: left; }
   #trial-pair :is(svg,canvas) { grid-row: 1 / 4; width: 100%; height: 15dvh; }
   #trial-pair svg { padding: .7rem; }
-  #trial-grid { grid-template-columns: repeat(2,1fr); gap: .75rem; transform: skewX(-1deg); }
+  #trial-grid { grid-template-columns: repeat(2,1fr); gap: .75rem; }
   #trial #trial-grid button { gap: .5dvh; padding-block: 1dvh; }
   #trial-grid :is(svg,canvas) { height: 11dvh; }
   #trial-actions { flex-wrap: wrap; gap: 1rem; }
@@ -62,4 +62,58 @@
 @media (max-height: 640px) and (orientation: portrait) {
   #trial-grid :is(svg,canvas) { height: 8dvh; }
   #trial-grid { gap: .45rem; }
+}
+
+/* Keep the header and card edges aligned even with 24 unlocked circuits. */
+#trial-pair { transform: skewX(-3deg); }
+#trial-back { white-space: nowrap; }
+#trial #trial-grid button { transform: skewX(-3deg); scroll-margin-top: 6rem; }
+#trial :is(#trial-course,#trial-grid button:has(.cup-art)) {
+  position: relative; isolation: isolate; overflow: hidden;
+  --tint: color-mix(in srgb,var(--edge) 40%,#d1faff);
+}
+#trial .cup-art {
+  position: absolute; z-index: -2; inset: 0 0 auto; width: 100%; aspect-ratio: 16/9;
+  border: none; opacity: .9;
+}
+#trial .cup-art::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(transparent 8%,#091125a8 50%,#091125 100%);
+}
+#trial .cup-art + small {
+  align-self: flex-start; font-style: italic; text-transform: uppercase; font-weight: 900;
+  background: #070d21e6; padding: .18rem .48rem; margin-left: .3rem;
+}
+#trial svg path { fill: #f3ff70; stroke: #081125; stroke-width: .25; }
+#trial svg { filter: drop-shadow(0 2px 3px #000) drop-shadow(0 0 3px #030e26); }
+#trial polygon { fill: #05152a70; }
+#trial-grid svg { height: clamp(5rem,15dvh,9rem); }
+#trial #trial-grid button[aria-pressed=true] { box-shadow: inset 0 -4px var(--tint); }
+#trial-filter { margin-left: auto; border: 1px solid #718cae; background: #101e38; color: white; padding: .55rem; font-weight: 700; }
+.trial-wrap:has(#trial-grid:not([hidden])) header {
+  position: sticky; top: 0; z-index: 1; background: #060e20f5; padding: .5rem; box-shadow: 0 5px 16px #060e20;
+}
+#trial-targets { display: grid; grid-template-columns: repeat(3,1fr); gap: 1vw; }
+#trial-targets button {
+  display: flex; align-items: center; justify-content: center; gap: .65em; color: #fff;
+  border: 1px solid #53617b; border-radius: 0; min-height: 44px; padding: .4rem;
+  font-variant-numeric: tabular-nums; background: #0c1932; transform: skewX(-3deg);
+}
+#trial-targets [value="gold"] { --medal: #ffda70; }
+#trial-targets [value="silver"] { --medal: #d3e4ff; }
+#trial-targets [value="bronze"] { --medal: #ffab83; }
+#trial-targets span { font-style: italic; font-weight: 900; color: var(--medal); text-transform: uppercase; }
+#trial-targets button:is(:hover,[aria-pressed=true]) { border-color: var(--medal); background: #21314c; box-shadow: inset 0 -3px var(--medal); }
+@media (max-width: 680px) {
+  #trial .cup-art + small { font-size: .73rem; margin: 0; }
+  #trial #trial-course .cup-art { width: 50%; height: 100%; mask-image: linear-gradient(90deg,black,transparent); }
+  #trial-back { padding-inline: .5rem; }
+  #trial-filter { font-size: .82rem; max-width: 35vw; padding: .4rem .1rem; }
+  #trial:has(#trial-filter:not([hidden])) h2 { font-size: clamp(.85rem,4vw,1.15rem); }
+  #trial-targets button { flex-direction: column; font-size: .83rem; gap: .1rem; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #trial-targets button { font-size: .8rem; min-height: 36px; }
+  #trial #trial-pair button { padding-block: .2rem; }
+  #trial #trial-pair :is(canvas,svg) { height: 23dvh; }
 }

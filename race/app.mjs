@@ -829,7 +829,7 @@ const trialMenu = createTrialMenu(el, audio, {
     showTrackMenu();
   },
   choosePilot: selectPilot,
-  best: course => displayTime(records.read(course.id).finish),
+  best: course => records.read(course.id).finish,
   ghosts: course => showGhostMenu(course, el("trial-ghost")),
   start: () => startTimeTrial(),
 });

@@ -14,13 +14,17 @@
 #comic-scene, .transmission { border: 5px solid white; box-shadow: 5px 5px #020415; overflow: hidden; }
 #comic-scene {
   display: flex; align-items: flex-start;
-  background: url(../images/beacon-cup.webp) left top / 201% 201% no-repeat;
   aspect-ratio: 16/9;
 }
-#comic-scene[data-panel="1"] { background-position: right top; }
-#comic-scene[data-panel="2"] { background-position: left bottom; }
-#comic-scene[data-panel="3"],
-#comic-scene[data-panel="4"] { background-position: right bottom; }
+:is(#comic-scene,.cup-art) {
+  background-image: url(../images/beacon-cup.webp);
+  background-size: 201% 201%;
+  background-repeat: no-repeat;
+}
+:is(#comic-scene,.cup-art)[data-panel="1"] { background-position: right top; }
+:is(#comic-scene,.cup-art)[data-panel="2"] { background-position: left bottom; }
+:is(#comic-scene,.cup-art)[data-panel="3"],
+:is(#comic-scene,.cup-art)[data-panel="4"] { background-position: right bottom; }
 #chapter { background: #ffe556; color: #0a1626; padding: .4rem .8rem; font-weight: 900; text-transform: uppercase; font-style: italic; }
 .transmission { display: flex; flex-direction: column; background: #fff; }
 #comic-pilot { width: 100%; flex: 1; min-height: 0; height: 0; object-fit: contain; background: #0a161c; }
@@ -97,16 +101,16 @@
   padding-bottom: clamp(54px, 7.5vh, 85px);
   background-color: #060c22;
 }
-#comic-scene[data-story="horizon"] { background-image: url(../images/horizon-cup.webp); }
-#comic-scene[data-story="apex"] { background-image: url(../images/apex-cup.webp); }
-#comic-scene[data-story="paradox"] { background-image: url(../images/paradox-cup.webp); }
-#comic-scene[data-story="beacon"][data-panel="3"],
+:is(#comic-scene,.cup-art)[data-story="horizon"] { background-image: url(../images/horizon-cup.webp); }
+:is(#comic-scene,.cup-art)[data-story="apex"] { background-image: url(../images/apex-cup.webp); }
+:is(#comic-scene,.cup-art)[data-story="paradox"] { background-image: url(../images/paradox-cup.webp); }
+:is(#comic-scene,.cup-art)[data-story="beacon"][data-panel="3"],
 #comic-scene:not([data-story="beacon"])[data-panel="4"] { background-image: url(../images/finals-cup.webp); }
-#comic-scene[data-story="beacon"][data-panel="3"] { background-position: left top; }
-#comic-scene[data-story="horizon"][data-panel="4"] { background-position: right top; }
-#comic-scene[data-story="apex"][data-panel="4"] { background-position: left bottom; }
+:is(#comic-scene,.cup-art)[data-story="beacon"][data-panel="3"] { background-position: left top; }
+:is(#comic-scene,.cup-art)[data-story="horizon"][data-panel="4"] { background-position: right top; }
+:is(#comic-scene,.cup-art)[data-story="apex"][data-panel="4"] { background-position: left bottom; }
 .bubble strong { color: #080e21; }
-#comic-scene[data-panel="4"] #chapter { background: #dfff59; }
+:is(#comic-scene,.cup-art)[data-panel="4"] #chapter { background: #dfff59; }
 @media (prefers-reduced-motion: no-preference) {
   #arcade[open] .bubble { animation: comic-in .32s ease-out; }
 }
@@ -158,12 +162,12 @@
 }
 
 #bonus-progress { font-size: clamp(.78rem, 1.15vw, 1rem); color: #a8e8ed; font-weight: 650; }
-#comic-scene.bonus { background-size: 203% 307%; }
-#comic-scene.bonus[data-story="relay"] { background-image: url(../images/relay-cup.webp); }
-#comic-scene.bonus[data-story="aurora"] { background-image: url(../images/aurora-cup.webp); }
-#comic-scene.bonus[data-panel="2"] { background-position: left center; }
-#comic-scene.bonus[data-panel="3"] { background-position: right center; }
-#comic-scene.bonus[data-panel="4"] { background-position: left bottom; }
+:is(#comic-scene,.cup-art).bonus { background-size: 203% 307%; }
+:is(#comic-scene,.cup-art).bonus[data-story="relay"] { background-image: url(../images/relay-cup.webp); }
+:is(#comic-scene,.cup-art).bonus[data-story="aurora"] { background-image: url(../images/aurora-cup.webp); }
+:is(#comic-scene,.cup-art).bonus[data-panel="2"] { background-position: left center; }
+:is(#comic-scene,.cup-art).bonus[data-panel="3"] { background-position: right center; }
+:is(#comic-scene,.cup-art).bonus[data-panel="4"] { background-position: left bottom; }
 #cup-scores { flex-wrap: wrap; }
 @media (max-width: 550px) {
   #cup-scores { column-gap: .3rem; row-gap: .3rem; font-size: .85rem; }

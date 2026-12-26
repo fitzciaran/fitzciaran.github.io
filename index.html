@@ -59,9 +59,12 @@
   </section>
   <dialog id="trial" aria-labelledby="trial-heading">
     <div class="trial-wrap">
-      <header><h2 id="trial-heading">Time trial</h2><button id="trial-back" type="button">‹ Main menu</button></header>
+      <header><h2 id="trial-heading">Time trial</h2>
+        <select id="trial-filter" aria-label="Filter tracks by cup" hidden></select>
+        <button id="trial-back" type="button">‹ Main menu</button></header>
       <div id="trial-pair">
         <button id="trial-course" type="button">
+          <span class="cup-art" aria-hidden="true"></span>
           <small id="trial-number"></small>
           <svg aria-hidden="true"><polygon/></svg>
           <strong id="trial-name"></strong>
@@ -74,6 +77,7 @@
           <span>Change pilot ›</span>
         </button>
       </div>
+      <div id="trial-targets" role="group" aria-label="Choose a medal ghost"></div>
       <footer id="trial-actions">
         <div>Personal best<strong id="trial-best"></strong></div>
         <label>Ghost<select id="trial-ghost"></select></label>
