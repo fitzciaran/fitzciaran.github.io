@@ -79,7 +79,9 @@ Open **Mission board** for four point-to-point Flight missions and the separate 
 
 Open **How to boost** in the garage or Controls for a quick comparison of your pilot’s three speed limits. Hold Boost and release the accelerator to reach the highest limit. On touch, keep holding Boost and lift or centre your steering finger. **Try Drag Test** opens the practice sprint.
 
-The title menu supports arrow keys and Enter, touch, and fullscreen where available. In **Garage**, hover over a pilot or use the left and right arrows to preview their animation and musical part. Click, tap or press Enter to select. Nova brings brass, Ember a vibrato lead, Moss percussion and Violet glass mallets. Reduced motion keeps the poses still.
+Navigate menus with the arrow keys, WASD, D-pad or left stick. Use left/right to adjust lists and sliders. Tab and Shift+Tab or the shoulder buttons cycle through controls. Enter, Space or A selects. Esc or B goes back. Press A in a text field for an on-screen keyboard. Start pauses or resumes a pausable race. Controller support covers menus only. Driving uses the controls above.
+
+The title menu supports touch and fullscreen where available. In **Garage**, hover over a pilot or use the left and right arrows to preview their animation and musical part. Click, tap or press Enter to select. Nova brings brass, Ember a vibrato lead, Moss percussion and Violet glass mallets. Reduced motion keeps the poses still.
 
 Each pilot has a distinctive selection sound and on-screen quips for selection, records, retries and knockouts. The original theme gains an extra melody on the last lap and a quieter arrangement on the results screen.
 

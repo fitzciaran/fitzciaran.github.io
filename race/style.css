@@ -1157,3 +1157,23 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
 @media (max-width: 600px) and (orientation: landscape) {
   #race-radio { left: 135px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 345px); }
 }
+
+/* Keep focus distinct from selected pilots, medal targets and other saved choices. */
+body.menu-focus :is(button, input, select, summary, a[href], [tabindex="0"]):focus,
+body.menu-focus .track-title:focus-within {
+  outline: 3px solid #e1ff51 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #071022, 0 0 0 6px #071022;
+  scroll-margin: 8px;
+}
+.text-entry > output {
+  display: block;
+  background: #070e20;
+  padding: .8rem;
+  margin-bottom: 1rem;
+  white-space: pre;
+}
+.text-entry > div { display: grid; grid-template-columns: repeat(9, 1fr); gap: .45rem; }
+.text-entry button { padding: .25rem 0; min-width: 0; }
+.text-entry button:nth-child(n+37) { grid-column: span 2; }
+.text-entry button:last-child { grid-column: -4 / -1; color: var(--accent); }

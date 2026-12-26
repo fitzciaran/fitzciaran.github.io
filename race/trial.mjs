@@ -177,37 +177,6 @@ export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choos
   el("trial-course").onclick = () => browse(false);
   el("trial-driver").onclick = () => browse(true);
   go.onclick = () => { close(); start(); };
-  panel.onkeydown = event => {
-    if (event.code === "Escape") {
-      event.preventDefault();
-      if (!event.repeat) back.click();
-      return;
-    }
-    if (event.code === "Enter" && event.repeat) event.preventDefault();
-    if (!event.code.startsWith("Arrow") || event.target === filter) return;
-    if (grid.hidden && pair.contains(event.target) && event.code === "ArrowDown") {
-      event.preventDefault();
-      targets.children[event.target === pair.firstElementChild ? 0 : 2].focus();
-      return;
-    }
-    if (targets.contains(event.target)) {
-      event.preventDefault();
-      if (event.code === "ArrowDown") go.focus();
-      else if (event.code === "ArrowUp") pair.firstElementChild.focus();
-      else {
-        const step = event.code === "ArrowRight" ? 1 : -1;
-        targets.children[([...targets.children].indexOf(event.target) + step + 3) % 3].focus();
-      }
-      return;
-    }
-    if (event.target.tagName === "SELECT" && ["ArrowUp", "ArrowDown"].includes(event.code)) return;
-    event.preventDefault();
-    const buttons = grid.hidden ? [...pair.children, el("trial-ghost"), go] : [...grid.children];
-    const index = buttons.indexOf(event.target);
-    const columns = grid.hidden ? 2 : getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: columns, ArrowUp: -columns }[event.code];
-    buttons[(Math.max(0, index) + delta + buttons.length) % buttons.length].focus();
-  };
 
   return {
     open(track, index) {

@@ -170,13 +170,19 @@ export function createOnlineBoards(el, preferences, raceRival, raceCourse, avail
         option.onclick = () => chase(track, row.player);
         list.append(option);
       }
+      panel.oncancel = event => {
+        event.preventDefault();
+        play.click();
+      };
+      list.firstElementChild?.focus();
       play.textContent = "Back to overall";
-      play.onclick = () => load();
+      play.onclick = () => { picker.focus(); load(); };
     };
     list.append(button);
   }
 
   async function load() {
+    panel.oncancel = null;
     const id = ++requestId;
     const course = getTrack(picker.value);
     status.textContent = "Loading standings…";

@@ -74,12 +74,12 @@
   background: #6a90a9;
   clip-path: polygon(4% 0,5% 0,1% 100%,0 100%);
 }
-#launch-options button.active, #launch-options button:focus-visible {
+#title-screen:not(:has(.title-tools :focus)) #launch-options button.active, #launch-options button:focus-visible {
   background: var(--lime);
   color: #071022;
   transform: translateX(3%);
 }
-#launch-options button.active::before { background: #fff; clip-path: polygon(4% 0,6% 0,2% 100%,0 100%); }
+#title-screen:not(:has(.title-tools :focus)) #launch-options button.active::before { background: #fff; clip-path: polygon(4% 0,6% 0,2% 100%,0 100%); }
 .title-tools {
   display: flex;
   position: absolute;

@@ -34,21 +34,10 @@ export function createTitle(el, audio) {
 
   function show(medals) {
     el("launch-medals").textContent = medals + " medals";
-    select(options[0]);
     el("shell").hidden = true;
     title.hidden = false;
+    if (document.body.classList.contains("menu-focus")) options[index].focus({ preventScroll: true });
   }
 
-  function navigate(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (["ArrowDown", "ArrowUp"].includes(event.code)) {
-      event.preventDefault();
-      const direction = event.code === "ArrowDown" ? 1 : -1;
-      options[(index + direction + options.length) % options.length].focus();
-    } else if (["Enter", "Space"].includes(event.code) && event.target === document.body) {
-      event.preventDefault();
-      if (!event.repeat) options[index].click();
-    }
-  }
-  return { show, navigate, hide: () => { title.hidden = true; }, visible: () => !title.hidden };
+  return { show, hide: () => { title.hidden = true; }, visible: () => !title.hidden };
 }

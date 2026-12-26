@@ -1,3 +1,4 @@
+import { createMenuInput, readGamepads } from "./menu-input.mjs";
 import { hullNames } from "./hulls.mjs";
 import { createAttract } from "./attract.mjs";
 import { createOnlineBoards } from "./online.mjs";
@@ -349,9 +350,11 @@ function showLobby() {
   el("lobby-title").textContent = course.name;
   renderer.setTrack(course);
   el("menu").hidden = true;
+  const entering = el("lobby").hidden;
   el("lobby").hidden = false;
   el("room-display").value = room.code;
   el("start").hidden = room.host !== selfId;
+  if (entering) el(el("start").hidden ? "copy-code" : "start").focus();
   el("lobby-notice").textContent = room.host === selfId
     ? "Invite up to five other pilots." : "Waiting for the host to start.";
   el("roster").replaceChildren(...room.players.map(member => {
@@ -394,6 +397,7 @@ function showMenu(message = "") {
   el("menu-notice").textContent = message;
   document.body.classList.remove("playing");
   showTrackMenu();
+  el("race-now").focus({ preventScroll: true });
 }
 
 function startRace(session, trial) {
@@ -446,7 +450,7 @@ function showMissionBoard() {
     showGhostMenu(course, picker, preview);
     bindGhostMenu(() => course, picker, preview);
   });
-  el("mission-board-title").focus();
+  el("start-flight-set").focus({ preventScroll: true });
 }
 
 function startMission(course, countdownMs = 1800) {
@@ -509,7 +513,7 @@ function showMissionResults() {
   el("mission-next").hidden = !setRun?.hasNext;
   el("mission-retry").hidden = Boolean(setRun && cleared);
   el("mission-results").hidden = false;
-  el("mission-result-title").focus();
+  el("mission-results").querySelector(".actions button:not([hidden])").focus();
   if (setPB || newPB) audio.play("record");
   else if (cleared) audio.play("finish");
 }
@@ -577,7 +581,7 @@ function setAnalysis(open) {
   toggle.textContent = open ? "Back to result" : "Race analysis";
   toggle.setAttribute("aria-expanded", String(open));
   if (open) el("finish-analysis").focus({ preventScroll: true });
-  else el("results-title").focus({ preventScroll: true });
+  else (el("results").querySelector(".finish-actions button:not([hidden]):enabled") ?? toggle).focus({ preventScroll: true });
 }
 
 el("analysis-toggle").onclick = () => setAnalysis(el("finish-analysis").hidden);
@@ -711,10 +715,10 @@ function showResults() {
     tourNext.title = next ? next.course.name + " · " + next.name : "All medals";
   }
   if (race.arcade) cup.finish(race);
+  updateReplay();
   setAnalysis(false);
   if (achievements?.race || achievements?.lap) audio.play("record");
   else if (race.result.finish !== null) audio.play("finish");
-  updateReplay();
 }
 
 async function enterRoom(type, code) {
@@ -788,11 +792,6 @@ for (const [index, button] of pilotButtons.entries()) {
     if (preview === index && index !== pilot && !button.matches(":focus-visible")) endSpotlight();
   });
   button.addEventListener("focus", () => spotlight(index));
-  button.addEventListener("keydown", event => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.code)) return;
-    event.preventDefault();
-    pilotButtons[(index + (event.code === "ArrowRight" ? 1 : -1) + pilotButtons.length) % pilotButtons.length].focus();
-  });
 }
 el("pilot-name").value = preferences("slipstream-name") ?? "";
 el("pilot-name").addEventListener("input", () => preferences("slipstream-name", el("pilot-name").value));
@@ -840,7 +839,6 @@ el("launch-arcade").onclick = () => cup.open(pilot);
 el("launch-garage").onclick = () => {
   fromTitle = false;
   showMenu();
-  el("race-now").focus({ preventScroll: true });
 };
 el("launch-missions").onclick = showMissionBoard;
 el("launch-tour").onclick = startTour;
@@ -926,55 +924,33 @@ el("again").addEventListener("click", () => {
 for (const button of document.querySelectorAll("[data-leave]")) {
   button.addEventListener("click", leaveRace);
 }
-window.addEventListener("keydown", event => {
-  if (cup.visible() || settings.open || shareDialog.open || el("rankings").open || el("online").open) return;
+function menuBack() {
   if (title.visible()) {
-    if (!document.querySelector("dialog[open]")) title.navigate(event);
+    el("launch-options").querySelector(".active").focus();
     return;
   }
-  if (!race && !room && event.code === "Escape" && !event.repeat && !document.querySelector("dialog[open]")) {
-    if (!el("mission-board").hidden) el("mission-back").click();
-    else el("title-back").click();
-    return;
-  }
-  if (!race && !room && !event.repeat && event.code === "Enter" &&
-      event.target === document.body && !el("menu").hidden && !document.querySelector("dialog[open]")) {
-    el("race-now").click();
-    return;
-  }
-  if (pauseMenu.open) {
-    if (event.code === "Escape") {
-      event.preventDefault();
-      if (!event.repeat) resumeTrial();
-    }
-    return;
-  }
+  if (!el("results").hidden && !el("finish-analysis").hidden) setAnalysis(false);
+  else if (race || room) leaveRace();
+  else if (!el("mission-board").hidden) el("mission-back").click();
+  else el("title-back").click();
+}
+
+const pollMenu = createMenuInput(el, menuBack, pauseTrial);
+window.addEventListener("keydown", event => {
+  if (event.defaultPrevented || document.querySelector("dialog[open]")) return;
   if (!el("results").hidden && !event.altKey && !event.ctrlKey && !event.metaKey) {
     const analysis = !el("finish-analysis").hidden;
-    if (event.code === "KeyV" || (analysis && event.code === "Escape")) {
+    if (event.code === "KeyV") {
       event.preventDefault();
       if (!event.repeat) setAnalysis(!analysis);
       return;
     }
-    if (!analysis && event.target === el("results-title") && event.code === "Enter") {
-      event.preventDefault();
-      if (!event.repeat) el(el("arcade-next").hidden ? "again" : "arcade-next").click();
-      return;
-    }
-    if (["ArrowRight", "ArrowLeft"].includes(event.code) && !analysis) {
-      const buttons = [...document.querySelectorAll(".finish-actions button:not([hidden]):enabled")];
-      const index = buttons.indexOf(event.target);
-      const step = event.code === "ArrowRight" ? 1 : -1;
-      buttons[((index < 0 ? 0 : index) + step + buttons.length) % buttons.length].focus();
-      event.preventDefault();
-      return;
-    }
   }
-  if (event.code === "Escape" && (race || room)) {
+  if (event.code === "Escape") {
     if (event.repeat) return;
     event.preventDefault();
     if (race?.pause && !race.result) pauseTrial();
-    else leaveRace();
+    else menuBack();
     return;
   }
   if (!race || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -1027,7 +1003,9 @@ const attract = createAttract(el, renderer, () => selectedTrack, still, cup.avai
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));
   lastFrame = now;
-  if (attract.frame(now, dt, !race && !room && !busy && title.visible())) {
+  const pads = readGamepads();
+  pollMenu(now, pads);
+  if (attract.frame(now, dt, !race && !room && !busy && title.visible(), pads)) {
     requestAnimationFrame(frame);
     return;
   }

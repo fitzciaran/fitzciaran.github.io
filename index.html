@@ -422,7 +422,7 @@
     <select id="rank-picker" aria-label="Overall or circuit standings"></select>
     <p id="rank-summary"></p>
     <p>Overall time adds your best finish on each of the 16 original circuits in this browser. Choose a circuit to race any rival ghost.</p>
-    <ol id="rank-list"></ol>
+    <ol id="rank-list" tabindex="0" aria-label="Standings"></ol>
     <button class="primary" id="rank-play" type="button"></button>
   </dialog>
   <section id="results" aria-labelledby="results-title" hidden>
@@ -469,7 +469,7 @@
           <polygon stroke="var(--metal)" stroke-width="34"></polygon>
           <circle r="49" stroke="#071021" stroke-width="14" fill="#fff"></circle>
         </svg>
-        <section id="standings-section" aria-labelledby="standings-title" hidden>
+        <section id="standings-section" aria-labelledby="standings-title" tabindex="0" hidden>
           <h3 id="standings-title">Standings</h3>
           <ol id="standings" class="roster"></ol>
         </section>
@@ -553,6 +553,8 @@
       <dialog id="controls-card" class="menu-dialog" aria-labelledby="controls-title">
         <form method="dialog"><button aria-label="Close controls">×</button></form>
         <h2 id="controls-title">Controls</h2>
+        <p>Menus · Move with arrows, WASD, the D-pad or left stick. Select with Enter, Space or A. Go back with Esc or B. Start pauses or resumes solo races.</p>
+        <p>Use left/right to change values. Tab or the shoulder buttons cycle through controls. Press A in a text field to type with the controller.</p>
         <dl class="desktop-help">
           <div><dt>Thrust</dt><dd><kbd>W</kbd></dd></div>
           <div><dt>Steer</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd></div>

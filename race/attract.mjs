@@ -74,12 +74,12 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
     drawPortrait(el("demo-face"), pilot, null, "pose");
   }
 
-  function frame(now, dt, onTitle) {
+  function frame(now, dt, onTitle, pads) {
     if (!onTitle || document.hidden || document.querySelector("dialog[open]")) {
       stop();
       return false;
     }
-    if (Array.from(navigator.getGamepads?.() ?? []).some(pad =>
+    if (pads.some(pad =>
       pad?.buttons.some(button => button.pressed) || pad?.axes.some(axis => Math.abs(axis) > .4))) {
       stop();
       return false;
