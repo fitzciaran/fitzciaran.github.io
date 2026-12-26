@@ -69,7 +69,7 @@ export function drawEmber(ctx, t, mood, blink) {
   // Root the rear hair at the crown. The ends lag behind each head turn.
   ctx.save();
   followHead();
-  const drag = Math.sin(beat - .9) * (singing ? .19 : .046);
+  const drag = mood === "boost" ? -.24 + .04 * Math.sin(beat*3) : Math.sin(beat - .9) * (singing ? .19 : .046);
   ctx.transform(1,0,drag,1,-drag * 19,0);
   p("#660b34","M29 117Q5 104 25 76Q34 61 26 42C16 9 69 -8 102 10C145 2 143 44 137 62C132 87 169 73 157 103L139 128H26Z",2);
   p("#d71a3d","M119 18Q145 21 133 65C129 89 162 78 153 102Q148 87 127 93L116 58Z");
@@ -143,6 +143,15 @@ export function drawEmber(ctx, t, mood, blink) {
   ctx.restore();
   microphone(ctx,lift);
   if (singing) {
+    for (const delay of [0,.5]) {
+      const age = (t / 1.4 + delay) % 1;
+      ctx.save();
+      ctx.translate(143+6*Math.sin(beat+delay*6),83-58*age);
+      ctx.rotate(.2);
+      ctx.globalAlpha *= Math.sin(age*Math.PI);
+      p(gold,"M-1 0 V-16 L10 -12 V-7 L2 -11 V3 C0 11 -13 7 -9 1 Q-7 -2 -1 0Z",1.5);
+      ctx.restore();
+    }
     shine(ctx,139,32,1 + wave * .5);
     shine(ctx,17,60,.75 - wave * .5);
     shine(ctx,105,114,.62 + wave * .4);

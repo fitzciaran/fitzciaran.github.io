@@ -241,7 +241,7 @@ export function drawPortraitStatic(canvas, frame) {
   ctx.restore();
 }
 
-export function drawPortrait(canvas, index, time = null, mood = "idle", impactAge = 0) {
+export function drawPortrait(canvas, index, time = null, mood = "idle", impactAge = 0, bank = 0, landing = 0) {
   const ctx = portraitContext(canvas);
   const pilot = pilots[index] ?? pilots[0];
   const active = mood === "boost";
@@ -279,8 +279,8 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
     const shudder = Math.cos(impactAge * 37) * hit * decay;
     const bob = Math.sin(phase * (active ? 12 : 2.7)) * (active ? 1.45 : 1.5);
     const lean = active ? -.085 : hit ? shudder * .022 : Math.sin(phase * 1.3) * .014;
-    ctx.translate(84 + shudder, 70 + bob + (shocked ? 3 * decay : 0));
-    ctx.rotate(lean);
+    ctx.translate(84 + shudder + bank * 4, 70 + bob + landing * 9 + (shocked ? 3 * decay : 0));
+    ctx.rotate(lean + bank * .095);
     ctx.translate(-84, -70);
   }
 
@@ -329,7 +329,8 @@ function drawPilot(ctx, pilot, index, t, mood, blink) {
   const pose = mood === "pose";
   const beat = t * Math.PI / .6;
   const wave = pose ? Math.sin(beat) : 0;
-  const drop = pose && pilot.goggles ? Math.max(0, Math.min(1,(t % 2.4 - .15)*5, (2.12 - t % 2.4)*6)) : 0;
+  const sprint = mood === "boost";
+  const drop = sprint && pilot.goggles ? 1 : pose && pilot.goggles ? Math.max(0, Math.min(1,(t % 2.4 - .15)*5, (2.12 - t % 2.4)*6)) : 0;
   fill(ctx, pilot.jacket, pilot.suit, 2.2);
   ctx.save();
   if (pose) {
@@ -340,7 +341,7 @@ function drawPilot(ctx, pilot, index, t, mood, blink) {
   }
   ctx.save();
   ctx.translate(84,38);
-  ctx.rotate(wave*.14);
+  ctx.rotate(sprint ? -.22 + Math.sin(t * 15) * .06 : wave*.14);
   ctx.translate(-84,-38);
   if (pilot.longLeaves) fill(ctx, pilot.longLeaves, "#61815e", 2);
   fill(ctx, pilot.leaves, pilot.greens, 2);
@@ -359,7 +360,17 @@ function drawPilot(ctx, pilot, index, t, mood, blink) {
   fill(ctx, mouth, "#68263c", 1.35);
   if (mouth === pilot.mouth && pilot.teeth) fill(ctx, pilot.teeth[1], pilot.teeth[0]);
   if (mood === "scrape") fill(ctx, clench, "#fff1cc");
-  for (const [color, shape] of pilot.details) fill(ctx, shape, color);
+  for (const [i, [color, shape]] of pilot.details.entries()) {
+    // Scarf, beard and moustache trail the pilot under acceleration.
+    if (sprint && ((index === 0 && i < 2) || (index === 2 && (i === 2 || i === 3)))) {
+      ctx.save();
+      ctx.translate(84, 90);
+      ctx.rotate((index === 0 ? .2 : .08) * (1 + .46*Math.sin(t*18-i)));
+      ctx.translate(-84,-90);
+      fill(ctx,shape,color);
+      ctx.restore();
+    } else fill(ctx,shape,color);
+  }
   drawAccessories(ctx, pilot, drop);
   ctx.restore();
 }

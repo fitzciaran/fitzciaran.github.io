@@ -86,6 +86,7 @@ export function createRaceHud(document) {
   let countdownShown = "";
   let previousStandings = "";
   let previousPortrait = "";
+  let poseBegan = 0, lastPaint = -Infinity;
   let previousStaticFrame = -1;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const touch = window.matchMedia("(pointer: coarse)");
@@ -271,10 +272,15 @@ export function createRaceHud(document) {
     const light = player.impactSeverity === 1 && age < .43;
     const recovering = heavy || player.recoveryUntil > elapsed;
     const cheer = player.finish != null || (player.lastSector?.sector === SECTOR_COUNT && elapsed - player.lastSector.elapsed < 1.15);
-    const mood = signalLost ? "signal-lost" : recovering ? "wreck" : light ? "scrape" : cheer ? "pose" : player.boosting ? "boost" : "idle";
+    const landingAge = elapsed - (player.touchdown?.at ?? -Infinity);
+    const launch = player.touchdown?.boosted && landingAge >= 0 && landingAge < .7;
+    const pad = player.speedPadAt != null && elapsed - player.speedPadAt < .65;
+    const burst = launch || pad || player.boosting;
+    const mood = signalLost ? "signal-lost" : recovering ? "wreck" : light ? "scrape" : cheer ? "pose" : burst ? "boost" : "idle";
     const portrait = el("race-portrait");
-    const signature = pilot.name + mood;
+    const signature = pilot.name + mood + reduceMotion.matches + (player.finish != null);
     if (signature !== previousPortrait) {
+      poseBegan = now;
       el("race-pilot-name").textContent = pilot.name;
       el("race-pilot-role").textContent = signalLost ? "Signal lost" : mood === "pose" ? (player.finish != null ? "Finish!" : "Lap clear") : pilot.role;
       portrait.parentElement.dataset.mood = mood;
@@ -283,9 +289,16 @@ export function createRaceHud(document) {
       const frame = reduceMotion.matches ? 0 : Math.min(staticLastFrame, Math.floor(Math.max(0, elapsed - player.eliminatedAt) * 12));
       if (signature !== previousPortrait || frame !== previousStaticFrame) drawPortraitStatic(portrait, frame);
       previousStaticFrame = frame;
-    } else if (!reduceMotion.matches || signature !== previousPortrait) {
+    } else if (signature !== previousPortrait || (!reduceMotion.matches && now - lastPaint >= 1000/30)) {
+      lastPaint = now;
       const reactionAge = heavy || light ? age : mood === "wreck" ? Math.max(0, elapsed + 1.2 - player.recoveryUntil) : 0;
-      drawPortrait(portrait, player.pilot, reduceMotion.matches ? null : now / 1000, mood, reactionAge);
+      // Start each gesture at its first frame, even late in a race.
+      const speed = Math.hypot(player.vx, player.vy);
+      const bank = speed > 50 ? Math.sin(player.angle - Math.atan2(player.vy, player.vx)) : 0;
+      const compression = landingAge >= 0 && landingAge < .32
+        ? Math.sin(landingAge * 26) * Math.exp(-landingAge * 9) : 0;
+      drawPortrait(portrait, player.pilot, reduceMotion.matches ? null : (now - poseBegan) / 1000,
+        mood, reactionAge, bank, compression);
     }
     previousPortrait = signature;
     const charge = el("energy-level");
@@ -297,9 +310,6 @@ export function createRaceHud(document) {
     const boostStatus = el("boost-status");
     const blocked = elapsed < player.energyBlockedUntil;
     const empty = player.energy === 0;
-    const launch = player.touchdown?.boosted && elapsed - player.touchdown.at < .7;
-    const pad = player.speedPadAt != null && elapsed - player.speedPadAt < .65;
-    const burst = launch || pad || player.boosting;
     el("speed-arc").dataset.burst = burst ? "true" : "false";
     boostStatus.hidden = !burst && !player.recharging && !blocked && !empty;
     boostStatus.textContent = launch ? "Landing boost" : pad ? "Speed pad" : player.boosting ? (player.boostOnly ? "Overdrive" : "Boost") : player.recharging ? "Charging" : empty ? "Empty" : "Regen paused";
