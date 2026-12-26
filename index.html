@@ -45,6 +45,7 @@
         <button id="launch-garage" type="button">Garage <small>Track &amp; pilot</small></button>
         <button id="launch-tour" type="button">Circuit tour <small id="launch-medals"></small></button>
         <button id="launch-missions" type="button">Missions</button>
+        <button id="launch-gallery" type="button">Gallery <small id="ending-count"></small></button>
         <button id="launch-ranks" type="button">Standings</button>
       </nav>
     </div>
@@ -80,6 +81,13 @@
       </footer>
       <div id="trial-grid" hidden></div>
     </div>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <article class="comic">
+      <header><h2 id="gallery-title">Ending gallery</h2><button id="gallery-close" type="button">Main menu</button></header>
+      <p>Finish a cup to collect its champion’s ending. Rival victories count too.</p>
+      <div id="shelves"></div>
+    </article>
   </dialog>
   <dialog id="arcade" aria-labelledby="arcade-title">
     <article class="comic">

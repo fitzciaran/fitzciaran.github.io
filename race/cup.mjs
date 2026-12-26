@@ -1,3 +1,4 @@
+import { createCollection } from "./collection.mjs";
 import { rivalReply, stories, endings } from "./stories.mjs";
 import { cups, createArcadeRace, cupStandings, scoreRound } from "./arcade.mjs";
 import { tracks } from "./tracks.mjs";
@@ -29,6 +30,54 @@ export function createCup(el, preferences, begin, exit) {
   const pace = el("arcade-pace");
   const go = el("arcade-go");
   const names = pilots.map(p => p.name);
+  const collection = createCollection(preferences);
+  const gallery = el("gallery");
+  let reading = false;
+  function refreshCount() {
+    const total = cups.length * pilots.length;
+    const count = cups.reduce((n, c) => n + pilots.filter((_, i) => collection.seen(c.id, i)).length, 0);
+    el("ending-count").textContent = count + " / " + total + " endings";
+  }
+  refreshCount();
+  function showGallery() {
+    refreshCount();
+    el("shelves").replaceChildren(...cups.map(c => {
+      const row = document.createElement("section");
+      const heading = document.createElement("h3");
+      heading.textContent = c.name;
+      row.append(heading);
+      pilots.forEach((p, index) => {
+        const card = document.createElement("button");
+        const seen = collection.seen(c.id, index);
+        card.disabled = !seen;
+        card.style.setProperty("--team", p.color);
+        const face = document.createElement("canvas");
+        face.setAttribute("aria-hidden", "true");
+        drawPortrait(face, index, null, seen ? "pose" : "idle");
+        const title = document.createElement("strong");
+        title.textContent = p.name;
+        const caption = document.createElement("span");
+        caption.textContent = seen ? endings[c.id][index][0] : "Locked";
+        card.append(face, title, caption);
+        card.onclick = () => {
+          if (!collection.seen(c.id, index)) return;
+          reading = complete = true;
+          single = undefined;
+          cup = c;
+          order = [index];
+          round = c.courses.length;
+          paint();
+          panel.showModal();
+          go.focus();
+        };
+        row.append(card);
+      });
+      return row;
+    }));
+    gallery.showModal();
+  }
+  el("launch-gallery").onclick = showGallery;
+  el("gallery-close").onclick = () => gallery.close();
   let lastFinish, round, scores, nextScores, order, single, pilot, difficulty, complete;
   event.replaceChildren(...cups.map(c => new Option(c.name + " · " + c.level, c.id)), ...tracks.map(t => new Option("Single · " + t.name, t.id)));
   driver.replaceChildren(...names.map(name => new Option(name)));
@@ -83,8 +132,8 @@ export function createCup(el, preferences, begin, exit) {
     const setup = round === 0;
     el("radio-reply").hidden = true;
     el("arcade-setup").hidden = !setup;
-    el("cup-scores").hidden = setup;
-    if (!setup) standings();
+    el("cup-scores").hidden = setup || reading;
+    if (!setup && !reading) standings();
     const scene = el("comic-scene");
     featured = complete ? order[0] : pilot;
     const badge = el("grid-ship");
@@ -105,6 +154,12 @@ export function createCup(el, preferences, begin, exit) {
       el("chapter").textContent = chapter;
       speak(featured, line);
       reply(rival, reaction);
+      if (reading) {
+        el("arcade-title").textContent = cup.name;
+        el("arcade-tip").textContent = "Ending gallery · " + names[featured] + " wins";
+        go.textContent = "Back to gallery";
+        return;
+      }
       el("arcade-tip").textContent = names[featured] + " wins the " + cup.name + " · " +
         scores[featured] + " points" + (scores[featured] === scores[order[1]] ? " · Decided by the last race" : "");
       go.textContent = "Play again";
@@ -132,7 +187,7 @@ export function createCup(el, preferences, begin, exit) {
   function open(selectedPilot) {
     round = 0;
     lastFinish = undefined;
-    complete = false;
+    reading = complete = false;
     scores = names.map(() => 0);
     event.value = preferences("slipstream-event") || cups[0].id;
     if (event.selectedIndex < 0) event.selectedIndex = 0;
@@ -148,12 +203,13 @@ export function createCup(el, preferences, begin, exit) {
     preferences("slipstream-pace", String(difficulty));
     begin(createArcadeRace({ start: performance.now() + delay, course: course(), pilot, names, difficulty }));
   }
-  go.onclick = () => complete ? open(pilot) : launch();
+  go.onclick = () => reading ? panel.close() : complete ? open(pilot) : launch();
   function leave() {
     panel.close();
-    exit();
+    if (reading) gallery.close();
+    else exit();
   }
-  panel.oncancel = e => { e.preventDefault(); leave(); };
+  panel.oncancel = e => { e.preventDefault(); reading ? panel.close() : leave(); };
   el("arcade-exit").onclick = leave;
 
   function finish(race) {
@@ -178,6 +234,10 @@ export function createCup(el, preferences, begin, exit) {
     complete = ++round === cup.courses.length;
     paint();
     panel.showModal();
+    if (complete && collection.unlock(cup.id, order[0])) {
+      el("arcade-tip").textContent += " · New gallery ending";
+      refreshCount();
+    }
     go.focus({ preventScroll: true });
   };
   return { open, finish, animate, retry: () => launch(1000), visible: () => panel.open };

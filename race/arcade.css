@@ -126,3 +126,30 @@
 #grid-ship.champion { border: 2px solid var(--team); color: var(--team); background: #070f23; }
 #arcade:has(.champion) .transmission { border-color: #ffe556; }
 #cup-scores span:first-child::before { content: "★ "; color: #ffe556; }
+
+#gallery {
+  color: white; width: min(96vw, 68rem); padding: 0; border: 1px solid #485677;
+  background: radial-gradient(ellipse at top right, #223059, #080e21 65%);
+}
+#gallery::backdrop { background: #02051ae8; }
+#gallery .comic { width: 94%; min-height: 0; padding-block: 1rem; }
+#gallery h2 { font-size: clamp(1.65rem, 4vw, 3.25rem); }
+#gallery p { margin: 0; color: #c9d6f7; }
+#shelves section { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .6rem; }
+#shelves h3 { grid-column: 1/-1; margin: .7rem 0 0; font-style: italic; }
+#shelves button {
+  display: grid; padding: 0 0 .45rem; overflow: hidden; align-content: start; gap: .2rem;
+  background: #101c34; border: 1px solid #39466a; border-bottom: 3px solid var(--team);
+}
+#shelves button:disabled { opacity: 1; border-bottom-color: #39466a; color: #a4b0cd; }
+#shelves canvas { width: 100%; aspect-ratio: 4/3; object-fit: contain; }
+#shelves button:disabled canvas { filter: grayscale(1); opacity: .46; }
+#shelves button:enabled strong { color: var(--team); }
+#shelves span { font-size: .8rem; }
+#shelves button:enabled:is(:hover,:focus-visible) { outline: 2px solid var(--team); }
+@media (max-width: 640px) {
+  #shelves section { grid-template-columns: repeat(2, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #title-screen #launch-options button { height: 9.5dvh; }
+}
