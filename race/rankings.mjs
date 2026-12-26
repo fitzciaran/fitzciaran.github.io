@@ -36,16 +36,17 @@ export function rankings(standings) {
   const rows = standings.map(({ course, best }) => ({
     course, ...classify(best == null ? null : Math.floor(best * 1000), field(course)),
   }));
-  const finished = rows.filter(row => row.place).length;
-  const total = finished === rows.length ? rows.reduce((sum, row) => sum + row.ms, 0) : null;
+  const tour = rows.filter(row => !row.course.cupId);
+  const finished = tour.filter(row => row.place).length;
+  const total = finished === tour.length ? tour.reduce((sum, row) => sum + row.ms, 0) : null;
   const overall = classify(total, names.map((name, i) => ({
-    name, ms: rows.reduce((sum, row) => sum + row.rivals[i].ms, 0),
+    name, ms: tour.reduce((sum, row) => sum + row.rivals[i].ms, 0),
   })));
   // Improve where the next overall rival has the largest advantage.
   const index = Math.max(0, overall.place - 2);
   const loss = row => row.ms - row.rivals[index].ms;
-  const focus = rows.find(row => !row.place) ?? rows.reduce((a, b) => loss(a) >= loss(b) ? a : b);
-  return { rows, overall, finished, focus };
+  const focus = tour.find(row => !row.place) ?? tour.reduce((a, b) => loss(a) >= loss(b) ? a : b);
+  return { rows, overall, finished, focus, totalCourses: tour.length };
 }
 
 export function rivalGhost(course, rival) {
@@ -77,7 +78,7 @@ export function paintRankings(dialog, board, selected, race) {
     const target = row.next ?? row.rivals[row.place ? 0 : row.rivals.length - 1];
     find("rank-summary").textContent = rank.place
       ? "#" + rank.place + "   ·   " + displayMilliseconds(rank.ms) + "   ·   " + chaseLabel(rank)
-      : rank === overall ? finished + " / " + rows.length + " circuits finished" : "No finish yet";
+      : rank === overall ? finished + " / " + board.totalCourses + " original circuits finished" : "No finish yet";
     const play = find("rank-play");
     play.textContent = row.course.name + "  ·  Race " + target.name + "  " + displayMilliseconds(target.ms);
     play.onclick = () => { dialog.close(); race(row.course, target); };

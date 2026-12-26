@@ -6,7 +6,7 @@ const configuredOrigin = document.querySelector('meta[name="leaderboard-origin"]
 const origin = configuredOrigin || location.origin;
 const offline = "Online standings unavailable. Check your connection or play on a Slipstream server.";
 
-export function createOnlineBoards(el, preferences, raceRival, raceCourse) {
+export function createOnlineBoards(el, preferences, raceRival, raceCourse, availableTracks) {
   if (!configuredOrigin && location.hostname.endsWith(".github.io")) {
     el("open-online").hidden = true;
     return { open() {}, finish() {}, clear() {} };
@@ -184,7 +184,7 @@ export function createOnlineBoards(el, preferences, raceRival, raceCourse) {
     el("online-pages").hidden = true;
     el("online-me").hidden = true;
     el("online-caption").textContent = course ? "Three laps · Select a time to race its ghost" :
-      "Sum of your best times on all " + tracks.length + " circuits. Select a player to race their ghosts.";
+      "Sum of your best times on all " + tracks.length + " original circuits. Select a player to race their ghosts.";
     play.hidden = true;
     try {
       const { rows, me, ahead, profile, total, size } = await request("board?track=" + picker.value + "&page=" + page);
@@ -219,7 +219,6 @@ export function createOnlineBoards(el, preferences, raceRival, raceCourse) {
     }
   }
 
-  picker.replaceChildren(new Option("Overall standings", "overall"), ...tracks.map(t => new Option(t.name, t.id)));
   picker.onchange = () => { page = 0; load(); };
   el("refresh-board").onclick = () => load();
   el("online-prev").onclick = () => { page--; load(); };
@@ -227,6 +226,8 @@ export function createOnlineBoards(el, preferences, raceRival, raceCourse) {
   panel.onclose = () => { requestId++; };
 
   function open(track) {
+    picker.replaceChildren(new Option("Overall standings", "overall"),
+      ...availableTracks().map(t => new Option(t.name, t.id)));
     picker.value = track;
     page = 0;
     sharingForm();

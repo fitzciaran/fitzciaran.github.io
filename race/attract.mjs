@@ -1,19 +1,20 @@
 import { stories } from "./stories.mjs";
-import { createArcadeRace, baseCups } from "./arcade.mjs";
+import { createArcadeRace, cups } from "./arcade.mjs";
 import { pilots, drawPortrait } from "./portraits.mjs";
 import { hullNames } from "./hulls.mjs";
 
 export const IDLE_MS = 25000;
 const SCENE_MS = 11500;
 
-export function createAttract(el, renderer, selectedTrack, reduced) {
+export function createAttract(el, renderer, selectedTrack, reduced, availableTracks) {
   const panel = el("exhibition");
   const title = el("title-screen");
   const names = pilots.map(p => p.name);
   let idleSince = performance.now();
   let sceneStart, session, previousFocus, pilot;
   // Lead with the newest cup, then play each story in chapter order.
-  const reel = [...baseCups].reverse().flatMap(cup =>
+  let reel;
+  const episodes = () => [...cups].reverse().filter(c => availableTracks().includes(c.courses[0])).flatMap(cup =>
     cup.courses.map((course, round) => ({ cup, course, episode: stories[cup.id][round] })));
   let index = 0;
   let suppressClick = false;
@@ -53,6 +54,7 @@ export function createAttract(el, renderer, selectedTrack, reduced) {
 
   function startScene(now) {
     if (!session) {
+      reel = episodes();
       previousFocus = document.activeElement;
       title.inert = true;
       title.style.visibility = "hidden";
@@ -62,7 +64,7 @@ export function createAttract(el, renderer, selectedTrack, reduced) {
     const { cup, course, episode } = reel[index++ % reel.length];
     pilot = episode[1];
     sceneStart = now;
-    session = createArcadeRace({ start: now, course, pilot, names, difficulty: 2, exhibition: true });
+    session = createArcadeRace({ start: now, cup, course, pilot, names, difficulty: 2, exhibition: true });
     renderer.setTrack(course);
     renderer.snap();
     el("demo-track").textContent = cup.name + " / " + course.name;

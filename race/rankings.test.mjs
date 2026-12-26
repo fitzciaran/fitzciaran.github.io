@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { rankings, rivalGhost } from "./rankings.mjs";
 import { circuitTour } from "./circuit-tour.mjs";
-import { tracks } from "./tracks.mjs";
+import { allTracks, tracks } from "./tracks.mjs";
 import { ghostCheckpointTimes, ghostPose } from "./ghost.mjs";
 import { circuitRoutes, driveCircuit } from "../scripts/drive-circuit.mjs";
 
@@ -34,8 +34,17 @@ test("overall sums displayed PBs, awards ties and suggests the biggest deficit",
   assert.equal(first.overall.next, undefined);
 });
 
+test("unlocked tracks add local rivals while preserving original overall scores", () => {
+  const saved = board(() => 30);
+  const expanded = rankings(allTracks.map(course => ({ course, best: course.cupId ? null : 30 })));
+  assert.deepEqual(expanded.overall, saved.overall);
+  assert.equal(expanded.focus.course, saved.focus.course);
+  assert.equal(expanded.finished, 16);
+  assert.equal(expanded.rows.length, 24);
+});
+
 test("all ranked ghosts are ordered, finish on target and keep every timing gate", () => {
-  for (const { course, rivals } of board(() => null).rows) {
+  for (const { course, rivals } of rankings(allTracks.map(course => ({ course, best: null }))).rows) {
     assert.equal(rivals.length, 24);
     const { player } = driveCircuit(course, circuitRoutes[course.id][0]);
     assert.ok(player.finish !== null && player.finish * 1000 <= rivals[0].ms);

@@ -1,4 +1,5 @@
-import { baseCups } from "./arcade.mjs";
+import { tracks } from "./tracks.mjs";
+import { baseCups, cups } from "./arcade.mjs";
 import { pilotStats } from "./pilots.mjs";
 
 // Store each discovery independently so two open tabs can't undo each other.
@@ -17,5 +18,9 @@ export function createCollection(preferences) {
     return baseCups.filter(c => pilotStats.some((_, i) => seen(c.id, i))).length;
   }
   const available = cup => !cup.requires || completed() >= cup.requires;
-  return { seen, unlock, completed, available };
+  function availableTracks() {
+    const extras = cups.filter(c => c.requires && available(c));
+    return [...tracks, ...extras.flatMap(c => c.courses)];
+  }
+  return { seen, unlock, completed, available, availableTracks };
 }

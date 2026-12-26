@@ -1,7 +1,6 @@
 import { createCollection } from "./collection.mjs";
 import { rivalReply, stories, endings } from "./stories.mjs";
 import { cups, createArcadeRace, cupStandings, roundMultiplier, scoreRound } from "./arcade.mjs";
-import { tracks } from "./tracks.mjs";
 import { pilots, drawPortrait } from "./portraits.mjs";
 
 import { drawHull, hullNames } from "./hulls.mjs";
@@ -98,7 +97,7 @@ export function createCup(el, preferences, begin, exit) {
       option.disabled = locked;
       return option;
     });
-    event.replaceChildren(...options, ...tracks.map(t => new Option("Single · " + t.name, t.id)));
+    event.replaceChildren(...options, ...collection.availableTracks().map(t => new Option("Single · " + t.name, t.id)));
     el("bonus-progress").textContent = bonuses.map(c =>
       c.name + (collection.available(c) ? " ✓" : " " + finished + "/" + c.requires)).join("   ·   ") +
       (finished < bonuses.at(-1).requires ? "   ·   Finish different original cups" : "");
@@ -209,7 +208,7 @@ export function createCup(el, preferences, begin, exit) {
   function configure() {
     if (event.selectedOptions[0]?.disabled) event.selectedIndex = 0;
     cup = cups.find(c => c.id === event.value);
-    single = tracks.find(t => t.id === event.value);
+    single = collection.availableTracks().find(t => t.id === event.value);
     pilot = driver.selectedIndex;
     difficulty = pace.selectedIndex;
     paint();
@@ -275,5 +274,5 @@ export function createCup(el, preferences, begin, exit) {
       refreshCount();
     }
   };
-  return { open, finish, animate, retry: () => launch(1000), visible: () => panel.open };
+  return { availableTracks: collection.availableTracks, open, finish, animate, retry: () => launch(1000), visible: () => panel.open };
 }

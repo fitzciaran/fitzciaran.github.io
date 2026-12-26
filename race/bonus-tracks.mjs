@@ -76,7 +76,7 @@ export const auroraCourses = [
     id: "mirror-floe", name: "Mirror Floe", signs: ["ICE BREAK", "DISH ARRAY", "SLALOM"],
     description: "Cross the ice on the right ramp or skim the left strip. Thread the slalom past the listening station.",
     radius: 94, surface: "#294668", edge: "#9ce4ff",
-    medalTimes: [35.3, 45, 50], sectorPace: [.328, .673, 1],
+    medalTimes: [35.6, 45, 50], sectorPace: [.328, .673, 1],
     anchors: [
       [485,1240],[945,1240],[1460,1240],[1730,1180],[1805,956],[1610,752],
       [1840,505],[1765,235],[1500,126],[1220,273],[1110,630],[900,772],

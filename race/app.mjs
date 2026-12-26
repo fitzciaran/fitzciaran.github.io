@@ -45,7 +45,8 @@ const ghostRecords = createGhostRecords(preferences);
 const missionRecords = createMissionRecords(preferences, flightSetId);
 const githubPages = location.hostname.endsWith(".github.io");
 const incoming = readInvite(location.href);
-const invite = githubPages && incoming?.code ? null : incoming;
+const lockedInvite = incoming?.course && !cup.availableTracks().includes(incoming.course);
+const invite = lockedInvite || (githubPages && incoming?.code) ? null : incoming;
 el("open-room").hidden = githubPages;
 const trackPicker = el("track-select");
 const ghostPicker = el("ghost-select");
@@ -84,8 +85,12 @@ function updateRaceSummary() {
 
 function showTrackMenu() {
   updateRaceSummary();
-  const number = String(tracks.indexOf(selectedTrack) + 1).padStart(2, "0");
-  el("track-number").textContent = "Circuit " + number + " / " + String(tracks.length).padStart(2, "0");
+  const choices = cup.availableTracks();
+  if (trackPicker.length !== choices.length) {
+    trackPicker.replaceChildren(...choices.map(t => new Option(t.name, t.id)));
+  }
+  const number = String(choices.indexOf(selectedTrack) + 1).padStart(2, "0");
+  el("track-number").textContent = "Circuit " + number + " / " + String(choices.length).padStart(2, "0");
   drawRoute(el("route-preview"), selectedTrack);
   const record = records.read(selectedTrack.id);
   trackPicker.value = selectedTrack.id;
@@ -110,30 +115,35 @@ const online = createOnlineBoards(el, preferences, raceRival, course => {
   selectedTrack = course;
   preferences("slipstream-track", course.id);
   startTimeTrial({ course });
-});
+}, cup.availableTracks);
 el("open-online").onclick = () => online.open("overall");
 
+// Bonus times can earn a circuit rank without changing existing tour totals.
+function standings() {
+  return cup.availableTracks().map(course => ({ course, best: records.read(course.id).finish }));
+}
+
 function openRanks(id) {
-  paintRankings(el("rankings"), rankings(tourProgress().standings), id, raceRival);
+  paintRankings(el("rankings"), rankings(standings()), id, raceRival);
 }
 
 function showTourMenu() {
   const progress = tourProgress();
   const { completed, total, next } = progress;
-  const { rows, overall, finished } = rankings(progress.standings);
+  const { rows, overall, finished } = rankings(standings());
   const local = rows.find(row => row.course === selectedTrack);
   el("track-place").textContent = local.place
     ? "Circuit #" + local.place + "   ·   " + chaseLabel(local) + " →"
     : "View circuit rivals →";
   el("overall-place").textContent = overall.place
     ? "Local #" + overall.place + "  ·  " + displayMilliseconds(overall.ms)
-    : "Local rank  ·  " + finished + " / " + rows.length;
-  el("overall-detail").textContent = overall.place ? chaseLabel(overall) : "Finish every circuit to rank";
+    : "Local rank  ·  " + finished + " / " + tracks.length;
+  el("overall-detail").textContent = overall.place ? chaseLabel(overall) : "Finish all original circuits to rank";
   el("tour-progress").max = total;
   el("tour-progress").value = completed;
   el("tour-count").textContent = completed + " / " + total;
   el("tour-target").textContent = next
-    ? next.course.name + " · " + next.name + " · " + displayTime(next.time) : "All circuit medals earned";
+    ? next.course.name + " · " + next.name + " · " + displayTime(next.time) : "All tour medals earned";
   const button = el("tour-play");
   button.textContent = !next ? "View medals" : finished ? "Continue tour" : "Start tour";
   paintTourBoard(el("tour-board-rows"), progress, startTourTarget);
@@ -302,6 +312,11 @@ function onMessage(message) {
     case "roster":
       if (!acceptRoom) {
         connection.send({ type: "leave" });
+        return;
+      }
+      if (!cup.availableTracks().includes(getTrack(message.track))) {
+        connection.send({ type: "leave" });
+        showMenu("Unlock this room’s circuit in Arcade first.");
         return;
       }
       room = message;
@@ -632,22 +647,23 @@ function showResults() {
   chase.hidden = true;
   el("result-rank").hidden = !tour || current.finish === null;
   if (!el("result-rank").hidden) {
-    const { rows, overall, finished } = rankings(tour.standings);
-    const previousBoard = rankings(tour.standings.map(row => row.course === course
+    const scores = standings();
+    const { rows, overall, finished } = rankings(scores);
+    const previousBoard = rankings(scores.map(row => row.course === course
       ? { ...row, best: recordAtStart.finish } : row));
     const local = rows.find(row => row.course === course);
     const old = previousBoard.rows.find(row => row.course === course);
     const gained = old.place ? old.place - local.place : 0;
     const promoted = previousBoard.overall.place ? previousBoard.overall.place - overall.place : 0;
     const unlocked = overall.place && !previousBoard.overall.place;
-    const cleanSweep = !tour.next && (recordAtStart.finish ?? Infinity) > course.medalTimes[0];
+    const cleanSweep = !course.cupId && !tour.next && (recordAtStart.finish ?? Infinity) > course.medalTimes[0];
     const champion = overall.place === 1 && previousBoard.overall.place !== 1;
     if (unlocked || cleanSweep || champion) {
       el("results-title").textContent = champion ? "Local champion" : cleanSweep ? "All gold!" : "Local rank unlocked";
     }
     el("result-place").textContent = "Circuit #" + local.place + (gained > 0 ? "  ↑" + gained : "") +
       (overall.place ? "   ·   Local overall #" + overall.place + (promoted > 0 ? "  ↑" + promoted : "") :
-        "   ·   " + finished + " / " + rows.length + " circuits");
+        "   ·   " + finished + " / " + tracks.length + " circuits");
     el("result-detail").textContent = overall.place
       ? displayMilliseconds(overall.ms) + " total · " + chaseLabel(overall) : chaseLabel(local);
     if (local.next) {
@@ -655,7 +671,7 @@ function showResults() {
       chase.textContent = "Race #" + (local.place - 1) + " · " + local.next.name + " · " + displayMilliseconds(local.next.ms);
       chase.onclick = () => raceRival(course, local.next);
     }
-    tourNext.hidden = !tour.next || tour.next.course === course;
+    tourNext.hidden = !!course.cupId || !tour.next || tour.next.course === course;
   }
   challenge.hidden = !timeTrial?.targetMs;
   if (timeTrial?.targetMs) {
@@ -720,8 +736,8 @@ async function enterRoom(type, code) {
   }
 }
 
-for (const course of tracks) trackPicker.add(new Option(course.name, course.id));
-selectedTrack = getTrack(preferences("slipstream-track")) ?? defaultTrack;
+const savedTrack = preferences("slipstream-track");
+selectedTrack = cup.availableTracks().find(t => t.id === savedTrack) ?? defaultTrack;
 if (invite?.course) selectedTrack = invite.course;
 showTrackMenu();
 trackPicker.addEventListener("change", () => {
@@ -731,7 +747,7 @@ trackPicker.addEventListener("change", () => {
 });
 for (const [id, direction] of [["previous-track", -1], ["next-track", 1]]) {
   el(id).addEventListener("click", () => {
-    trackPicker.selectedIndex = (trackPicker.selectedIndex + direction + tracks.length) % tracks.length;
+    trackPicker.selectedIndex = (trackPicker.selectedIndex + direction + trackPicker.length) % trackPicker.length;
     trackPicker.dispatchEvent(new Event("change"));
   });
 }
@@ -806,9 +822,11 @@ el("mission-back").addEventListener("click", () => {
   if (fromTitle) showTitle();
 });
 const trialMenu = createTrialMenu(el, audio, {
+  availableTracks: cup.availableTracks,
   chooseTrack(course) {
-    trackPicker.value = course.id;
-    trackPicker.dispatchEvent(new Event("change"));
+    selectedTrack = course;
+    preferences("slipstream-track", course.id);
+    showTrackMenu();
   },
   choosePilot: selectPilot,
   best: course => displayTime(records.read(course.id).finish),
@@ -832,7 +850,8 @@ el("title-back").onclick = () => {
   if (room) showMenu();
   showTitle();
 };
-if (invite) showMenu();
+if (lockedInvite) showMenu("Unlock " + incoming.course.name + " in Arcade to race this challenge.");
+else if (invite) showMenu();
 else showTitle();
 el("mission-result-board").addEventListener("click", showMissionBoard);
 el("start-flight-set").addEventListener("click", () => {
@@ -1002,7 +1021,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && race?.pause && !race.result && !settings.open) pauseTrial();
 });
 
-const attract = createAttract(el, renderer, () => selectedTrack, still);
+const attract = createAttract(el, renderer, () => selectedTrack, still, cup.availableTracks);
 
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));

@@ -27,13 +27,16 @@ test("bonus cups require distinct original cups and ignore repeats and bonus dis
   const [relay, aurora] = cups.slice(4);
   assert.ok(cups.slice(0,4).every(book.available));
   assert.ok(!book.available(relay));
+  assert.equal(book.availableTracks().length, 16);
   book.unlock("beacon", 0);
   book.unlock("beacon", 5);
   book.unlock("relay", 3);
   assert.equal(book.completed(), 1);
   assert.ok(book.available(relay));
+  assert.deepEqual(book.availableTracks().slice(16), relay.courses);
   book.unlock("apex", 4);
   assert.ok(!book.available(aurora));
   book.unlock("paradox", 2);
   assert.ok(book.available(aurora));
+  assert.deepEqual(book.availableTracks().slice(16), [...relay.courses, ...aurora.courses]);
 });

@@ -1,5 +1,4 @@
 import { pilots, drawPortrait } from "./portraits.mjs";
-import { tracks } from "./tracks.mjs";
 
 export function drawRoute(svg, course) {
   const { x, y, width, height } = course.bounds;
@@ -7,14 +6,14 @@ export function drawRoute(svg, course) {
   svg.querySelector("polygon").setAttribute("points", course.centerline.map(p => p.x + "," + p.y).join(" "));
 }
 
-export function createTrialMenu(el, audio, { chooseTrack, choosePilot, best, ghosts, start }) {
+export function createTrialMenu(el, audio, { availableTracks, chooseTrack, choosePilot, best, ghosts, start }) {
   const panel = el("trial");
   const grid = el("trial-grid");
   const pair = el("trial-pair");
   const go = el("trial-start");
   const back = el("trial-back");
   const portrait = el("trial-portrait");
-  let course, pilot, pickingPilot, active, poseStart, lastDraw;
+  let tracks, course, pilot, pickingPilot, active, poseStart, lastDraw;
 
   function feature(index) {
     active = index;
@@ -117,6 +116,7 @@ export function createTrialMenu(el, audio, { chooseTrack, choosePilot, best, gho
 
   return {
     open(track, index) {
+      tracks = availableTracks();
       course = track;
       pilot = index;
       panel.showModal();
