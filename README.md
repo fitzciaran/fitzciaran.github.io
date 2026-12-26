@@ -1,6 +1,6 @@
 # Slipstream
 
-Slipstream is a top-down canvas racer based on the original space arena prototype. Arcade races against three CPU pilots, three-lap time trials and private races for up to six pilots are available on eight circuits.
+Slipstream is a top-down canvas racer based on the original space arena prototype. Choose one of six pilots, race five CPU rivals in Arcade, chase ghosts in three-lap time trials or host a private race for up to six pilots. The four original cups contain 16 circuits. Two unlockable cups bring the total to 24.
 
 ## Run locally
 
@@ -15,9 +15,24 @@ The server binds to loopback by default. Set `HOST=0.0.0.0` to make it reachable
 
 ## Arcade
 
-Select **Arcade** on the title screen for the four-race Beacon Cup or a single race on any circuit. Choose your pilot and pace. Rookie allows unlimited recoveries. On Sport and Expert, hitting something with an empty energy bar can knock you out.
+Select **Arcade** to enter a four-race cup or a single race on any unlocked circuit. Choose your pilot and pace. Rookie allows unlimited recoveries. On Sport and Expert, hitting something with an empty energy bar can knock you out.
 
-The cup awards 9, 6, 4 and 2 points in race order when your run ends. Knocked-out pilots score zero. Retry with R or choose Continue to bank the result and see the next comic. Ties go to the better finish in the last race. Leaving the cup ends the session. Arcade results stay separate from time trials, ghosts and leaderboards.
+| Cup | Race 1 | Race 2 | Race 3 | Race 4 |
+| --- | --- | --- | --- | --- |
+| Beacon Cup | Faraday Loop | Ion Causeway | Kepler Bend | Eclipse Crown |
+| Horizon Cup | Solar Speedway | Tidal Quay | Halo Run | Umbra Docks |
+| Apex Cup | Vector Park | Periapsis Weave | Cinder Switchback | Rift Ridge |
+| Paradox Cup | Lunar Mint | Echo Basin | Zero Hour | Gate Nine |
+| Relay Cup | Copper Spine | Gantry Row | Breaker Span | Masthead Summit |
+| Aurora Cup | Vulpine Orbit | Mirror Floe | Split Second | Lantern Gate |
+
+Finishers earn 9, 6, 4, 2, 1 or 0 points in race order. Knocked-out pilots score zero. Retry with R or continue to bank the result and see the next comic. Ties go to the better finish in the last race. Leaving the cup ends the session. Arcade results stay separate from time trials, ghosts and leaderboards.
+
+**Relay Cup** unlocks after you finish any original cup. Deliver the battery through a storm. Everyone starts each round fully charged and trail pickups are disabled. Keep left on the broken crossings to recharge or take the right ramp for a faster landing.
+
+**Aurora Cup** unlocks after you finish three different original cups. Follow the fox across the ice and past the fractured clock. Lantern Gate awards double points. Save enough boost for the opening jump and watch for the switch from cyan to amber.
+
+Rival victories count towards unlocks. Open **Gallery** to replay the champion’s ending for each cup. There are 36 endings to collect. Unlocked circuits also appear in single races, time trials, standings and the idle demo. Each player joining a room or opening a challenge link needs the circuit unlocked in their browser. The special cup rules apply only during the cup.
 
 ## Online leaderboards
 
@@ -25,7 +40,7 @@ Use Node 22.8 or newer with built-in SQLite. The game and API run together with 
 
 Choose a unique public callsign to opt in before a race or publish from the finish screen. This enables automatic sharing for future solo circuit finishes up to 180 seconds. Stop sharing in the same panel to keep future races local. Clearing site data loses the browser's pilot key. Existing public records remain visible.
 
-The server replays the submitted controls, calculates the finish time and stores the fastest run and its ghost together. This checks physics and gate order but cannot rule out automated driving. Older local records lack the inputs needed for verification. Overall time sums each pilot's best published milliseconds once all eight circuits are complete.
+The server replays the submitted controls, calculates the finish time and stores the fastest run and its ghost together. This checks physics and gate order but cannot rule out automated driving. Older local records lack the inputs needed for verification. Overall time sums each pilot's best published milliseconds once all 16 original circuits are complete. Bonus circuits have their own boards and do not change that total.
 
 ### Hosting
 
@@ -55,6 +70,7 @@ Open **Mission board** for four point-to-point Flight missions and the separate 
 | Steer | A/D or ←/→ | Change drag direction or centre to coast |
 | Brake | S or ↓ | Hold Brake |
 | Boost | Hold Space | Hold Boost |
+| Switch polarity | Q | Tap Switch |
 | Drop a hazard in Arcade or multiplayer | X | Tap Hazard |
 | Restart a time trial | R | Restart |
 | Return to the last checkpoint | C, or R in multiplayer | Reset |
@@ -69,15 +85,15 @@ Each pilot has a distinctive selection sound and on-screen quips for selection, 
 
 Each pilot's ship has its own acceleration, top speed, boosted speed, and weight. Heavier ships take less recoil and energy damage from contact with a rival.
 
-Energy starts half full in every mode. Boost and impacts spend the same meter. Passive recharge also works from 0%. It resumes after a short delay from boosting or a heavy hit. Cyan strips refill energy faster while the ship is moving. Checkpoint resets carry your current energy and recharge delays. A damaging hit while already empty ends your race. Release boost to re-arm it after the meter runs out.
+Energy starts half full except in Relay Cup. Boost and impacts spend the same meter. Passive recharge also works from 0%. It resumes after a short delay from boosting or a heavy hit. Cyan strips refill energy faster while the ship is moving. Checkpoint resets carry your current energy and recharge delays. A damaging hit while already empty ends your race. Release boost to re-arm it after the meter runs out.
 
 ## Circuit Tour and standings
 
 Choose **Time trial** to review your saved circuit and pilot. Select either panel to change it, choose a ghost, then press **Start race**. Press Enter twice from the title screen to race with your current choices. The pale arrows show the bronze route until your first finish on that circuit. In Settings, change **Time trial racing line** to Always or Off. Press R to retry with a short countdown.
 
-**Circuit Tour** takes you through unplayed circuits first. Any solo finish counts, even outside the medal times. Once you've finished all eight, the tour targets remaining bronze, silver and gold medals in order. Open the **Medal board** to race any of the 24 targets.
+**Circuit Tour** takes you through unplayed circuits first. Any solo finish counts, even outside the medal times. Once you've finished all 16 original circuits, the tour targets remaining bronze, silver and gold medals in order. Open the **Medal board** to race any of the 48 tour targets.
 
-**Standings** compares your saved times with 24 built-in rivals. Overall rank unlocks after all eight circuits and uses the sum of your best displayed times, down to the millisecond. Ties favour you. Results and ghosts are local to this browser. Multiplayer and missions are separate.
+**Standings** compares your saved times with 24 built-in rivals. Overall rank unlocks after all 16 original circuits and uses the sum of your best displayed times, down to the millisecond. Ties favour you. Results and ghosts are local to this browser. Multiplayer and missions are separate.
 
 At the finish, press Enter to race again or Esc to exit. Open **Race analysis** (V) for lap and sector times, the biggest loss against your ghost, rankings and sharing. Esc returns from analysis to the finish screen.
 
@@ -92,7 +108,7 @@ Choose a circuit in Standings to race a rival, or use the shortcut in Race analy
 - **Halo Run** opens with two speed pads on a long straight. Carry the extra speed into the sweeping bank or take the outside recharge line.
 - **Eclipse Crown** combines a ramp and a safe recharge lane with offset bumpers and two peaks. Watch the polarity readout for amber, then cyan.
 
-The amber diamonds in Arcade and multiplayer are pickups. Flying over one arms a trail hazard, which you can deploy with X or the Hazard button. A trail hit sends a ship with energy back to its last checkpoint. Timing gates extend past the shoulder so a forward crossing counts during a wall bounce. A discontinuous jump over the course interrupts progress until you return or reset.
+The amber diamonds in Arcade (outside Relay Cup) and multiplayer are pickups. Flying over one arms a trail hazard, which you can deploy with X or the Hazard button. A trail hit sends a ship with energy back to its last checkpoint. Timing gates extend past the shoulder so a forward crossing counts during a wall bounce. A discontinuous jump over the course interrupts progress until you return or reset.
 
 Quick restart keeps the same circuit and pilot and starts a fresh run after a one-second countdown. Race time starts at GO. Lap and sector clocks start at the start line. The bar under the HUD tracks your lap in three sectors. Brief splits compare each completed sector or full lap with your fastest reference lap and the selected ghost. The minimap marks the next stretch of track and shows the ghost as a blue ring. Completed solo laps and races set separate personal records for each circuit in the current browser. Your earlier Faraday Loop records carry over. The fastest saved lap also supplies the reference for live sector comparisons.
 
@@ -110,6 +126,22 @@ In Auto, time trials show the closest medal ghost faster than your circuit recor
 | Umbra Docks | 23.8 s | 27 s | 30 s |
 | Halo Run | 33 s | 36.5 s | 40.5 s |
 | Eclipse Crown | 32.5 s | 37.5 s | 45 s |
+| Solar Speedway | 24.9 s | 27 s | 31 s |
+| Tidal Quay | 28.8 s | 33 s | 38 s |
+| Vector Park | 30.4 s | 35 s | 42 s |
+| Rift Ridge | 35 s | 42.5 s | 49 s |
+| Lunar Mint | 24.7 s | 26.5 s | 31 s |
+| Echo Basin | 29 s | 32 s | 35 s |
+| Gate Nine | 32.5 s | 41 s | 48 s |
+| Zero Hour | 29.2 s | 35 s | 45 s |
+| Copper Spine | 26.6 s | 28.5 s | 32 s |
+| Gantry Row | 33 s | 38 s | 46 s |
+| Breaker Span | 32 s | 38.5 s | 44 s |
+| Masthead Summit | 32.4 s | 41 s | 49 s |
+| Vulpine Orbit | 29.4 s | 36.5 s | 42 s |
+| Mirror Floe | 35.6 s | 45 s | 50 s |
+| Split Second | 34 s | 40 s | 45 s |
+| Lantern Gate | 41 s | 48 s | 56 s |
 
 The original game is available at [Classic Arena](classic.html). Use `npm run build` to rebuild its tracked Webpack bundle. It retains the original external PeerJS and Firebase dependencies.
 
@@ -117,7 +149,7 @@ Music and sound effects are synthesized in the browser. Open Settings from the m
 
 ## Code layout
 
-- `race/tracks.mjs` defines the courses and builds each circuit's geometry, gates, and pickups.
+- `race/tracks.mjs` loads the extra layouts from `race/bonus-tracks.mjs` and builds each circuit's geometry, gates, and pickups.
 - `race/circuit.mjs` applies the same handling, boost, and hazard rules on each course.
 - `race/records.mjs` reads and writes local time-trial records per circuit.
 - `race/medal-ghosts.mjs` chooses the time trial replay. After changing tracks or handling, run `node scripts/generate-medal-ghosts.mjs` to rebuild the medal replays.
