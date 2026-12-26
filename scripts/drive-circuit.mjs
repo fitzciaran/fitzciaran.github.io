@@ -7,7 +7,7 @@ import { courseOffset } from "../race/tracks.mjs";
 // Steering lookahead, line bias, and optional overdrive override, in medal order.
 export const circuitRoutes = {
   faraday: [[155, 100], [185, 0], [85, 0]],
-  kepler: [[195, 100], [136, 225, false], [57, 145, false]],
+  kepler: [[195, 100], [156, 225, false], [57, 55, false]],
   periapsis: [[225, 100], [143, 165, false], [110, 0]],
   "ion-causeway": [[255, 165], [210, 0], [45, 110, false]],
   "cinder-switchback": [[195, 0, true], [150, 0], [45, 0]],

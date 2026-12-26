@@ -1,5 +1,5 @@
 import { movingBackwards } from "./checkpoints.mjs";
-import { approachingLane } from "./mission-physics.mjs";
+import { approachingLane, chargingBridge } from "./mission-physics.mjs";
 import { OVERDRIVE_BOOST_FACTOR, raceEnded, SPEED_PAD_FACTOR } from "./circuit.mjs";
 import { biggestCheckpointLoss, lostStretch } from "./ghost.mjs";
 import { statsForPilot } from "./pilots.mjs";
@@ -306,6 +306,7 @@ export function createRaceHud(document) {
     if (course.open || course.gaps.length) {
       const hint = el("mission-hint");
       hint.textContent = player.fall ? player.fall.reason : player.jump ? "Airborne" :
+        chargingBridge(course, player) ? "Charge bridge · Slow lane" :
         elapsed < player.missionHintUntil ? player.missionHint : course.open ? course.description : "";
     }
     if (course.open) {

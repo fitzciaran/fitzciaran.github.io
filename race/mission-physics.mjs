@@ -1,4 +1,4 @@
-import { courseOffset } from "./tracks.mjs";
+import { courseOffset, TRACK_SHOULDER } from "./tracks.mjs";
 
 export const PHASE_DURATION = 1.05;
 export const PHASE_COOLDOWN = 3;
@@ -58,6 +58,18 @@ function acrossGap(x, y, gap) {
   return gap.angle === undefined ? y - gap.y : (y - gap.y) * gap.cos - (x - gap.x) * gap.sin;
 }
 
+// The intact half of the deck beside Kepler's gap is a charging bridge.
+export function chargingBridge(course, racer) {
+  if (racer.jump || racer.fall) return;
+  return course.gaps.find(gap => {
+    if (!gap.bridgeSpeed) return false;
+    const d = alongGap(racer.x, racer.y, gap);
+    const side = acrossGap(racer.x, racer.y, gap);
+    return d >= gap.start && d < gap.end && side <= -gap.width / 2 &&
+      side >= -gap.offset - course.radius - TRACK_SHOULDER - 4;
+  });
+}
+
 export function updateJump(racer, previousX, previousY, nearest, course, elapsed, dt) {
   if (racer.jump) {
     const jump = racer.jump;
@@ -71,6 +83,15 @@ export function updateJump(racer, previousX, previousY, nearest, course, elapsed
     if (deckAt <= jump.landBy && nearest.distance <= course.radius - SHIP_CLEARANCE) {
       const age = elapsed - deckAt;
       racer.touchdown = { at: deckAt, x: racer.x - racer.vx * age, y: racer.y - racer.vy * age, angle: racer.angle };
+      if (gap.landingSpeed) {
+        const speed = Math.hypot(racer.vx, racer.vy);
+        const boost = Math.max(speed + 55, gap.landingSpeed) / speed;
+        racer.vx *= boost;
+        racer.vy *= boost;
+        racer.touchdown.boosted = true;
+        racer.missionHint = "Landing boost";
+        racer.missionHintUntil = deckAt + .65;
+      }
       return;
     }
     racer.fall = { at: elapsed, reason: deckAt > jump.landBy ? "Short jump · Boost before the ramp" : "Missed landing" };

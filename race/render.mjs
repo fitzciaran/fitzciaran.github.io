@@ -496,7 +496,8 @@ export function createRenderer(canvas, minimap) {
       const scale = 1 + .52 * lift;
       ctx.scale(scale + .11 * settle, scale - .22 * settle);
     }
-    const padBurst = racer.speedPadAt != null && elapsed - racer.speedPadAt < .28;
+    const padBurst = (racer.speedPadAt != null && elapsed - racer.speedPadAt < .28) ||
+      (racer.touchdown?.boosted && age >= 0 && age < .24);
     if (racer.throttle || padBurst) {
       const boostOnly = racer.boosting && racer.boostOnly;
       const flameWidth = boostOnly ? 9 : 5;

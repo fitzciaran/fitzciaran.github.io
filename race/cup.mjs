@@ -5,7 +5,7 @@ import { pilots, drawPortrait } from "./portraits.mjs";
 const chapters = [
   ["Blackout", 2, "The beacon’s dead. Each circuit feeds one of its coils. Four races to light it up again. Winner keeps the cup!"],
   ["Live wire", 0, "One coil down! Those orange diamonds leave a nasty trail. Drop one on the straight and watch your mirrors."],
-  ["Mind the gap", 3, "The flare took out the bridge! I’ve checked the ramp twice. Or you could take the left lane…"],
+  ["Mind the gap", 3, "Hit the lime ramp on the right and stick the landing for a speed burst! The left bridge slows you down, but it charges your ship."],
   ["Last light", 1, "One more coil, darling. When that light comes on, the whole city will see who took the crown."],
 ];
 const places = ["1st", "2nd", "3rd", "4th"];

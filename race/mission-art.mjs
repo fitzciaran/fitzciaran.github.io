@@ -50,9 +50,10 @@ function paintJumpLane(ctx, gap, top, bottom) {
     ctx.lineTo(lip + x, bottom - 12);
     ctx.stroke();
   }
+  // Match the accelerator on the far side. Only a landing fires it.
   const runway = ctx.createLinearGradient(deck, 0, deck + 92, 0);
-  runway.addColorStop(0, "#2a7382");
-  runway.addColorStop(1, "#21668100");
+  runway.addColorStop(0, "#548936");
+  runway.addColorStop(1, "#51904400");
   ctx.fillStyle = runway;
   ctx.fillRect(deck, top, 92, span);
   for (const y of [top, bottom - 5]) {
@@ -60,14 +61,22 @@ function paintJumpLane(ctx, gap, top, bottom) {
     ctx.fillRect(lip - 95, y - 2, 95, 9);
     ctx.fillStyle = "#dfff82";
     ctx.fillRect(lip - 95, y, 95, 5);
-    ctx.fillStyle = "#9efffa";
+    ctx.fillStyle = "#dfff82";
     for (let i = 0; i < 5; i++) ctx.fillRect(deck + 5 + i * 18, y, 11, 5);
   }
   ctx.fillStyle = "#f3ffd9";
   ctx.fillRect(lip - 5, top, 5, span);
-  ctx.fillStyle = "#b9ffff";
+  ctx.fillStyle = "#eaffb0";
   ctx.fillRect(deck, top, 5, span);
-  for (let i = 0; i < 4; i++) ctx.fillRect(deck + 11 + i * 7, top + 14, 3, span - 28);
+  ctx.strokeStyle = "#edffad";
+  ctx.lineWidth = 5;
+  for (const x of [deck + 12, deck + 34, deck + 56]) {
+    ctx.beginPath();
+    ctx.moveTo(x, top + 13);
+    ctx.lineTo(x + 13, center);
+    ctx.lineTo(x, bottom - 13);
+    ctx.stroke();
+  }
 }
 
 export function paintCourseFeatures(ctx, course) {
@@ -110,7 +119,16 @@ export function paintCourseFeatures(ctx, course) {
     ctx.rotate(gap.angle ?? 0);
     const minY = gap.width ? -gap.width / 2 : -lane;
     const maxY = gap.width ? Math.min(gap.width / 2, lane - gap.offset) : lane;
-    if (course.id === "kepler") {
+    if (gap.bridgeSpeed) {
+      // Mark the limits of the slow lane alongside the launch and landing.
+      const rail = -gap.offset - lane;
+      ctx.fillStyle = "#3ad2dc24";
+      ctx.fillRect(gap.start, rail, gap.end - gap.start, minY - rail);
+      ctx.fillStyle = "#76f2eb";
+      for (const x of [gap.start, gap.end - 18]) {
+        for (let i = 0; i < 3; i++) ctx.fillRect(x + i * 7, rail + 7, 4, minY - rail - 14);
+      }
+      for (const y of [rail, minY - 3]) ctx.fillRect(gap.start, y, gap.end - gap.start, 3);
       paintJumpLane(ctx, gap, minY, maxY);
       ctx.restore();
       continue;

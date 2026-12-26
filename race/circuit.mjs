@@ -1,5 +1,5 @@
 import { checkCheckpoint } from "./checkpoints.mjs";
-import { courseObstacleContact, FALL_DURATION, missionRespawn, updateCourseAbilities, updateJump, withinSurface } from "./mission-physics.mjs";
+import { chargingBridge, courseObstacleContact, FALL_DURATION, missionRespawn, updateCourseAbilities, updateJump, withinSurface } from "./mission-physics.mjs";
 import { statsForPilot } from "./pilots.mjs";
 import { LAP_COUNT, recordTimingGate } from "./timing.mjs";
 import { defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
@@ -82,10 +82,10 @@ function hitsTrail(racer, trails, elapsed, own = false) {
   return false;
 }
 
-function updateBoost(racer, input, elapsed, dt, rechargeStrips, grounded) {
+function updateBoost(racer, input, elapsed, dt, rechargeStrips, grounded, bridge) {
   if (!input.boost) racer.boostLocked = false;
   racer.recharging = false;
-  racer.boosting = Boolean(grounded && input.boost && !input.brake && !racer.boostLocked && racer.energy > 0);
+  racer.boosting = Boolean(grounded && !bridge && input.boost && !input.brake && !racer.boostLocked && racer.energy > 0);
   racer.boostOnly = racer.boosting && !input.throttle;
   if (racer.boosting) {
     racer.energy = Math.max(0, racer.energy - BOOST_DRAIN * dt);
@@ -242,7 +242,8 @@ export function updateRacer(racer, input, elapsed, dt, rivals = [], course = def
     racer.trailUntil = 0;
     return;
   }
-  updateBoost(racer, input, elapsed, dt, course.rechargeStrips, !racer.jump && !racer.fall);
+  const bridge = course.gaps.length && chargingBridge(course, racer);
+  updateBoost(racer, input, elapsed, dt, course.rechargeStrips, !racer.jump && !racer.fall, bridge);
   if (racer.fall) {
     if (elapsed >= racer.fall.at + FALL_DURATION) {
       const hint = racer.fall.reason;
@@ -267,6 +268,14 @@ export function updateRacer(racer, input, elapsed, dt, rivals = [], course = def
     racer.throttle = false;
   } else {
     drive(racer, input, dt, factor);
+    if (bridge) {
+      const speed = Math.hypot(racer.vx, racer.vy);
+      if (speed > bridge.bridgeSpeed) {
+        const drag = Math.max(bridge.bridgeSpeed, speed - 2200 * dt) / speed;
+        racer.vx *= drag;
+        racer.vy *= drag;
+      }
+    }
   }
 
   const previousX = racer.x;

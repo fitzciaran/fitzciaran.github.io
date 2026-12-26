@@ -75,6 +75,40 @@ test("Kepler's straight opening launches every pilot and settles on the far lip"
   }
 });
 
+test("Kepler rewards the jump through the bend even if the bridge pilot boosts on exit", () => {
+  const course = getTrack("kepler");
+  function run(pilot, lane, boostOnExit) {
+    const ship = createRacer(pilot, 0, course);
+    ship.hazardsEnabled = false;
+    let charged = false;
+    for (let tick = 1; tick <= 240 && ship.crossed < 4; tick++) {
+      const d = course.nearestTrack(ship.x, ship.y).progress;
+      const ahead = course.pointAt(d + 195);
+      const bend = angleDelta(course.pointAt(d + 68).angle, course.pointAt(d + 235).angle);
+      const offset = d > 710 && d < course.length - 90 ? Math.min(50, Math.max(-50, bend * 100)) : lane;
+      const aim = Math.atan2(ahead.y + offset * Math.cos(ahead.angle) - ship.y,
+        ahead.x - offset * Math.sin(ahead.angle) - ship.x);
+      const boost = boostOnExit && d > 690 && d < 805;
+      updateRacer(ship, { aim, boost, throttle: !boost }, tick * STEP, STEP, [], course);
+      charged ||= ship.recharging;
+      assert.equal(ship.fall, null);
+    }
+    assert.equal(ship.crossed, 4);
+    assert.equal(ship.impactAt, null);
+    assert.equal(charged, lane < 0);
+    assert.equal(Boolean(ship.touchdown?.boosted), lane > 0);
+    return ship;
+  }
+  for (const pilot of [0, 1, 2, 3]) {
+    const jump = run(pilot, 32, false);
+    for (const boost of [false, true]) {
+      const bridge = run(pilot, -32, boost);
+      assert.ok(bridge.checkpointAt - jump.checkpointAt > .12);
+      assert.ok(bridge.energy - jump.energy > .15);
+    }
+  }
+});
+
 test("Kepler's ramp can be cleared at boost pace, bypassed on the left, or missed at low speed", () => {
   const course = getTrack("kepler");
   const ramp = course.gaps[0];

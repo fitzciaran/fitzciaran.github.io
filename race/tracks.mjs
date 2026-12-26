@@ -18,7 +18,7 @@ const definitions = [
     pads: [[.105, 40], [.608, 36]],
   },
   {
-    id: "kepler", name: "Kepler Bend", description: "Take the ramp for speed or stay left to recharge. Bumpers guard the infield.",
+    id: "kepler", name: "Kepler Bend", description: "Land the right jump for a speed burst or take the slower charging bridge on the left.",
     radius: 84, surface: "#333344", edge: "#786883",
     medalTimes: [32.9, 36, 40], sectorPace: [.299, .713, 1],
     anchors: [
@@ -27,10 +27,10 @@ const definitions = [
       [1540, 165], [1210, 155], [900, 245], [590, 155], [330, 235],
       [204, 460], [238, 710], [360, 885],
     ],
-    strips: [[.10, -40], [.45, 35], [.78, -39]],
+    strips: [[.126, -34], [.45, 35], [.78, -39]],
     // Bring the accelerator up to the lip and cover the straight line off the grid.
     pads: [[.0935, 35, 64]],
-    jumpLanes: [[.126, 61, 214, 108, .45]],
+    jumpLanes: [[.126, 61, 214, 108, .45, { bridgeSpeed: 360, landingSpeed: 645 }]],
     obstacles: [[.245, 55, 24], [.393, -54, 25], [.758, 51, 26]],
   },
   {
@@ -207,9 +207,9 @@ export function buildTrack({
   const polarity = polarityLanes.map(([fraction, offset, length, width, polarity]) =>
     ({ ...featureAt(fraction, offset), progress: trackLength * fraction, length, width, polarity }));
   const barriers = obstacles.map(([fraction, offset, radius]) => ({ ...featureAt(fraction, offset), radius }));
-  const ramps = jumpLanes.map(([fraction, offset, length, width, flightTime]) =>
+  const ramps = jumpLanes.map(([fraction, offset, length, width, flightTime, rewards]) =>
     ({ ...featureAt(fraction, offset), progress: trackLength * fraction, start: -length / 2, end: length / 2,
-      width, offset, flightTime }));
+      width, offset, flightTime, ...rewards }));
 
   const padding = course.radius + TRACK_SHOULDER + 1;
   const xs = centerline.map(point => point.x);

@@ -84,7 +84,7 @@ At the finish, press Enter to race again or Esc to exit. Open **Race analysis** 
 Choose a circuit in Standings to race a rival, or use the shortcut in Race analysis to chase the next place. Rival ghosts follow medal replays adjusted to their target times. Three rivals are faster than gold. The overall board suggests a circuit where the next rival has the biggest advantage.
 
 - **Faraday Loop** uses lime chevrons for the speed pads and solid cyan strips for recharge. The pads are on the straights and the recharge strips are on separate bends. Pads can push Nova up to 715 u/s without spending energy.
-- **Kepler Bend** gives you a choice at the end of the main straight. Follow the lime pad on the right and jump, or take the grounded recharge line on the left. Bumpers guard the infield.
+- **Kepler Bend** gives you a choice at the end of the main straight. Land the jump on the right for a free speed burst. The cyan bridge on the left slows you down and suspends boost while you recharge. Bumpers guard the infield.
 - **Periapsis Weave** brings polarity to one side of the track. Match the lane with Q or Switch, or stay clear of it.
 - **Ion Causeway** is a wide, fast triangle. Follow the pad chain for pace or recharge on the outside line.
 - **Cinder Switchback** trades high-speed straights for a tight infield hairpin and offset bumpers.

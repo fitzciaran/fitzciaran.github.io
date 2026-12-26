@@ -30,9 +30,12 @@ function driver(ship, course, difficulty) {
     const ahead = course.pointAt(progress + look);
     let offset = recovering ? 0 : lane + clamp(bend * 34, -22, 22);
     const ramp = course.gaps[0];
-    if (ramp && Math.abs(courseOffset(progress, ramp.progress, course.length)) < 440) {
-      offset = -34;
-    }
+    // Send one rival down Kepler's fast line. Leave room to turn after touchdown.
+    const attackRamp = ramp?.landingSpeed && difficulty > 0 && ship.slot === 1 && !recovering;
+    const toRamp = ramp ? courseOffset(ramp.progress, progress, course.length) : Infinity;
+    const onApproach = attackRamp && toRamp < 540 && toRamp > -ramp.start;
+    if (onApproach) offset = 32;
+    else if (!attackRamp && Math.abs(toRamp) < 440) offset = -34;
     for (const other of field) {
       if (other === ship || raceEnded(other)) continue;
       const dx = other.x - ship.x, dy = other.y - ship.y;
@@ -45,7 +48,7 @@ function driver(ship, course, difficulty) {
       ahead.x - Math.sin(ahead.angle) * offset - ship.x);
     const error = Math.abs(angleDelta(ship.angle, aim));
     const pace = [310, 388, 485][difficulty] + (2 - ship.slot) * 32;
-    const target = pace - Math.min(95, Math.abs(bend) * 55);
+    const target = onApproach ? 540 : pace - Math.min(95, Math.abs(bend) * 55);
     const boost = difficulty > 0 && ship.energy > .23 && speed > 300 && speed < target + 40 &&
       Math.abs(bend) < .24 && error < .15;
     const power = ship.armed && elapsed - lastDrop > 8 && Math.abs(bend) < .35 &&
@@ -53,7 +56,7 @@ function driver(ship, course, difficulty) {
     if (power) lastDrop = elapsed;
     const zone = polarityZoneAt(course, ship);
     return { aim, throttle: error < .9 && speed < target && !boost, boost, power,
-      brake: error > 1 || speed > target + 65, polarity: !!zone && zone.polarity !== ship.polarity };
+      brake: error > 1 || (!onApproach && speed > target + 65), polarity: !!zone && zone.polarity !== ship.polarity };
   };
 }
 
