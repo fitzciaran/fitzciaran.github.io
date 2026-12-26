@@ -3,7 +3,7 @@ export const stories = {
   relay: [
     ["Emergency postage", 4, "Storm took the relay down. One battery left. Sable, it says FRAGILE. That includes the courier."],
     ["Crane game", 5, "Dispatch wants a signature by midnight. Pip, can you sign for a city if the city’s underwater?"],
-    ["Open circuit", 3, "The storm ate the bridge! Pip, if I jump that gap, can you catch the battery?"],
+    ["Open circuit", 3, "The storm ate half the bridge! Pip, if I jump that gap, can you catch the battery?"],
     ["Last mile", 4, "The mast needs two contacts. I can make the jump. Sable, I need your ship on the other terminal."],
   ],
   aurora: [

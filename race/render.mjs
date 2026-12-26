@@ -1,3 +1,4 @@
+import { stormBackdrop } from "./storm.mjs";
 import { paintScenery } from "./scenery.mjs";
 import { drawHull, silhouette } from "./hulls.mjs";
 import { angleDelta, clamp } from "./circuit.mjs";
@@ -6,7 +7,7 @@ import { clipCourseDeck, paintCourseFeatures } from "./mission-art.mjs";
 import { FALL_DURATION, flightArc } from "./mission-physics.mjs";
 import { baseRaceZoom, createCamera } from "./camera.mjs";
 import { pilots } from "./portraits.mjs";
-import { tracks, defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
+import { allTracks, defaultTrack, RECHARGE_STRIP_LENGTH, RECHARGE_STRIP_WIDTH, TRACK_SHOULDER } from "./tracks.mjs";
 
 const JUMP_HEIGHT = 43;
 const trailIcon = new Path2D("M -13 7 L -6 -2 L 0 5 L 11 -8 M 5 -8 L 11 -8 L 11 -2");
@@ -137,7 +138,7 @@ export function createRenderer(canvas, minimap) {
       const surface = trackSurface.getContext("2d");
       surface.setTransform(scale, 0, 0, scale, -trackBounds.x * scale, -trackBounds.y * scale);
       surface.save();
-      paintScenery(surface, track, tracks.indexOf(track));
+      paintScenery(surface, track, allTracks.indexOf(track));
       clipCourseDeck(surface, track);
       paintTrack(surface);
       surface.restore();
@@ -712,11 +713,12 @@ export function createRenderer(canvas, minimap) {
     updateCamera(width, height, now, dt, racer, track.bounds, reduceMotion.matches ? 0 : flightArc(racer?.jump, elapsed), bump);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawSky();
+    if (!track.cupId) drawSky();
     ctx.translate(camera.screenX, camera.screenY);
     ctx.scale(camera.zoom, camera.zoom);
     ctx.translate(-camera.x, -camera.y);
     const clock = racer ? elapsed : now / 1000;
+    if (track.cupId === "relay") stormBackdrop(ctx, track, camera, width, height, reduceMotion.matches ? null : clock);
     drawTrack(racer, clock);
     if (!racer) {
       for (let i = 0; i < pilots.length; i++) {

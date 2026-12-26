@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { missions } from "../race/missions.mjs";
-import { tracks } from "../race/tracks.mjs";
+import { allTracks } from "../race/tracks.mjs";
 import { circuitRoutes, driveCircuit } from "./drive-circuit.mjs";
 import { missionGoldRoutes, pilotMission } from "./drive-mission.mjs";
 
@@ -25,7 +25,7 @@ const lines = [
   "// Gold, silver, and bronze runs in order. Frames are [ms, x * 10, y * 10, angle * 1000].",
   "export const medalReplays = {",
 ];
-for (const course of [...tracks, ...missions]) {
+for (const course of [...allTracks, ...missions]) {
   lines.push(`  ${JSON.stringify(course.id)}: [`);
   for (const [index, target] of course.medalTimes.entries()) {
     const { replay, clean } = course.open ? driveMission(course, index) : driveCircuit(course, circuitRoutes[course.id][index]);

@@ -89,7 +89,7 @@ export function paintScenery(ctx, track, number) {
     ctx.fillStyle = "#d4e5ef";
     ctx.font = "italic 900 16px Segoe UI";
     ctx.textAlign = "center";
-    ctx.fillText(sponsors[(number + 5 * i) % sponsors.length], 0, 6, 170);
+    ctx.fillText(track.signs?.[i] ?? sponsors[(number + 5 * i) % sponsors.length], 0, 6, 170);
     ctx.restore();
   }
 }

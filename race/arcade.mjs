@@ -1,7 +1,7 @@
 import { angleDelta, clamp, createRacer, raceEnded, resolveShipContact, STEP, updateRacer } from "./circuit.mjs";
 import { polarityZoneAt } from "./mission-physics.mjs";
 import { raceCountdown, raceOrder } from "./session.mjs";
-import { courseOffset, getTrack } from "./tracks.mjs";
+import { bonusTracks, courseOffset, getTrack } from "./tracks.mjs";
 
 export const cupTracks = ["faraday", "ion-causeway", "kepler", "eclipse-crown"].map(getTrack);
 export const baseCups = [
@@ -17,7 +17,7 @@ export const cups = [
   ...baseCups,
   { id: "relay", name: "Relay Cup", level: "Storm run", requires: 1,
     rule: "Full batteries at launch · No trail pickups",
-    courses: ["ion-causeway", "tidal-quay", "kepler", "rift-ridge"].map(getTrack) },
+    courses: bonusTracks.filter(t => t.cupId === "relay") },
   { id: "aurora", name: "Aurora Cup", level: "Fox hunt", requires: 3,
     rule: "Double points at Gate Nine",
     courses: ["halo-run", "echo-basin", "zero-hour", "gate-nine"].map(getTrack) },

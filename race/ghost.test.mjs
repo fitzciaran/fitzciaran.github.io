@@ -6,7 +6,7 @@ import { inviteLink, readInvite } from "./invites.mjs";
 import { ghostOptions, resolveGhost } from "./medal-ghosts.mjs";
 import { missions } from "./missions.mjs";
 import { LAP_COUNT } from "./timing.mjs";
-import { defaultTrack, getTrack, tracks, TRACK_SHOULDER } from "./tracks.mjs";
+import { defaultTrack, getTrack, allTracks as tracks, TRACK_SHOULDER } from "./tracks.mjs";
 
 test("each selectable medal ghost follows its circuit and reaches its medal cutoff", () => {
   for (const course of tracks) {

@@ -2,7 +2,7 @@ import { stories } from "./stories.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { baseCups, createArcadeRace, cups, roundMultiplier, cupTracks, scoreRound } from "./arcade.mjs";
-import { tracks } from "./tracks.mjs";
+import { allTracks, tracks } from "./tracks.mjs";
 
 const names = ["Nova", "Ember", "Moss", "Violet", "Pip", "Sable"];
 const rookie = course => createArcadeRace({ start: 0, course, names, pilot: 1, difficulty: 0 });
@@ -19,7 +19,7 @@ test("Arcade freezes all pilots on pause and resumes without catch-up", () => {
 });
 
 test("Rookie rivals finish every circuit with the player idle", () => {
-  for (const track of tracks) {
+  for (const track of allTracks) {
     const race = rookie(track);
     let rivals;
     for (let i = 1; i <= 1000; i++) {
