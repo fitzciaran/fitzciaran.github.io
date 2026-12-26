@@ -7,6 +7,8 @@ import { circuitRoutes, driveCircuit } from "../scripts/drive-circuit.mjs";
 import { medalFor } from "./timing.mjs";
 
 test("each bonus circuit has a unique layout and belongs to its own cup", () => {
+  assert.equal(allTracks.length, 24);
+  for (const cup of cups) assert.equal(cup.courses.length, 4);
   assert.equal(new Set(allTracks.map(t => t.id)).size, allTracks.length);
   assert.equal(new Set(allTracks.map(t => JSON.stringify(t.centerline))).size, allTracks.length);
   for (const track of bonusTracks) {

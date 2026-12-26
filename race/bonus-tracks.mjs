@@ -57,3 +57,64 @@ export const relayCourses = [
     polarityLanes: [[.51,-18,160,63,"amber"],[.79,-18,160,65,"cyan"]],
   },
 ];
+
+export const auroraCourses = [
+  {
+    id: "vulpine-orbit", name: "Vulpine Orbit", signs: ["TAIL SWEEP", "POLAR ARC", "FOX EARS"],
+    description: "Follow the tail through the long sweep. Cut inside for speed or take the wide strip before the twin peaks.",
+    radius: 105, surface: "#19354a", edge: "#57fac7",
+    medalTimes: [29.4, 36.5, 42], sectorPace: [.321, .665, 1],
+    anchors: [
+      [510,980],[970,995],[1520,912],[1950,668],[2090,361],[1880,222],
+      [1525,450],[1250,525],[1090,294],[935,104],[710,318],[423,138],
+      [215,268],[142,620],[257,855],
+    ],
+    pads: [[.085,0],[.203,-22],[.41,-6],[.872,-15]],
+    strips: [[.205,49],[.515,45],[.756,44]],
+  },
+  {
+    id: "mirror-floe", name: "Mirror Floe", signs: ["ICE BREAK", "DISH ARRAY", "SLALOM"],
+    description: "Cross the ice on the right ramp or skim the left strip. Thread the slalom past the listening station.",
+    radius: 94, surface: "#294668", edge: "#9ce4ff",
+    medalTimes: [35.3, 45, 50], sectorPace: [.328, .673, 1],
+    anchors: [
+      [485,1240],[945,1240],[1460,1240],[1730,1180],[1805,956],[1610,752],
+      [1840,505],[1765,235],[1500,126],[1220,273],[1110,630],[900,772],
+      [705,606],[838,331],[709,144],[380,239],[186,485],[366,736],[172,1010],
+    ],
+    pads: [[.081,37],[.355,0],[.59,8]],
+    strips: [[.104,-42],[.266,32],[.55,-36],[.83,41]],
+    jumpLanes: [[.104,62,204,110,.44,{ bridgeSpeed: 345, landingSpeed: 640 }]],
+    obstacles: [[.245,72,16],[.718,66,21],[.857,-68,18]],
+  },
+  {
+    id: "split-second", name: "Split Second", signs: ["AMBER ARC", "CYAN ARC", "TICK TOCK"],
+    description: "Switch to amber on the outer dial and cyan on the return. Save a burst for the last dogleg.",
+    radius: 85, surface: "#362943", edge: "#ffbf73",
+    medalTimes: [34, 40, 45], sectorPace: [.309, .628, 1],
+    anchors: [
+      [601,1210],[1060,1165],[1185,906],[1450,881],[1700,993],[1925,755],
+      [1782,538],[1510,513],[1420,241],[1075,115],[795,229],[666,508],
+      [911,665],[810,848],[547,775],[425,542],[175,630],[196,960],[359,1130],
+    ],
+    pads: [[.05,-10],[.272,10],[.537,0],[.923,2]],
+    strips: [[.147,42],[.44,-37],[.74,36]],
+    polarityLanes: [[.218,-16,146,69,"amber"],[.615,18,145,67,"cyan"]],
+  },
+  {
+    id: "lantern-gate", name: "Lantern Gate", signs: ["JUMP RIGHT", "CYAN LOOP", "AMBER EXIT"],
+    description: "Launch through the portal, hold cyan on the far loop and switch to amber for the run home.",
+    radius: 90, surface: "#352851", edge: "#fa94fa",
+    medalTimes: [41, 48, 56], sectorPace: [.325, .655, 1],
+    anchors: [
+      [473,1150],[1010,1150],[1510,1150],[1880,1144],[2160,922],[2070,690],
+      [1720,638],[1555,445],[1760,242],[1545,90],[1240,206],[1060,570],
+      [839,782],[580,692],[557,462],[757,244],[570,113],[255,245],[149,537],[283,815],[207,1014],
+    ],
+    pads: [[.075,36],[.238,-5],[.49,0],[.778,0]],
+    strips: [[.098,-36],[.325,34],[.591,-43],[.878,37]],
+    jumpLanes: [[.098,60,216,110,.46,{ bridgeSpeed: 345, landingSpeed: 660 }]],
+    polarityLanes: [[.382,-12,146,64,"cyan"],[.824,-16,138,67,"amber"]],
+    obstacles: [[.55,66,17],[.696,-66,17]],
+  },
+];

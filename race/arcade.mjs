@@ -19,8 +19,8 @@ export const cups = [
     rule: "Full batteries at launch · No trail pickups",
     courses: bonusTracks.filter(t => t.cupId === "relay") },
   { id: "aurora", name: "Aurora Cup", level: "Fox hunt", requires: 3,
-    rule: "Double points at Gate Nine",
-    courses: ["halo-run", "echo-basin", "zero-hour", "gate-nine"].map(getTrack) },
+    rule: "Double points at Lantern Gate",
+    courses: bonusTracks.filter(t => t.cupId === "aurora") },
 ];
 
 export function roundMultiplier(cup, round) {

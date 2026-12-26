@@ -1,4 +1,4 @@
-import { relayCourses } from "./bonus-tracks.mjs";
+import { relayCourses, auroraCourses } from "./bonus-tracks.mjs";
 import { GATES_PER_SECTOR, SECTOR_COUNT } from "./timing.mjs";
 
 export const TRACK_SHOULDER = 18;
@@ -339,7 +339,10 @@ export function buildTrack({
 export const tracks = definitions.map(buildTrack);
 export const defaultTrack = tracks[0];
 // The original championship and its overall rankings keep their fixed roster.
-export const bonusTracks = relayCourses.map(def => buildTrack({ ...def, cupId: "relay" }));
+export const bonusTracks = [
+  ...relayCourses.map(def => buildTrack({ ...def, cupId: "relay" })),
+  ...auroraCourses.map(def => buildTrack({ ...def, cupId: "aurora" })),
+];
 export const allTracks = [...tracks, ...bonusTracks];
 const trackIndex = new Map(allTracks.map(track => [track.id, track]));
 export const getTrack = id => trackIndex.get(id);

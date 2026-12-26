@@ -10,7 +10,7 @@ export const stories = {
     ["Follow that fox", 5, "Mum drew that fox on every parcel she sent from Gate Nine. Now it’s running across the sky."],
     ["Hot mic", 1, "The dishes picked up a lullaby between stations. Sable, that fox is singing your name."],
     ["Borrowed seconds", 0, "One lap before the clock breaks. I’ll race the second hand. Pip, stall the minute hand."],
-    ["Night delivery", 5, "The fox went through the gate. If I miss the return window, Pip, deliver the letters for me."],
+    ["Night delivery", 5, "Lantern Gate leads back to Gate Nine! If I miss the return window, Pip, deliver the letters for me."],
   ],
   beacon: [
     ["Blackout", 2, "The beacon’s dead. Four circuits, four coils. Race hard enough and the city gets its lights back."],

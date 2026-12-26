@@ -1,3 +1,4 @@
+import { auroraBackdrop } from "./aurora.mjs";
 import { stormBackdrop } from "./storm.mjs";
 import { paintScenery } from "./scenery.mjs";
 import { drawHull, silhouette } from "./hulls.mjs";
@@ -719,6 +720,7 @@ export function createRenderer(canvas, minimap) {
     ctx.translate(-camera.x, -camera.y);
     const clock = racer ? elapsed : now / 1000;
     if (track.cupId === "relay") stormBackdrop(ctx, track, camera, width, height, reduceMotion.matches ? null : clock);
+    if (track.cupId === "aurora") auroraBackdrop(ctx, track, camera, width, height, reduceMotion.matches ? 0 : clock);
     drawTrack(racer, clock);
     if (!racer) {
       for (let i = 0; i < pilots.length; i++) {

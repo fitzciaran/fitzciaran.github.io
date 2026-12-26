@@ -54,7 +54,7 @@ function pier(ctx, time) {
   }
 }
 
-function dish(ctx,time) {
+export function dish(ctx,time) {
   plate(ctx,"M-44 85 L-12 0 H12 L44 85Z","#73608d");
   plate(ctx,"M-64 70 H64 V92 H-64Z","#202440");
   ctx.rotate(-.43 + .19 * Math.sin(time));
