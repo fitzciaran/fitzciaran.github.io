@@ -148,10 +148,7 @@ export function createRaceHud(document) {
   function showResults(player, record, practice, multiplayer, course, achievements) {
     const newRace = Boolean(achievements?.race);
     const newLap = Boolean(achievements?.lap);
-    const celebration = el("record-celebration");
-    celebration.hidden = !newRace && !newLap;
-    celebration.textContent = newRace && newLap ? "New race and lap records!" :
-      newRace ? "New race record!" : newLap ? "New lap record!" : "";
+    el("hud").hidden = true;
     el("finish-stat").classList.toggle("new-record", newRace);
     el("lap-stat").classList.toggle("new-record", newLap);
     el("race-record-badge").hidden = !newRace;
@@ -219,7 +216,6 @@ export function createRaceHud(document) {
       return row;
     }));
     el("results").scrollTop = 0;
-    el("results-title").focus();
   }
 
   function updateTiming(player, elapsed, referenceLap, course, runTime, ghostTimes) {

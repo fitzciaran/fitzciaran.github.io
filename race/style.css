@@ -358,11 +358,6 @@ h2 { font-size: clamp(1.7rem, 3.6vw, 2.7rem); margin: 0 0 .3rem; letter-spacing:
 }
 @media (pointer: coarse) { .lesson-keys { display: none; } }
 .ship summary { cursor: pointer; color: #bed0d9; font-weight: 600; padding: .4rem 0; }
-#results .actions { margin: .6rem 0 1rem; }
-#tour-next { grid-column: 1 / -1; }
-#results-title { margin-bottom: .35rem; }
-#next-goal { color: var(--accent); font-weight: 650; margin: .4rem 0; }
-#finish-line { margin-bottom: .7rem; }
 .desktop-help { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem 1rem; margin: 0; }
 .desktop-help div { display: flex; flex-direction: column; align-items: start; gap: .3rem; }
 .desktop-help dt { font: 600 1rem/1.25 "Segoe UI", sans-serif; color: #d5e0e4; letter-spacing: normal; text-transform: none; }
@@ -927,30 +922,6 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
   background: repeating-linear-gradient(115deg, transparent 0 8px, #36562032 8px 14px);
   mask-image: linear-gradient(90deg, transparent, black);
 }
-.finish-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem 1rem; margin-bottom: .85rem; }
-.finish-heading #results-title { font-size: clamp(1.85rem, 4vw, 2.75rem); margin: 0; line-height: 1.05; }
-#finish-clock { font: italic 850 clamp(1.8rem, 4vw, 2.65rem)/1.1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; color: var(--accent); }
-#results.milestone {
-  background: linear-gradient(155deg, #304644 0, #122633 14rem, #0b151d 30rem);
-  border-color: #b7d883;
-}
-.milestone .results-heading { position: relative; }
-.milestone .results-heading::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 34%;
-  height: 20px;
-  transform: skewX(-20deg);
-  background: repeating-conic-gradient(#dbfe97 0 25%, transparent 0 50%) 0 0 / 20px 20px;
-  mask-image: linear-gradient(to right, transparent, black);
-}
-.milestone #result-rank { border-color: var(--accent); background: #254036; }
-@media (prefers-reduced-motion: no-preference) {
-  .milestone .rank-emblem { animation: podium .65s ease-out; }
-  @keyframes podium { from { transform: scale(2) rotate(-35deg); opacity: 0; } }
-}
 @media (max-width: 960px) {
   #track-place { align-self: flex-start; }
   .quick-start { margin: .15rem 0 .55rem; }
@@ -964,8 +935,6 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
   .classic { font-size: .82rem; }
   .quick-start p { font-size: .83rem; }
   #race-now::after { width: 2rem; }
-  .milestone .results-heading::after { width: 20%; }
-  #results .actions button { font-size: 1rem; }
 }
 .guide-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; margin-bottom: 1rem; }
 #guide-mode { padding: .6rem; background: #19313f; }

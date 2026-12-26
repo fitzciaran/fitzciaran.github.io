@@ -542,6 +542,19 @@ function updateReplay() {
   });
 }
 
+function setAnalysis(open) {
+  el("finish-analysis").hidden = !open;
+  el("finish-summary").hidden = open;
+  el("finish-analysis").scrollTop = 0;
+  const toggle = el("analysis-toggle");
+  toggle.textContent = open ? "Back to result" : "Race analysis";
+  toggle.setAttribute("aria-expanded", String(open));
+  if (open) el("finish-analysis").focus({ preventScroll: true });
+  else el("results-title").focus({ preventScroll: true });
+}
+
+el("analysis-toggle").onclick = () => setAnalysis(el("finish-analysis").hidden);
+
 function showResults() {
   resultsAt = Infinity;
   const { course } = race;
@@ -573,8 +586,35 @@ function showResults() {
   const tourNext = el("tour-next");
   const tour = timeTrial ? tourProgress() : null;
   tourNext.hidden = true;
-  el("finish-clock").textContent = current.finish === null ? "" : displayTime(current.finish);
-  el("results").classList.remove("milestone");
+  const award = timeTrial && current.finish !== null ? medalFor(current.finish, course) : null;
+  el("results").dataset.medal = award ?? "";
+  el("finish-badge").toggleAttribute("hidden", !award);
+  el("results").dataset.dnf = current.finish === null;
+  const route = el("finish-route");
+  route.toggleAttribute("hidden", !timeTrial || Boolean(award));
+  if (!route.hasAttribute("hidden")) {
+    const { x, y, width, height } = course.bounds;
+    route.setAttribute("viewBox", [x, y, width, height].join(" "));
+    const path = course.centerline.map(p => p.x + "," + p.y).join(" ");
+    for (const line of route.querySelectorAll("polygon")) line.setAttribute("points", path);
+    const marker = route.querySelector("circle");
+    marker.setAttribute("cx", race.result.x);
+    marker.setAttribute("cy", race.result.y);
+  }
+  el("finish-mode").textContent = !timeTrial ? "Multiplayer" : timeTrial.tourMedal ? "Circuit tour" :
+    timeTrial.rival ? "Rival duel" : timeTrial.targetMs ? "Challenge" : "Time trial";
+  el("finish-clock").textContent = current.finish === null ? "DNF" : displayTime(current.finish);
+  const comparison = el("finish-comparison");
+  comparison.hidden = !record || current.finish === null;
+  if (!comparison.hidden) {
+    const best = recordAtStart.finish;
+    const gain = best === null ? 0 : Math.floor(best * 1000) - Math.floor(current.finish * 1000);
+    comparison.dataset.record = Boolean(achievements.race);
+    comparison.textContent = best === null ? "First finish!" :
+      gain === 0 ? "Personal best matched" : gain > 0 ? "New personal best  ·  −" + (gain / 1000).toFixed(3) + " s" :
+      "+" + (-gain / 1000).toFixed(3) + " s off your best  ·  " + displayTime(best);
+  }
+
   const chase = el("chase-next");
   chase.hidden = true;
   el("result-rank").hidden = !tour || current.finish === null;
@@ -590,7 +630,6 @@ function showResults() {
     const cleanSweep = !tour.next && (recordAtStart.finish ?? Infinity) > course.medalTimes[0];
     const champion = overall.place === 1 && previousBoard.overall.place !== 1;
     if (unlocked || cleanSweep || champion) {
-      el("results").classList.add("milestone");
       el("results-title").textContent = champion ? "Local champion" : cleanSweep ? "All gold!" : "Local rank unlocked";
     }
     el("result-place").textContent = "Circuit #" + local.place + (gained > 0 ? "  ↑" + gained : "") +
@@ -632,19 +671,16 @@ function showResults() {
   goal.hidden = !record || current.finish === null || Boolean(timeTrial?.targetMs);
   if (!goal.hidden) {
     const target = medalTargets(course).reverse().find(t => t.time < record.finish);
-    const time = target?.time ?? record.finish;
-    const gapMs = Math.max(1, Math.floor(current.finish * 1000) - Math.floor(time * 1000));
-    const label = target ? target.name : "Personal best";
-    goal.textContent = label + " · " + displayTime(time) +
-      (current.finish > time ? " · Find " + (gapMs / 1000).toFixed(3) + " s" : " · Gold secured");
+    goal.hidden = !target || !achievements.race;
+    if (!goal.hidden) goal.textContent = "Next medal · " + target.name + " at " + displayTime(target.time);
     if (medalFor(current.finish, course)) tourNext.hidden = false;
   }
   if (!tourNext.hidden) {
     const { next } = tour;
-    tourNext.textContent = next ? "Tour · " + next.course.name + " · " + next.name : "View tour medals";
+    tourNext.textContent = !next ? "Medal board" : next.course === course ? "Go for " + next.name : "Next circuit";
+    tourNext.title = next ? next.course.name + " · " + next.name : "All medals";
   }
-  el("again").classList.toggle("primary", tourNext.hidden || !timeTrial?.tourMedal);
-  tourNext.classList.toggle("primary", Boolean(timeTrial?.tourMedal));
+  setAnalysis(false);
   if (achievements?.race || achievements?.lap) audio.play("record");
   else if (race.result.finish !== null) audio.play("finish");
   updateReplay();
@@ -866,6 +902,27 @@ window.addEventListener("keydown", event => {
       if (!event.repeat) resumeTrial();
     }
     return;
+  }
+  if (!el("results").hidden && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    const analysis = !el("finish-analysis").hidden;
+    if (event.code === "KeyV" || (analysis && event.code === "Escape")) {
+      event.preventDefault();
+      if (!event.repeat) setAnalysis(!analysis);
+      return;
+    }
+    if (!analysis && event.target === el("results-title") && event.code === "Enter") {
+      event.preventDefault();
+      if (!event.repeat) el("again").click();
+      return;
+    }
+    if (["ArrowRight", "ArrowLeft"].includes(event.code) && !analysis) {
+      const buttons = [...document.querySelectorAll(".finish-actions button:not([hidden]):enabled")];
+      const index = buttons.indexOf(event.target);
+      const step = event.code === "ArrowRight" ? 1 : -1;
+      buttons[((index < 0 ? 0 : index) + step + buttons.length) % buttons.length].focus();
+      event.preventDefault();
+      return;
+    }
   }
   if (event.code === "Escape" && (race || room)) {
     if (event.repeat) return;

@@ -10,6 +10,7 @@
   <link rel="preload" href="images/slipstream-grid.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="race/style.css">
   <link rel="stylesheet" href="race/title.css">
+  <link rel="stylesheet" href="race/finish.css">
 </head>
 <body>
   <canvas id="world" aria-label="Orbital race circuit"></canvas>
@@ -345,54 +346,101 @@
     <ol id="rank-list"></ol>
     <button class="primary" id="rank-play" type="button"></button>
   </dialog>
-  <section id="results" class="panel results-panel" aria-labelledby="results-title" hidden>
-    <header class="results-heading">
-      <p class="eyebrow" id="results-track">Faraday Loop</p>
-      <div class="finish-heading"><h2 id="results-title" tabindex="-1">Race complete</h2>
-      <strong id="finish-clock"></strong></div>
-      <p id="knockout-result" hidden></p>
-    </header>
-    <button id="result-rank" class="rank-strip" type="button" hidden>
-      <span class="rank-emblem" aria-hidden="true">★</span>
-      <span><strong id="result-place"></strong><small id="result-detail"></small></span>
-      <span>Standings →</span>
-    </button>
-    <button id="online-result" type="button" hidden></button>
-    <p id="finish-line"></p>
-    <p id="record-celebration" class="record-celebration" role="status" hidden></p>
-    <p id="challenge-result" class="challenge-result" hidden></p>
-    <p id="next-goal" hidden></p>
-    <div class="actions"><button id="tour-next" class="primary" type="button" hidden>Next tour target</button><button id="chase-next" type="button" hidden></button><button id="again" type="button">Race again</button><button data-leave type="button">Exit</button></div>
-    <dl class="results-data">
-      <div id="finish-stat"><dt>Finish time</dt><dd id="final-time"></dd><dd id="previous-gap" hidden></dd><dd id="race-record-badge" class="record-badge" hidden>New record</dd></div>
-      <div id="lap-stat"><dt>Best lap</dt><dd id="best-lap"></dd><dd id="lap-record-badge" class="record-badge" hidden>New record</dd></div>
-      <div id="personal-best" hidden><dt>Track record</dt><dd></dd></div>
-      <div id="personal-best-lap" hidden><dt>Lap record</dt><dd></dd></div>
-    </dl>
-    <details id="trial-ghost-splits" class="ghost-splits" hidden>
-      <summary>Ghost checkpoint splits</summary>
-      <table class="lap-table">
-        <caption></caption>
-        <thead><tr><th scope="col">Checkpoint</th><th scope="col">Time</th><th scope="col">Gap</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </details>
-    <section id="medals" class="medals" aria-labelledby="medal-result" hidden>
-      <h3 id="medal-result">Time trial medals</h3>
-      <ul id="medal-targets" class="medal-targets"></ul>
-    </section>
-    <table class="lap-table">
-      <caption>Lap and sector times</caption>
-      <thead><tr><th scope="col">Lap</th><th scope="col">Sector 1 <span>(s)</span></th><th scope="col">Sector 2 <span>(s)</span></th><th scope="col">Sector 3 <span>(s)</span></th><th scope="col">Total</th></tr></thead>
-      <tbody id="lap-breakdown"></tbody>
-    </table>
-    <p id="sector-potential" hidden></p>
-    <section id="standings-section" aria-labelledby="standings-title" hidden>
-      <h3 id="standings-title">Standings</h3>
-      <ol id="standings" class="roster"></ol>
-    </section>
-    <button id="share-challenge" class="share-challenge" type="button" hidden>Challenge a friend</button>
-    <p id="results-notice" class="notice" role="status"></p>
+  <section id="results" aria-labelledby="results-title" hidden>
+    <div class="finish-body">
+      <header class="finish-top">
+        <p id="results-track"></p>
+        <span id="finish-mode">Time trial</span>
+      </header>
+      <div id="finish-summary">
+        <div class="finish-score">
+          <h2 id="results-title" tabindex="-1">Race complete</h2>
+          <strong id="finish-clock"></strong>
+          <p id="finish-comparison" role="status"></p>
+          <p id="knockout-result" hidden></p>
+          <p id="challenge-result" hidden></p>
+          <p id="next-goal" hidden></p>
+        </div>
+        <svg id="finish-badge" viewBox="0 0 360 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="alloy" x2=".35" y2="1">
+              <stop stop-color="#fff"/><stop offset=".29" stop-color="var(--glint)"/>
+              <stop offset=".5" stop-color="var(--metal)"/><stop offset=".51" stop-color="var(--shadow)"/>
+              <stop offset=".9" stop-color="var(--metal)"/><stop offset="1" stop-color="var(--glint)"/>
+            </linearGradient>
+            <path id="wing" d="M8 73H111L122 103H39ZM43 111H120L131 135H68ZM75 143H126L139 165H98Z"/>
+            <path id="star" d="M0 -12L3 -4 13 -4 5 2 8 12 0 6 -8 12 -5 2 -13 -4 -3 -4Z"/>
+          </defs>
+          <g fill="url(#alloy)" stroke="#081227" stroke-width="3">
+            <use href="#wing"/><use href="#wing" transform="translate(360) scale(-1 1)"/>
+            <path d="M180 15L280 63L263 163L180 241L97 163L80 63Z"/>
+          </g>
+          <path fill="#0b1628" stroke="var(--glint)" stroke-width="2" d="M180 30L266 71L251 157L180 222L109 157L94 71Z"/>
+          <path fill="var(--shadow)" opacity=".5" d="M180 34L262 73L248 155L180 217Z"/>
+          <g fill="var(--glint)">
+            <use class="star-left" href="#star" x="146" y="77"/>
+            <use class="star-middle" href="#star" x="180" y="66"/>
+            <use class="star-right" href="#star" x="214" y="77"/>
+          </g>
+          <path fill="url(#alloy)" d="M115 144L248 87L199 184L179 142L143 150L166 125Z"/>
+        </svg>
+        <svg id="finish-route" aria-hidden="true" fill="none" stroke-linejoin="round" hidden>
+          <polygon stroke="#081428" stroke-width="85"></polygon>
+          <polygon stroke="var(--metal)" stroke-width="34"></polygon>
+          <circle r="49" stroke="#071021" stroke-width="14" fill="#fff"></circle>
+        </svg>
+        <section id="standings-section" aria-labelledby="standings-title" hidden>
+          <h3 id="standings-title">Standings</h3>
+          <ol id="standings" class="roster"></ol>
+        </section>
+      </div>
+      <div id="finish-analysis" aria-label="Race analysis" tabindex="0" hidden>
+        <div class="split-report">
+          <table class="lap-table">
+            <caption>Lap and sector times</caption>
+            <thead><tr><th scope="col">Lap</th><th scope="col">Sector 1 <span>(s)</span></th><th scope="col">Sector 2 <span>(s)</span></th><th scope="col">Sector 3 <span>(s)</span></th><th scope="col">Total</th></tr></thead>
+            <tbody id="lap-breakdown"></tbody>
+          </table>
+          <p id="sector-potential" hidden></p>
+          <details id="trial-ghost-splits" class="ghost-splits" hidden>
+            <summary>Ghost checkpoint splits</summary>
+            <table class="lap-table">
+              <caption></caption>
+              <thead><tr><th scope="col">Checkpoint</th><th scope="col">Time</th><th scope="col">Gap</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </details>
+        </div>
+        <div class="record-report">
+          <dl class="results-data">
+            <div id="finish-stat"><dt>Finish time</dt><dd id="final-time"></dd><dd id="previous-gap" hidden></dd><dd id="race-record-badge" class="record-badge" hidden>New record</dd></div>
+            <div id="lap-stat"><dt>Best lap</dt><dd id="best-lap"></dd><dd id="lap-record-badge" class="record-badge" hidden>New record</dd></div>
+            <div id="personal-best" hidden><dt>Track record</dt><dd></dd></div>
+            <div id="personal-best-lap" hidden><dt>Lap record</dt><dd></dd></div>
+          </dl>
+          <section id="medals" class="medals" aria-labelledby="medal-result" hidden>
+            <h3 id="medal-result">Time trial medals</h3>
+            <ul id="medal-targets" class="medal-targets"></ul>
+          </section>
+          <button id="result-rank" class="rank-strip" type="button" hidden>
+            <span class="rank-emblem" aria-hidden="true">★</span>
+            <span><strong id="result-place"></strong><small id="result-detail"></small></span>
+            <span>Standings →</span>
+          </button>
+          <button id="online-result" type="button" hidden></button>
+          <p id="finish-line"></p>
+          <button id="chase-next" type="button" hidden></button>
+          <button id="share-challenge" class="share-challenge" type="button" hidden>Challenge a friend</button>
+        </div>
+      </div>
+      <p id="results-notice" class="notice" role="status"></p>
+      <footer class="finish-actions">
+        <button id="again" class="primary" type="button">Race again</button>
+        <button data-leave type="button">Exit</button>
+        <button id="analysis-toggle" type="button" aria-controls="finish-analysis" aria-expanded="false">Race analysis</button>
+        <button id="tour-next" type="button" hidden>Next circuit</button>
+      </footer>
+    </div>
   </section>
   <dialog id="share-link" aria-labelledby="share-title">
     <form method="dialog">

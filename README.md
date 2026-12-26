@@ -73,7 +73,9 @@ Press Enter on the title screen or choose **Race now** for a three-lap trial. Th
 
 **Standings** compares your saved times with 24 built-in rivals. Overall rank unlocks after all eight circuits and uses the sum of your best displayed times, down to the millisecond. Ties favour you. Results and ghosts are local to this browser. Multiplayer and missions are separate.
 
-Choose a circuit in Standings to race a rival, or use the shortcut on the results screen to chase the next place. Rival ghosts follow medal replays adjusted to their target times. Three rivals are faster than gold. The overall board suggests a circuit where the next rival has the biggest advantage.
+At the finish, press Enter to race again or Esc to exit. Open **Race analysis** (V) for lap and sector times, the biggest loss against your ghost, rankings and sharing. Esc returns from analysis to the finish screen.
+
+Choose a circuit in Standings to race a rival, or use the shortcut in Race analysis to chase the next place. Rival ghosts follow medal replays adjusted to their target times. Three rivals are faster than gold. The overall board suggests a circuit where the next rival has the biggest advantage.
 
 - **Faraday Loop** uses lime chevrons for the speed pads and solid cyan strips for recharge. The pads are on the straights and the recharge strips are on separate bends. Pads can push Nova up to 715 u/s without spending energy.
 - **Kepler Bend** gives you a choice at the end of the main straight. Follow the lime pad on the right and jump, or take the grounded recharge line on the left. Bumpers guard the infield.
