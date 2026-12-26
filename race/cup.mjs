@@ -1,5 +1,5 @@
-import { rivalReply, stories, victoryCalls } from "./stories.mjs";
-import { cups, createArcadeRace, scoreRound } from "./arcade.mjs";
+import { rivalReply, stories, endings } from "./stories.mjs";
+import { cups, createArcadeRace, cupStandings, scoreRound } from "./arcade.mjs";
 import { tracks } from "./tracks.mjs";
 import { pilots, drawPortrait } from "./portraits.mjs";
 
@@ -41,15 +41,15 @@ export function createCup(el, preferences, begin, exit) {
     preview.save();
     preview.translate(99, 60 + Math.sin(t * 3) * 4);
     preview.scale(3, 3);
-    drawHull(preview, pilot, pilots[pilot].color, Math.sin(t * 2), false, true, t);
+    drawHull(preview, featured, pilots[featured].color, Math.sin(t * 2), complete, true, t);
     preview.restore();
   }
 
-  let speaker, poseStart, lastDraw;
+  let featured, speaker, poseStart, lastDraw;
   function animate(now) {
     if (now - lastDraw < 1000 / 30) return;
     lastDraw = now;
-    if (!complete && !reduced.matches) paintShip(now / 1000);
+    if (!reduced.matches) paintShip(now / 1000);
     drawPortrait(el("comic-pilot"), speaker, (now - poseStart) / 1000, "pose");
   }
 
@@ -86,21 +86,27 @@ export function createCup(el, preferences, begin, exit) {
     el("cup-scores").hidden = setup;
     if (!setup) standings();
     const scene = el("comic-scene");
-    el("grid-ship").hidden = complete;
-    el("grid-ship").title = names[pilot] + " · " + hullNames[pilot];
-    el("grid-ship").querySelector("strong").textContent = hullNames[pilot];
+    featured = complete ? order[0] : pilot;
+    const badge = el("grid-ship");
+    badge.classList.toggle("champion", complete);
+    badge.style.setProperty("--team", pilots[featured].color);
+    badge.title = names[featured] + " · " + hullNames[featured];
+    badge.querySelector("strong").textContent = complete ? "★ " + names[featured] : hullNames[featured];
     paintShip(0);
     el("cup-route").replaceChildren(...(single ? [single] : cup.courses).map((t, i) => routeCard(t, i === round)));
-    const episode = single ? null : stories[cup.id][round];
+    const episode = single || complete ? null : stories[cup.id][round];
     const artwork = single ? cups.find(c => c.courses.includes(single)) : cup;
     scene.dataset.story = artwork.id;
     scene.dataset.panel = single ? artwork.courses.indexOf(single) : round;
     if (complete) {
       const place = order.indexOf(pilot);
       el("arcade-title").textContent = place === 0 ? "Cup champion!" : cup.name + " · " + places[place];
-      el("chapter").textContent = episode[0];
-      speak(order[0], victoryCalls[order[0]] + " " + episode[2]);
-      el("arcade-tip").textContent = "Final standings · Ties go to the better finish in the last race.";
+      const [chapter, line, rival, reaction] = endings[cup.id][featured];
+      el("chapter").textContent = chapter;
+      speak(featured, line);
+      reply(rival, reaction);
+      el("arcade-tip").textContent = names[featured] + " wins the " + cup.name + " · " +
+        scores[featured] + " points" + (scores[featured] === scores[order[1]] ? " · Decided by the last race" : "");
       go.textContent = "Play again";
     } else {
       const [chapter, speaker, text] = episode ?? [single.name, pilot, single.description];
@@ -125,6 +131,7 @@ export function createCup(el, preferences, begin, exit) {
   event.onchange = driver.onchange = pace.onchange = configure;
   function open(selectedPilot) {
     round = 0;
+    lastFinish = undefined;
     complete = false;
     scores = names.map(() => 0);
     event.value = preferences("slipstream-event") || cups[0].id;
@@ -153,7 +160,7 @@ export function createCup(el, preferences, begin, exit) {
     const place = race.order.indexOf(race.result);
     nextScores = scoreRound(scores, race.order);
     lastFinish = race.order.map(r => r.pilot);
-    order = [...lastFinish].sort((a,b) => nextScores[b] - nextScores[a]);
+    order = cupStandings(nextScores, lastFinish);
     if (race.result.finish !== null) el("results-title").textContent = places[place] + " place";
     el("finish-mode").textContent = single ? "Arcade" : cup.name + " · " + (round + 1) + " / 4";
     el("finish-comparison").hidden = !!single;
@@ -166,7 +173,7 @@ export function createCup(el, preferences, begin, exit) {
   }
 
   el("arcade-next").onclick = () => {
-    if (single || complete) return;
+    if (single || complete || panel.open) return;
     scores = nextScores;
     complete = ++round === cup.courses.length;
     paint();

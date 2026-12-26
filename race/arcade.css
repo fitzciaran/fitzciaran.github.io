@@ -122,3 +122,7 @@
   .comic { gap: .55rem; }
   #radio-reply div { padding-block: .3rem; }
 }
+
+#grid-ship.champion { border: 2px solid var(--team); color: var(--team); background: #070f23; }
+#arcade:has(.champion) .transmission { border-color: #ffe556; }
+#cup-scores span:first-child::before { content: "★ "; color: #ffe556; }

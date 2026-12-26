@@ -66,7 +66,7 @@ test("each arcade circuit appears in exactly one four-round cup", () => {
 
 test("each exhibition runs a full scene with the speaking pilot on track and no human input", () => {
   for (const cup of cups) {
-    assert.equal(stories[cup.id].length, cup.courses.length + 1);
+    assert.equal(stories[cup.id].length, cup.courses.length);
     for (const [round, course] of cup.courses.entries()) {
       const [, pilot, line] = stories[cup.id][round];
       assert.ok(names[pilot] && line);

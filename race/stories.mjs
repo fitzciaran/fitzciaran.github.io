@@ -5,37 +5,27 @@ export const stories = {
     ["Live wire", 0, "One coil down! Hey Ember, see those orange diamonds? I left a little something in your racing line."],
     ["Mind the gap", 3, "The bridge charges your ship. The ramp launches it. Guess which one the manual says never to take."],
     ["Last light", 1, "One more coil, darling. When that light comes on, the whole city will see who took the crown."],
-    ["The city lights up", null, "Every window’s lit. Hang on… that light on the horizon is answering us."],
   ],
   horizon: [
     ["Second sunrise", 1, "Two suns over the speedway. Funny, I only booked one spotlight. Nova, race you to the other one."],
     ["The second shadow", 0, "I just broke the lap record. So why is my own ship still ahead of me?"],
     ["Orbital pursuit", 2, "Count the engine trails, rookie. Five ships. Four pilots. And the fifth one’s flying my old colours."],
     ["Docking denied", 3, "Port control says our fifth pilot landed thirty years ago. I’m going to need a bigger logbook."],
-    ["Lost property", null, "We found an empty cockpit. On the seat, a single gold credit stamped with tomorrow’s date."],
   ],
   apex: [
     ["Challenger incoming", 0, "Moss! One lap, no excuses. You beat me, you get the coin. I win, you tell me what happened at Gate Nine."],
     ["Crossed wires", 3, "Up, up, down, down… nope. The coin only reacts when I switch polarity. Watch the blue lane!"],
     ["Burn notice", 2, "Gate Nine swallowed my squadron. Thirty years I’ve carried their callsigns. Today one of them called back."],
     ["Sudden death", 1, "That signal’s a countdown in four-four time. Hit the jump on the downbeat or we miss our encore."],
-    ["One credit left", null, "The coin’s a key. The lock is on the moon. And we’ve got nine seconds before the next loop."],
   ],
   paradox: [
     ["Insert moon", 3, "I found a coin slot on the moon. I put our last credit in. Uh… was the moon always that close?"],
     ["B-side of time", 1, "Those dishes are playing my debut single backwards. Under the chorus I can hear nine pilots calling for help."],
     ["Beat the clock", 0, "My ghost knows every move I’ll make. Fine. First time in my life I’m going to hit the brakes."],
     ["Continue?", 2, "That’s my squadron! Hold the gate open, ace. Nobody gets left on the wrong side of midnight twice."],
-    ["Nine lives", null, "Nine ships came home. The youngest pilot handed Moss his old helmet. Inside it, another credit."],
   ],
 };
 
-export const victoryCalls = [
-  "New record for saving the universe!",
-  "One more chorus, darlings!",
-  "All wings accounted for.",
-  "I’m keeping the replay!",
-];
 
 // Respond to the last race, even when the points leader is someone else.
 // Each pair of lines is ordered by whether the respondent beat the speaker.
@@ -71,3 +61,48 @@ export function rivalReply(cup, round, lastFinish) {
   const speaker = stories[cup][round][1];
   return [pilot, round === 0 || lastFinish.indexOf(pilot) < lastFinish.indexOf(speaker) ? ahead : behind];
 }
+
+// Indexed by champion, in pilot order. The reply belongs to a rival even
+// when both characters are CPU pilots.
+export const endings = {
+  beacon: [
+    ["A lap for the night shift", "I spent the purse on a midnight circuit. The pit crew get first dibs. Ember, you’re on lights.", 1,
+      "Fine. But when the beacon blinked, a second sun blinked back. Is that in your budget?"],
+    ["Pirate radio", "I wired my mic to the beacon. Now every rooftop in the city’s a front row seat.", 0,
+      "I promised to sing if you beat me. I didn’t promise the entire solar system could listen."],
+    ["The ninth window", "I lit eight windows in the old squadron hall. Left the ninth dark. Somebody switched it on from orbit.", 3,
+      "I traced the switch to Umbra Docks. Captain, I think we’ve got a pickup."],
+    ["Licensed to fly", "Moss signed my licence! I used it to start a night school on the old service bridge.", 2,
+      "First lesson’s on me. Second lesson, you teach me how you took that ramp."],
+  ],
+  horizon: [
+    ["Dead heat", "I found tomorrow’s credit in the empty ship. I spent it today entering my ghost as an official rival.", 1,
+      "Perfect. Two Novas, two microphones. I expect the anthem in harmony."],
+    ["Double platinum", "The coin on that seat plays a recording of tomorrow’s concert. I cancelled the show. Let’s see what it plays now.", 3,
+      "It’s playing a distress call. I can hear Moss counting down from nine."],
+    ["Back pay", "I know that tear in the seat. It’s my first ship. That credit’s the one I tossed before the mission.", 0,
+      "Heads, you tell me what happened. Tails, we race for it. Why’s it still spinning?"],
+    ["Passenger manifest", "I fed the coin into the dock terminal. Nine missing pilots just checked in. I booked them all return flights.", 2,
+      "You kept a seat for me too. Good. I’m going out there to bring them back."],
+  ],
+  apex: [
+    ["No more bets", "Moss told me everything. He turned back to save me as a kid. The moon key’s his. I’m flying cover.", 2,
+      "You were never a debt, ace. Just keep that gate open a little longer than I did."],
+    ["The missing beat", "I let the last beat fall silent. The moon opened its lock for one whole bar. That’s our window.", 0,
+      "You taught me when to lift off the throttle. Don’t print that on the album."],
+    ["Captain’s orders", "I broke the seal on my flight log. Everyone knows who ordered the retreat now. Me. This time I go in first.", 3,
+      "I read the last page too. You went back alone. This time you get a wingmate."],
+    ["Player two", "The coin was only half the key. I linked my controls to Moss’s. Now the moon wants two pilots to press Start.", 2,
+      "I spent thirty years trying to beat that lock solo. Count us in, partner."],
+  ],
+  paradox: [
+    ["The lap I gave away", "I braked at the gate. All nine ships slipped past. My ghost kept going, straight into a future we don’t need.", 1,
+      "Nine pilots home, one less ego on the grid. Now sing that anthem with me."],
+    ["Roll call", "I sang every callsign into the gate. Nine voices answered. They’re joining me on tour, starting at the squadron hall.", 2,
+      "Save the last verse for me. I’ve had thirty years to practise."],
+    ["Off duty", "Nine ships home. My old helmet still fits, but I’m hanging it up. Violet, the squadron’s yours.", 3,
+      "On one condition, Captain. You’re my first instructor. Bring the manual."],
+    ["Free play", "I found another credit inside the helmet. I jammed it in the return slot. The gate stays open for everyone now.", 0,
+      "The first visitor wants a rematch. Violet… it’s you, with grey hair and a faster ship."],
+  ],
+};

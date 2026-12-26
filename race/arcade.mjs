@@ -121,3 +121,8 @@ export function scoreRound(scores, order) {
   order.forEach((ship, i) => { if (ship.eliminatedAt === null) next[ship.pilot] += prizes[i]; });
   return next;
 }
+
+// Stable sort keeps the final race order for pilots tied on points.
+export function cupStandings(scores, finish) {
+  return [...finish].sort((a, b) => scores[b] - scores[a]);
+}
