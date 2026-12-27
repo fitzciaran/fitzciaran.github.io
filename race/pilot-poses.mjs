@@ -1,6 +1,6 @@
 // Articulated parts are drawn in the same 168 × 126 space as the race HUD.
 const parts = new Map();
-function piece(ctx, color, path, width = 0) {
+export function piece(ctx, color, path, width = 0) {
   if (!parts.has(path)) parts.set(path, new Path2D(path));
   const shape = parts.get(path);
   ctx.fillStyle = color;
@@ -11,13 +11,13 @@ function piece(ctx, color, path, width = 0) {
     ctx.stroke(shape);
   }
 }
-function pivot(ctx, x, y, angle) {
+export function pivot(ctx, x, y, angle) {
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.translate(-x, -y);
 }
 
-function shine(ctx, x, y, size, color = "#fff3ad") {
+export function shine(ctx, x, y, size, color = "#fff3ad") {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
@@ -25,17 +25,40 @@ function shine(ctx, x, y, size, color = "#fff3ad") {
   ctx.restore();
 }
 
+// Draw the whole folded sleeve as a single silhouette. The short inner
+// crease separates the forearm from the upper arm without cutting the elbow.
+// Leave the origin at the cuff for the hand and anything it carries.
+export function bentSleeve(ctx, suit, shade, light, trim) {
+  piece(ctx, suit, "M55 86Q42 80 31 94L27 80L6 86C7 101 9 121 25 122Q46 125 53 100", 2.6);
+  piece(ctx, shade, "M54 101Q46 120 29 121L17 118Q39 119 35 103L32 92Q42 103 41 110L48 105L45 111Z");
+  piece(ctx, light, "M33 93Q41 84 54 87L45 89L49 91L37 96Z");
+  piece(ctx, light, "M10 92Q10 110 21 115L18 106L23 109L17 91Z");
+  piece(ctx, "#230f29", "M26 84Q43 102 34 113Q38 104 26 91Z");
+  piece(ctx, shade, "M9 96L11 103Q23 106 31 95L29 90Z");
+  piece(ctx, trim, "M10 95Q25 95 31 88L32 93Q23 101 11 100Z");
+  ctx.translate(16, 82);
+  ctx.rotate(-.27);
+  piece(ctx, shade, "M-12 -3Q0 -1 12 -3L13 7Q0 10 -13 7Z", 2.2);
+  piece(ctx, trim, "M-11 0Q0 2 11 0V4Q0 7 -11 4Z");
+  piece(ctx, "#ffffff80", "M-9 0L-5 1L-7 5L-10 4Z");
+}
+
 function microphone(ctx, lift) {
   ctx.save();
-  const x = 30 + 13 * lift;
-  const y = 84 - lift * 11;
-  const tilt = .16 + lift * .29;
-  const wrist = [x - 37 * Math.sin(tilt), y + 37 * Math.cos(tilt)];
-  const dx = wrist[0] - 14, dy = 139 - wrist[1];
-  forearm(ctx, 14, 139, Math.atan2(dx,dy), Math.hypot(dx,dy), "#72226d", "#ee86d5", 16);
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  piece(ctx, "#53607c", "M-3 14H3V74H-3Z", 2);
+  // The opera glove folds back over the upper arm. Turn the whole grip
+  // around the shoulder, then tilt the microphone inside the fist.
+  pivot(ctx, 55, 107, -.23 * (1 - lift));
+  piece(ctx,"#772f84","M58 106Q43 93 34 104L30 91L14 95Q7 121 23 125Q40 132 51 116L58 106Z",2.4);
+  piece(ctx,"#481854","M49 105Q41 110 40 117L38 110Q36 124 18 121Q33 135 54 110Z");
+  piece(ctx,"#e68eff","M16 99Q11 110 17 117L18 109L22 111L21 99ZM36 106Q41 97 51 104L45 104L38 110Z");
+  piece(ctx,"#411240","M28 95Q39 109 30 118Q35 109 25 99Z");
+  piece(ctx,"#ffcf55","M10 98Q20 100 31 94L33 99Q22 105 10 103Z",1.6);
+  piece(ctx,"#38ebcb","M18 98L24 100L20 106L15 102Z",1.5);
+  ctx.translate(21, 88);
+  ctx.rotate(.43 + lift * .26);
+  ctx.scale(.87, .87);
+  ctx.translate(0, -30);
+  piece(ctx, "#53607c", "M-3 14H3V57H-3Z", 2);
   piece(ctx, "#ffc65e", "M-15 -1H-12V9Q0 24 12 9V-1H15V11Q0 30 -15 11Z", 1.6);
   piece(ctx, "#ffe8a6", "M-11 -7Q-11 -16 0 -16Q11 -16 11 -7V6Q11 14 0 14Q-11 14 -11 6Z", 2);
   piece(ctx, "#9d5450", "M2 -15Q11 -15 11 -7V5Q11 14 2 13Z");
@@ -44,8 +67,8 @@ function microphone(ctx, lift) {
     ctx.fillRect(-10,y,8,2.7);
     ctx.fillRect(2,y,8,2.7);
   }
-  piece(ctx, "#8d44ac", "M-7 38Q-12 29 -6 22L5 22Q13 24 7 28Q13 31 7 34Q10 38 3 40Z", 1.8);
-  piece(ctx, "#e29cfa", "M-7 24H6L-5 27L-7 37Z");
+  piece(ctx, "#8d44ac", "M-8 43Q-16 32 -9 24Q-6 19 6 22Q16 22 10 28Q16 32 10 35Q13 41 6 42Z", 1.8);
+  piece(ctx, "#e29cfa", "M-9 25H8L-5 28L-9 38ZM-2 30L8 29L1 32ZM1 35H9L2 37Z");
   shine(ctx,-8,-11,.7);
   ctx.restore();
 }
@@ -80,8 +103,8 @@ export function drawEmber(ctx, t, mood, blink) {
   p("#ffb079","M78 77L101 71Q97 97 110 98Q143 101 146 132H24Q30 100 62 101Q81 100 78 77Z",2);
   p("#c44d50","M76 84L101 75L81 105L63 101Q78 101 76 84Z");
   p("#e51a49","M17 130L25 116Q46 105 74 124Q98 99 133 115L149 130Z",2);
-  p("#72226d","M5 133Q8 110 30 105Q41 110 50 120L45 137ZM117 137L138 104Q155 111 161 137Z",2);
-  p("#ee86d5","M18 113L30 108L42 116Q30 111 18 116Z");
+  p("#72226d","M117 137L138 104Q155 111 161 137Z",2);
+  p("#c55cd5","M137 109Q149 112 155 127L148 120L148 125Z");
   p(gold,"M70 98L82 103L103 96L83 108Z");
   p("#48edcf","M81 103L87 107L81 115L76 107Z",1);
   ctx.save();
@@ -159,73 +182,41 @@ export function drawEmber(ctx, t, mood, blink) {
     shine(ctx,105,114,.62 + wave * .4);
   }
 }
-// Leave the shoulder open at the chest. The collar and hair overlap it.
-export function drawShoulder(ctx, index, suit) {
-  ctx.save();
-  if (index === 2) {
-    ctx.translate(168, 0);
-    ctx.scale(-1, 1);
-  }
-  ctx.beginPath();
-  ctx.moveTo(60, index === 3 ? 101 : 94);
-  ctx.bezierCurveTo(35, 91, 13, 105, 8, 126);
-  ctx.quadraticCurveTo(10, 142, 30, 134);
-  ctx.quadraticCurveTo(42, 128, 45, 114);
-  ctx.strokeStyle = "#211a25";
-  ctx.lineWidth = 3.8;
-  ctx.stroke();
-  ctx.fillStyle = suit;
-  ctx.fill();
-  piece(ctx,"#170e333f","M45 108Q42 124 29 133L18 133Q36 125 45 108Z");
-  piece(ctx,"#ffffff40","M21 109Q31 98 49 98L45 102Q33 102 21 112Z");
-  ctx.restore();
-}
-
-function forearm(ctx, x, y, angle, length, base, trim, width) {
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.rotate(angle);
-  ctx.scale(width / 20, length / 34);
-  piece(ctx,base,"M-8 6Q-13 1 -11 -10L-8 -34H8L11 -9Q13 4 6 8Q-3 12 -8 6Z",2.2);
-  piece(ctx,"#170e334d","M5 -31L10 -9Q12 6 0 8Q7 3 5 -10Z");
-  piece(ctx,trim,"M-6 -29L-2 -29L-5 -3Q-9 0 -8 -7Z");
-  piece(ctx,trim,"M-10 -35H10L11 -28Q0 -25 -11 -28Z",2);
-  ctx.restore();
-}
 
 export function drawGesture(ctx, index, t, suit) {
   const pulse = Math.sin(t * Math.PI / .6);
   const p = (color, path, width = 1.8) => piece(ctx,color,path,width);
   const moss = index === 2;
   const windup = Math.max(0, 1 - t * 3.4) ** 2;
-  const swing = windup * (moss ? -.38 : .51);
-  const x = moss ? 153 : 15;
-  const y = 126 + 4 * windup + 1.5 * pulse;
-  const angle = swing + (moss ? -.26 : .25) + .09 * pulse;
-  const trim = moss ? "#89c7bc" : index === 3 ? "#68e9e3" : "#ffc94c";
   ctx.save();
   ctx.lineJoin = "round";
-  forearm(ctx, x, y, angle, 35, suit, trim, 20);
-  ctx.translate(x + Math.sin(angle)*35, y - Math.cos(angle)*35);
-  if (index === 0) {
-    ctx.rotate(.19 * pulse + swing);
-    p("#f39b45","M-7 1Q-16 -7 -12 -18L-6 -26L-4 -39C-2 -46 6 -40 5 -34L3 -24L13 -24Q21 -23 16 -16Q21 -12 15 -8Q17 -2 8 1Z");
-    p("#ffd67a","M-8 -8Q-12 -17 -4 -24L-1 -38L2 -37L0 -25L5 -19L-5 -14Z",0);
-    p("#9b4825","M2 -17H16L4 -14L3 -11H15L4 -8L6 -4L13 -3H2L-2 -13Z",0);
-    shine(ctx,10,-43,1.1 + .4 * pulse);
-  } else if (moss) {
-    ctx.rotate(.21 + .12*pulse + swing * .52);
+  if (moss) {
+    ctx.translate(158, 0);
+    ctx.scale(-1, 1);
+    pivot(ctx, 55, 94, .03 * pulse - .18 * windup);
+    bentSleeve(ctx, suit, "#1c333d", "#689889", "#89c7bc");
+    ctx.scale(-1, 1);
+    ctx.translate(0, -1);
+    ctx.rotate(-.30 + .13 * pulse - .32 * windup);
+    ctx.scale(.9, .88);
     p("#89a4af","M-5 12V-33Q-23 -45 -7 -60L-7 -47L1 -43L9 -47L8 -60Q24 -46 6 -33V12Z",2);
     p("#d4f6ed","M-11 -53Q-17 -41 -2 -35V-20L1 -36Q-12 -42 -11 -53Z",0);
     p("#477383","M1 -32H4V-17H1Z",0);
-    p("#376665","M-8 1Q-16 -3 -12 -11Q-16 -18 -9 -21L7 -22Q13 -21 11 -16Q16 -13 12 -7Q13 1 7 2Z");
+    p("#376665","M-8 4Q-16 -3 -12 -11Q-16 -18 -9 -21L7 -22Q13 -21 11 -16Q16 -13 12 -7Q13 2 7 4Z");
     p("#96c2a6","M-10 -18L7 -18L-6 -14L9 -12L-7 -9L8 -6L-7 -4Z",0);
     shine(ctx,-9,-52,1+.7*pulse,"#ccfdff");
   } else {
-    ctx.rotate(.41*Math.sin(t * Math.PI / .3) + swing);
-    p("#c8b3fa","M-7 2L-16 -17Q-17 -25 -11 -20L-8 -16L-12 -33Q-11 -40 -6 -35L-2 -21L-3 -39Q1 -46 4 -38L4 -21L9 -35Q14 -39 15 -32L11 -18L18 -23Q23 -23 19 -16L7 1Z");
-    p("#8c67be","M-8 -13Q7 -19 8 -4Q0 -11 -8 -13Z",0);
-    shine(ctx,-14,-50,1+pulse*.5);
+    ctx.translate(13, 0);
+    pivot(ctx, 55, 94, .05 * Math.sin(t * 9) - .18 * windup);
+    bentSleeve(ctx, suit, "#322855", "#9180c7", "#68e9e3");
+    ctx.translate(0, -1);
+    ctx.rotate(.22 + .30 * Math.sin(t * 9 - .45) + .36 * windup);
+    ctx.scale(.9, .92);
+    // Padded glove. The palm turns with the fingers at the cuff.
+    p("#bf9af3","M-9 2Q-17 -5 -17 -16L-19 -26C-20 -32 -14 -33 -12 -27L-9 -19L-11 -34C-12 -41 -4 -42 -3 -35L-2 -21L-1 -39C0 -45 7 -44 7 -38L6 -21L11 -33C13 -39 20 -36 18 -30L13 -12L18 -16C23 -20 27 -14 22 -9L10 3Z",2.4);
+    p("#ebd8ff","M-14 -12L-17 -27Q-15 -31 -14 -24L-10 -16L-7 -16L-9 -35Q-8 -38 -6 -35L-4 -16L1 -17L1 -38Q3 -42 4 -37L3 -15L7 -15L14 -33L10 -12Q-1 -17 -14 -8Z",0);
+    p("#8051a7","M-11 0L-14 -6Q-5 -1 1 -5Q2 -11 12 -12L9 -8L16 -6L10 2Z",0);
+    shine(ctx, -13, -43, .8 + pulse*.4);
   }
   ctx.restore();
 }

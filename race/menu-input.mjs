@@ -173,6 +173,13 @@ export function createMenuInput(el, back, pause) {
     if (event.code === "Tab") body.classList.add("menu-focus");
     if (target.matches("input:not([type=range])") && !["ArrowUp", "ArrowDown"].includes(event.code)) return;
     const accept = ["Enter", "NumpadEnter", "Space"].includes(event.code);
+    // Navigation already selects the pilot and adjusts parts.
+    if (accept && root.id === "hangar" && target.matches("#crew button, #parts button")) {
+      event.preventDefault();
+      body.classList.add("menu-focus");
+      if (!event.repeat) el("hangar-save").click();
+      return;
+    }
     if (accept && target.matches("button,select,input,summary") && !event.repeat) {
       body.classList.add("menu-focus");
       return; // Native activation, including select popups.
