@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="race/finish.css">
   <link rel="stylesheet" href="race/arcade.css">
   <link rel="stylesheet" href="race/trial.css">
+  <link rel="stylesheet" href="race/equipment.css">
+  <link rel="stylesheet" href="race/track-select.css">
 </head>
 <body>
   <canvas id="world" aria-label="Orbital race circuit"></canvas>
@@ -60,31 +62,29 @@
   <dialog id="trial" aria-labelledby="trial-heading">
     <div class="trial-wrap">
       <header><h2 id="trial-heading">Time trial</h2>
-        <select id="trial-filter" aria-label="Filter tracks by cup" hidden></select>
         <button id="trial-back" type="button">‹ Main menu</button></header>
       <div id="trial-pair">
-        <button id="trial-course" type="button">
+        <button id="trial-course" type="button" aria-haspopup="dialog">
           <span class="cup-art" aria-hidden="true"></span>
           <small id="trial-number"></small>
           <svg aria-hidden="true"><polygon/></svg>
           <strong id="trial-name"></strong>
           <span>Change track ›</span>
         </button>
-        <button id="trial-driver" type="button">
+        <button id="trial-driver" aria-haspopup="dialog" type="button">
           <small id="trial-role"></small>
           <canvas id="trial-portrait" aria-hidden="true"></canvas>
           <strong id="trial-pilot"></strong>
-          <span>Change pilot ›</span>
+          <span>Pilot &amp; setup ›</span>
         </button>
       </div>
-      <div class="equipment" id="trial-equipment"></div>
+      <div class="tune-times" id="trial-times"></div>
       <div id="trial-targets" role="group" aria-label="Choose a medal ghost"></div>
       <footer id="trial-actions">
         <div>Personal best<strong id="trial-best"></strong></div>
         <label>Ghost<select id="trial-ghost"></select></label>
         <button id="trial-start" type="button">Start race ›</button>
       </footer>
-      <div id="trial-grid" hidden></div>
     </div>
   </dialog>
   <dialog id="gallery" aria-labelledby="gallery-title">
@@ -113,13 +113,71 @@
       <div id="bonus-progress" hidden></div>
       <div id="cup-scores"></div>
       <div id="arcade-setup">
-        <label>Event<select id="arcade-event"></select></label>
-        <label>Pilot<select id="arcade-pilot"></select></label>
+        <button id="arcade-event" type="button" aria-haspopup="dialog"></button>
+        <button id="arcade-pilot" type="button" aria-haspopup="dialog"></button>
         <label>CPU pace<select id="arcade-pace"><option>Rookie</option><option>Sport</option><option>Expert</option></select></label>
       </div>
-      <div class="equipment" id="arcade-equipment"></div>
       <footer><p id="arcade-tip"></p><button id="arcade-go" class="primary" type="button">Start cup</button></footer>
     </article>
+  </dialog>
+  <dialog id="circuits" aria-labelledby="circuits-title">
+    <div class="circuits-wrap">
+      <header>
+        <h2 id="circuits-title">Track select</h2>
+        <button id="circuits-back" type="button">‹ Back</button>
+      </header>
+      <div class="circuit-strip">
+        <button id="cup-prev" type="button" aria-label="Previous cup">‹</button>
+        <div id="cup-list" role="group" aria-label="Cups"></div>
+        <button id="cup-next" type="button" aria-label="Next cup">›</button>
+      </div>
+      <div class="circuit-stage">
+        <canvas id="circuit-view" aria-label="Circuit preview"></canvas>
+        <section class="circuit-info" aria-live="polite">
+          <div id="circuit-round"></div>
+          <h3 id="circuit-name"></h3>
+          <p id="circuit-tip"></p>
+          <div id="circuit-medals" aria-label="Medal times"></div>
+          <div id="circuit-records"></div>
+        </section>
+      </div>
+      <div class="circuit-strip">
+        <button id="course-prev" type="button" aria-label="Previous track">‹</button>
+        <div id="course-list" role="group" aria-label="Tracks"></div>
+        <button id="course-next" type="button" aria-label="Next track">›</button>
+      </div>
+      <footer>
+        <div id="circuit-hint"></div>
+        <button id="choose-cup" type="button">Full cup ›</button>
+        <button id="choose-course" type="button">Lock in ›</button>
+      </footer>
+    </div>
+  </dialog>
+  <dialog id="hangar" aria-labelledby="hangar-title">
+    <div class="hangar-wrap">
+      <header>
+        <h2 id="hangar-title">Pilot setup</h2>
+        <button id="hangar-back" type="button">‹ Back</button>
+      </header>
+      <div id="crew" role="group" aria-label="Choose pilot"></div>
+      <div class="hangar-deck">
+        <div class="hull-stage">
+          <div class="scope" aria-hidden="true"></div>
+          <canvas width="840" height="520" id="hull-view" aria-hidden="true"></canvas>
+          <div class="hull-caption"><small id="hangar-role"></small><strong id="hangar-name"></strong></div>
+        </div>
+        <section class="performance" aria-label="Performance">
+          <div class="versus" id="hangar-baseline"></div>
+          <div id="meters" aria-live="polite" aria-atomic="true"></div>
+        </section>
+      </div>
+      <div id="parts"></div>
+      <footer>
+        <div id="hangar-best"></div>
+        <button id="hangar-reset" type="button">Reset</button>
+        <button id="hangar-save" type="button">Lock in ›</button>
+      </footer>
+    </div>
   </dialog>
   <div id="shell" hidden>
     <header class="masthead">
@@ -139,7 +197,7 @@
           </div>
           <div class="track-title">
             <h1 id="game-title">Faraday Loop</h1>
-            <select id="track-select" aria-label="Choose a circuit"></select>
+            <button type="button" id="track-select" aria-label="Choose a circuit" aria-haspopup="dialog"></button>
           </div>
           <svg id="route-preview" role="img" aria-label="Circuit outline"><polygon /></svg>
           <p class="course-meta" id="track-description"></p>
@@ -168,7 +226,8 @@
           </div>
           <p id="pilot-line" aria-live="polite"></p>
           <button class="boost-help" type="button" aria-haspopup="dialog">How to boost</button>
-          <div class="equipment" id="garage-equipment"></div>
+          <button type="button" id="garage-equipment" aria-haspopup="dialog"></button>
+          <div class="tune-times" id="garage-times"></div>
         </div>
         <div id="quick-start" class="quick-start">
           <button id="race-now" class="primary" type="button">Time trial</button>

@@ -26,6 +26,12 @@ export function drawPip(ctx, t, mood, blink) {
   const light = hurt ? "#ff7154" : mood === "boost" ? "#fffeac" : "#62fff0";
   ctx.lineJoin = "round";
   shape(ctx, "M25 132 L32 106 64 92 103 92 137 107 145 132Z", metal);
+  if (mood === "pose") {
+    shape(ctx, "M20 115L38 102L48 109L43 123L22 131Z", metal);
+    oval(ctx,35,114,10,10,ink);
+    oval(ctx,35,114,8,8,yellow);
+    oval(ctx,35,114,4,4,metal);
+  }
   shape(ctx, "M44 130 L49 103 119 103 125 130Z", yellow);
   shape(ctx, "M71 117 H99 V127 H71Z", ink);
   ctx.fillStyle = light;
@@ -66,9 +72,15 @@ export function drawPip(ctx, t, mood, blink) {
   if (mood === "pose") {
     // Pip hoists a spare coupling in the magnetic gripper.
     ctx.save();
-    ctx.translate(27,83 + 31*Math.max(0,1-t*4) + 4*Math.sin(t*5));
-    shape(ctx,"M-6 44 V11 H6 V44Z",metal);
+    const angle = .12 + .23 * Math.max(0, 1 - t * 4) ** 2 + .09 * Math.sin(t*5);
+    ctx.translate(19,119);
+    oval(ctx,0,0,10,10,ink);
+    oval(ctx,0,0,8,8,yellow);
+    ctx.rotate(angle);
+    ctx.translate(0,-40);
+    shape(ctx,"M-6 40 V11 H6 V40Z",metal);
     shape(ctx,"M-10 33 V23 H10 V33Z",yellow);
+    shape(ctx,"M-8 26H4L-6 29Z","#fff4b7",0);
     shape(ctx,"M-9 18 L-20 1 -16 -12 -10 -10 -11 0 -5 8 H5 L11 0 10 -10 16 -12 20 1 9 18Z",yellow);
     ctx.translate(0,-5);
     ctx.rotate(t*2.7);
@@ -84,6 +96,10 @@ export function drawSable(ctx, t, mood, blink) {
   ctx.lineJoin = "round";
   shape(ctx, "M25 135 Q27 100 74 93 H98 Q142 106 143 135Z", "#35436d");
   shape(ctx, "M30 115 L49 106 60 125 39 130Z M137 115 L119 106 108 125 128 130Z", "#85e1fc");
+  if (mood === "pose") {
+    shape(ctx,"M114 104Q143 99 146 128L124 137L113 125Z","#35436d");
+    shape(ctx,"M123 108Q136 105 142 117L124 113Z","#85e1fc",0);
+  }
   if (mood === "boost" || mood === "pose") {
     ctx.save();
     ctx.translate(61,106);
@@ -128,9 +144,13 @@ export function drawSable(ctx, t, mood, blink) {
   ctx.restore();
   if (mood === "pose") {
     ctx.save();
-    ctx.translate(139,91+28*Math.max(0,1-t*4)+4*Math.cos(t*4));
-    ctx.rotate(.15+.18*Math.sin(t*4));
-    shape(ctx,"M-12 44 V12 H5 L8 44Z","#35436d");
+    const angle = .19 - .40 * Math.max(0, 1 - t * 4) ** 2 + .07 * Math.cos(t*4);
+    ctx.translate(131,124);
+    ctx.rotate(angle);
+    shape(ctx,"M-12 0L-9 -29H9L12 0Q0 16 -12 0Z","#35436d");
+    shape(ctx,"M-11 -26H11V-19H-11Z","#85e1fc",2);
+    ctx.translate(3,-43);
+    ctx.rotate(-angle + .06 + .15*Math.sin(t*4));
     shape(ctx,"M-21 -12 H20 V13 H-21Z","#ffeac4");
     shape(ctx,"M-21 -12 L-1 5 20 -12Z","#fff8e4",1.5);
     oval(ctx,0,3,5,5,"#dc3f56");

@@ -28,10 +28,11 @@ function shine(ctx, x, y, size, color = "#fff3ad") {
 function microphone(ctx, lift) {
   ctx.save();
   const x = 30 + 13 * lift;
-  const y = 93 - lift * 18;
+  const y = 84 - lift * 11;
   const tilt = .16 + lift * .29;
   const wrist = [x - 37 * Math.sin(tilt), y + 37 * Math.cos(tilt)];
-  sleeve(ctx, [46,110], [18,127], wrist, "#682264", "#ee86d5", 14);
+  const dx = wrist[0] - 14, dy = 139 - wrist[1];
+  forearm(ctx, 14, 139, Math.atan2(dx,dy), Math.hypot(dx,dy), "#72226d", "#ee86d5", 16);
   ctx.translate(x, y);
   ctx.rotate(tilt);
   piece(ctx, "#53607c", "M-3 14H3V74H-3Z", 2);
@@ -79,7 +80,8 @@ export function drawEmber(ctx, t, mood, blink) {
   p("#ffb079","M78 77L101 71Q97 97 110 98Q143 101 146 132H24Q30 100 62 101Q81 100 78 77Z",2);
   p("#c44d50","M76 84L101 75L81 105L63 101Q78 101 76 84Z");
   p("#e51a49","M17 130L25 116Q46 105 74 124Q98 99 133 115L149 130Z",2);
-  p("#72226d","M14 128L26 104L50 120L46 129ZM117 128L138 102L156 128Z",2);
+  p("#72226d","M5 133Q8 110 30 105Q41 110 50 120L45 137ZM117 137L138 104Q155 111 161 137Z",2);
+  p("#ee86d5","M18 113L30 108L42 116Q30 111 18 116Z");
   p(gold,"M70 98L82 103L103 96L83 108Z");
   p("#48edcf","M81 103L87 107L81 115L76 107Z",1);
   ctx.save();
@@ -157,49 +159,54 @@ export function drawEmber(ctx, t, mood, blink) {
     shine(ctx,105,114,.62 + wave * .4);
   }
 }
-// Link the sleeve to a fixed shoulder and a swinging forearm. The glove and
-// anything it holds inherit the wrist transform, including during the wind-up.
-function sleeve(ctx, shoulder, elbow, wrist, base, trim, width) {
-  function stroke(a, b, weight, color) {
-    ctx.beginPath();
-    ctx.moveTo(...a);
-    ctx.lineTo(...b);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = weight;
-    ctx.lineCap = "round";
-    ctx.stroke();
-  }
+// Leave the shoulder open at the chest. The collar and hair overlap it.
+export function drawShoulder(ctx, index, suit) {
   ctx.save();
-  stroke(shoulder, elbow, width + 5, "#201429");
-  stroke(shoulder, elbow, width + 1, base);
-  stroke(elbow, wrist, width + 3, "#201429");
-  stroke(elbow, wrist, width - 1, base);
-  stroke([elbow[0]-4,elbow[1]-1],[wrist[0]-3,wrist[1]],3.5,trim);
-  ctx.translate(...wrist);
-  ctx.rotate(Math.atan2(wrist[0]-elbow[0], elbow[1]-wrist[1]));
-  ctx.fillStyle = "#221933";
-  ctx.fillRect(-width*.55,-3,width*1.1,10);
-  ctx.fillStyle = trim;
-  ctx.fillRect(-width*.55+1,-1,width*1.1-2,6);
+  if (index === 2) {
+    ctx.translate(168, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.beginPath();
+  ctx.moveTo(60, index === 3 ? 101 : 94);
+  ctx.bezierCurveTo(35, 91, 13, 105, 8, 126);
+  ctx.quadraticCurveTo(10, 142, 30, 134);
+  ctx.quadraticCurveTo(42, 128, 45, 114);
+  ctx.strokeStyle = "#211a25";
+  ctx.lineWidth = 3.8;
+  ctx.stroke();
+  ctx.fillStyle = suit;
+  ctx.fill();
+  piece(ctx,"#170e333f","M45 108Q42 124 29 133L18 133Q36 125 45 108Z");
+  piece(ctx,"#ffffff40","M21 109Q31 98 49 98L45 102Q33 102 21 112Z");
   ctx.restore();
 }
 
-export function drawGesture(ctx, index, t) {
+function forearm(ctx, x, y, angle, length, base, trim, width) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.scale(width / 20, length / 34);
+  piece(ctx,base,"M-8 6Q-13 1 -11 -10L-8 -34H8L11 -9Q13 4 6 8Q-3 12 -8 6Z",2.2);
+  piece(ctx,"#170e334d","M5 -31L10 -9Q12 6 0 8Q7 3 5 -10Z");
+  piece(ctx,trim,"M-6 -29L-2 -29L-5 -3Q-9 0 -8 -7Z");
+  piece(ctx,trim,"M-10 -35H10L11 -28Q0 -25 -11 -28Z",2);
+  ctx.restore();
+}
+
+export function drawGesture(ctx, index, t, suit) {
   const pulse = Math.sin(t * Math.PI / .6);
-  const rise = Math.min(1, t * 3.8);
   const p = (color, path, width = 1.8) => piece(ctx,color,path,width);
   const moss = index === 2;
-  const rookie = index === 3;
-  const elbow = moss ? [148,121] : [19,120];
-  const swing = (1 - rise) * (moss ? -1.24 : 1.3);
-  const angle = swing + (moss ? -.33 : .31) + .09 * pulse;
-  const wrist = [elbow[0] + Math.sin(angle)*30, elbow[1] - Math.cos(angle)*30];
-  const base = moss ? "#355454" : rookie ? "#564687" : "#40583b";
-  const trim = moss ? "#89c7bc" : rookie ? "#68e9e3" : "#ffc94c";
+  const windup = Math.max(0, 1 - t * 3.4) ** 2;
+  const swing = windup * (moss ? -.38 : .51);
+  const x = moss ? 153 : 15;
+  const y = 126 + 4 * windup + 1.5 * pulse;
+  const angle = swing + (moss ? -.26 : .25) + .09 * pulse;
+  const trim = moss ? "#89c7bc" : index === 3 ? "#68e9e3" : "#ffc94c";
   ctx.save();
   ctx.lineJoin = "round";
-  sleeve(ctx, moss ? [120,100] : [50,100], elbow, wrist, base, trim, 18);
-  ctx.translate(...wrist);
+  forearm(ctx, x, y, angle, 35, suit, trim, 20);
+  ctx.translate(x + Math.sin(angle)*35, y - Math.cos(angle)*35);
   if (index === 0) {
     ctx.rotate(.19 * pulse + swing);
     p("#f39b45","M-7 1Q-16 -7 -12 -18L-6 -26L-4 -39C-2 -46 6 -40 5 -34L3 -24L13 -24Q21 -23 16 -16Q21 -12 15 -8Q17 -2 8 1Z");
@@ -207,7 +214,7 @@ export function drawGesture(ctx, index, t) {
     p("#9b4825","M2 -17H16L4 -14L3 -11H15L4 -8L6 -4L13 -3H2L-2 -13Z",0);
     shine(ctx,10,-43,1.1 + .4 * pulse);
   } else if (moss) {
-    ctx.rotate(.25 + .16*pulse + swing);
+    ctx.rotate(.21 + .12*pulse + swing * .52);
     p("#89a4af","M-5 12V-33Q-23 -45 -7 -60L-7 -47L1 -43L9 -47L8 -60Q24 -46 6 -33V12Z",2);
     p("#d4f6ed","M-11 -53Q-17 -41 -2 -35V-20L1 -36Q-12 -42 -11 -53Z",0);
     p("#477383","M1 -32H4V-17H1Z",0);

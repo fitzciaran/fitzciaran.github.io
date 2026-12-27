@@ -32,7 +32,7 @@
 .bubble strong { text-transform: uppercase; background: #18132a; color: #fff; padding-inline: .5rem; }
 .bubble p { margin: .4rem 0 0; }
 #arcade-setup label { flex: 1; min-width: 0; font-weight: 700; }
-#arcade-setup label:first-child { flex: 1.65; }
+#arcade-event { flex: 1.65; }
 #arcade-setup select { display: block; width: 100%; font: inherit; margin-top: .25rem; padding: .6rem; color: white; background: #172945; border: 1px solid #67829a; }
 #cup-scores span { font-weight: 800; font-style: italic; }
 #cup-scores .human { color: #e1ff51; }
@@ -48,7 +48,7 @@
   .transmission { flex-direction: row; align-items: stretch; }
   #comic-pilot { width: 36%; height: auto; flex: none; }
   #arcade-setup, #cup-scores { display: grid; grid-template-columns: 1fr 1fr; }
-  #arcade-setup label:first-child { grid-column: 1 / -1; }
+  #arcade-event { grid-column: 1 / -1; }
   .comic footer { flex-direction: column; }
   #arcade-go, #arcade-tip { width: 100%; max-width: none; }
   #arcade-tip { font-size: .88rem; }
@@ -191,9 +191,5 @@
   #shelves button:enabled:is(:hover,:focus-visible) canvas { transform: scale(1.055); }
 }
 
-@media (min-aspect-ratio: 6/5) {
-  #arcade .comic:has(#arcade-equipment:not([hidden])) {
-    width: min(91vw, 104dvh, 78rem); gap: .85dvh; padding-block: 1dvh;
-  }
-  #arcade:has(#arcade-equipment:not([hidden])) h2 { font-size: clamp(1.7rem,6dvh,4rem); }
-}
+#arcade-event { border-radius: 0; border-color: #84ecff; color: #84ecff; font-weight: 900; font-style: italic; align-self: end; }
+#arcade-pilot { flex: 1; align-self: end; border-radius: 0; border-color: #e1ff51; color: #e1ff51; font-weight: 900; font-style: italic; }

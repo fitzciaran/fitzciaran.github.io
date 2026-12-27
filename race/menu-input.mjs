@@ -108,6 +108,32 @@ export function createMenuInput(el, back, pause) {
       else current.click();
       return;
     }
+    if (root.id === "circuits") {
+      const controls = { left: "course-prev", right: "course-next", up: "cup-prev", down: "cup-next",
+        previous: "cup-prev", next: "cup-next" };
+      if (controls[action]) {
+        el(controls[action]).click();
+        const lock = el("choose-course");
+        focus(lock.disabled ? root.querySelector("#cup-list [aria-pressed=true]") : lock);
+        return;
+      }
+    }
+    // Each tuning row behaves like a single control on a D-pad.
+    if (root.id === "hangar") {
+      const row = current.closest("#parts > div");
+      const horizontal = action === "left" || action === "right";
+      if (row && horizontal) {
+        const arrow = action === "left" ? row.firstElementChild : row.lastElementChild;
+        focus(arrow);
+        arrow.click();
+        return;
+      }
+      if (current.closest("#crew") && action === "down") return focus(el("parts").firstElementChild.lastElementChild);
+      if (row && action === "up") return focus(row.previousElementSibling?.lastElementChild ??
+        el("crew").querySelector('[aria-pressed="true"]'));
+      if (row && action === "down") return focus(row.nextElementSibling?.lastElementChild ?? el("hangar-save"));
+      if (current.closest("footer") && action === "up") return focus(el("parts").lastElementChild.lastElementChild);
+    }
     const index = items.indexOf(current);
     // Consecutive fields can sit side by side. Left/right are reserved for their values.
     const vertical = action === "up" || action === "down";
@@ -170,6 +196,11 @@ export function createMenuInput(el, back, pause) {
       return;
     }
     body.classList.add("menu-focus");
+    if (root.id === "circuits" && action === "start") {
+      const cup = el("choose-cup");
+      (cup.hidden ? el("choose-course") : cup).click();
+      return;
+    }
     if (action === "back" || (action === "start" && root.id === "pause-menu")) {
       if (root.matches("dialog")) {
         if (root.dispatchEvent(new Event("cancel", { cancelable: true }))) root.close();

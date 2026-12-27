@@ -27,7 +27,7 @@ const wins = [
 
 const places = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 
-export function createCup(el, preferences, equipment, begin, exit) {
+export function createCup(el, preferences, equipment, trackSelect, begin, exit) {
   const panel = el("arcade");
   const event = el("arcade-event");
   const driver = el("arcade-pilot");
@@ -96,24 +96,18 @@ export function createCup(el, preferences, equipment, begin, exit) {
   const bonuses = cups.filter(c => c.requires);
   function refreshEvents() {
     const finished = collection.completed();
-    const options = cups.map(c => {
-      const locked = !collection.available(c);
-      const option = new Option(c.name + " · " + (locked ? "Locked " + finished + "/" + c.requires : c.level), c.id);
-      option.disabled = locked;
-      return option;
-    });
-    event.replaceChildren(...options, ...collection.availableTracks().map(t => new Option("Single · " + t.name, t.id)));
     el("bonus-progress").textContent = bonuses.map(c =>
       c.name + (collection.available(c) ? " ✓" : " " + finished + "/" + c.requires)).join("   ·   ") +
       (finished < bonuses.at(-1).requires ? "   ·   Finish different original cups" : "");
   }
-  driver.replaceChildren(...names.map(name => new Option(name)));
+  driver.onclick = () => equipment.open(pilot, course(), index => {
+    pilot = index;
+    configure();
+  });
   let cup;
   const course = () => single || cup.courses[round];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const preview = el("grid-ship").querySelector("canvas").getContext("2d");
-  const editor = el("arcade-equipment");
-  const showEquipment = equipment.bind(editor, configure);
   const featuredHull = () => featured === pilot && !reading ? equipment.get(pilot).hull : featured;
   function paintShip(t) {
     preview.clearRect(0, 0, 200, 120);
@@ -167,8 +161,8 @@ export function createCup(el, preferences, equipment, begin, exit) {
   function paint() {
     const setup = round === 0;
     el("radio-reply").hidden = true;
-    el("arcade-setup").hidden = editor.hidden = !setup;
-    if (setup) showEquipment(pilot);
+    el("arcade-setup").hidden = !setup;
+    if (setup) driver.textContent = names[pilot] + " · Pilot setup ›";
     el("bonus-progress").hidden = !setup || bonuses.every(collection.available);
     el("cup-scores").hidden = setup || reading;
     if (!setup && !reading) standings();
@@ -217,14 +211,19 @@ export function createCup(el, preferences, equipment, begin, exit) {
   }
 
   function configure() {
-    if (event.selectedOptions[0]?.disabled) event.selectedIndex = 0;
-    cup = cups.find(c => c.id === event.value);
     single = collection.availableTracks().find(t => t.id === event.value);
-    pilot = driver.selectedIndex;
+    cup = single ? undefined : cups.find(c => c.id === event.value && collection.available(c)) ?? cups[0];
+    event.value = (single ?? cup).id;
+    event.textContent = single ? "Single · " + single.name + " ›" : cup.name + " · " + cup.level + " ›";
     difficulty = pace.selectedIndex;
     paint();
   }
-  event.onchange = driver.onchange = pace.onchange = configure;
+  function chooseEvent(item) {
+    event.value = item.id;
+    configure();
+  }
+  event.onclick = () => trackSelect.open(course(), pilot, collection.availableTracks(), chooseEvent, chooseEvent);
+  pace.onchange = configure;
   function open(selectedPilot) {
     round = 0;
     lastFinish = undefined;
@@ -232,8 +231,7 @@ export function createCup(el, preferences, equipment, begin, exit) {
     scores = names.map(() => 0);
     refreshEvents();
     event.value = preferences("slipstream-event") || cups[0].id;
-    if (event.selectedIndex < 0) event.selectedIndex = 0;
-    driver.selectedIndex = selectedPilot;
+    pilot = selectedPilot;
     pace.selectedIndex = Math.min(2, Math.max(0, Number(preferences("slipstream-pace")) || 0));
     configure();
     panel.showModal();

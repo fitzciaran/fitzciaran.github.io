@@ -1,5 +1,5 @@
 import { drawPip, drawSable } from "./rookies.mjs";
-import { drawEmber, drawGesture } from "./pilot-poses.mjs";
+import { drawEmber, drawGesture, drawShoulder } from "./pilot-poses.mjs";
 const designWidth = 168;
 const designHeight = 126;
 const outline = "#211a25";
@@ -295,10 +295,13 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
     if (pose) {
       ctx.translate(84, 0);
       ctx.scale(.88, .88);
+      ctx.translate(0, 100);
+      ctx.rotate(.035 * Math.sin(t * Math.PI / .6));
+      ctx.translate(0, -100);
       ctx.translate(-84, 0);
     }
     drawPilot(ctx, pilot, index, t, mood, blink);
-    if (pose) drawGesture(ctx, index, t);
+    if (pose) drawGesture(ctx, index, t, pilot.suit);
   }
   ctx.restore();
   if (pose) {
@@ -332,6 +335,7 @@ function drawPilot(ctx, pilot, index, t, mood, blink) {
   const sprint = mood === "boost";
   const drop = sprint && pilot.goggles ? 1 : pose && pilot.goggles ? Math.max(0, Math.min(1,(t % 2.4 - .15)*5, (2.12 - t % 2.4)*6)) : 0;
   fill(ctx, pilot.jacket, pilot.suit, 2.2);
+  if (pose) drawShoulder(ctx, index, pilot.suit);
   ctx.save();
   if (pose) {
     ctx.translate(index === 2 ? -7 : 10, index === 3 ? -7*Math.abs(wave) : 3*wave);

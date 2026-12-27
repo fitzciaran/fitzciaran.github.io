@@ -1,0 +1,112 @@
+#circuits {
+  width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
+  color: #fff; --lime: #e1ff51; --tint: color-mix(in srgb,var(--edge) 62%,white);
+  background: linear-gradient(110deg,#050c1af0,#08142bf5), url(../images/slipstream-grid.webp) center / cover;
+}
+#circuits::backdrop { background: #070f22; }
+.circuits-wrap {
+  width: min(92vw,1240px); min-height: 100%; margin: auto; padding-block: 2dvh;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(.55rem,1.8dvh,1.55rem);
+  font: italic 900 1rem/1 "Segoe UI",sans-serif; text-transform: uppercase;
+}
+.circuits-wrap :is(header,footer) { display: flex; gap: 1rem; align-items: center; }
+#circuits-title { margin: 0 auto 0 0; font: inherit; font-size: clamp(2rem,min(6vw,7.6dvh),5.2rem); color: var(--lime); }
+#circuits button { font: inherit; text-transform: inherit; background: #122443; border: 2px solid #536987; border-radius: 0; }
+#circuits button:is(:hover,:focus-visible):enabled { border-color: white; background-color: #244265; }
+#circuits :is(header,footer) button, .circuit-strip { transform: skewX(-5deg); }
+.circuit-strip, #cup-list, #course-list { display: grid; gap: .65vw; }
+.circuit-strip { grid-template-columns: clamp(42px,4vw,60px) 1fr clamp(42px,4vw,60px); }
+#cup-list, #course-list { touch-action: pan-y; user-select: none; }
+#cup-list { grid-template-columns: repeat(6,minmax(0,1fr)); }
+#course-list { grid-template-columns: repeat(4,minmax(0,1fr)); }
+#circuits .circuit-strip > button { padding: 0; color: var(--lime); font-size: 2.45rem; line-height: .8; }
+#cup-list button { font-size: clamp(.8rem,1.42vw,1.35rem); padding: .5em 0; color: #c4d5eb; }
+#cup-list button.locked { color: #97a5bc; }
+#cup-list .locked::before {
+  content: ""; display: inline-block; width: .72em; height: .85em; margin-right: .4em;
+  background: currentColor; clip-path: polygon(0 40%,12% 40%,12% 15%,28% 0,72% 0,88% 15%,88% 40%,70% 40%,70% 20%,30% 20%,30% 40%,100% 40%,100% 100%,0 100%);
+}
+#circuits #cup-list [aria-pressed=true] { border-color: var(--lime); background: var(--lime); color: #071629; }
+.circuit-stage { display: grid; grid-template-columns: 58% minmax(0,1fr); align-items: stretch; gap: 2vw; }
+#circuit-view {
+  width: 100%; height: 100%; min-width: 0; min-height: 0; contain: size; touch-action: pan-y;
+  border: 2px solid var(--tint); box-shadow: .35rem .35rem #020614;
+}
+.circuit-info { display: flex; flex-direction: column; justify-content: center; gap: 1.3dvh; min-height: min(44dvh,32vw); }
+#circuit-round { color: var(--tint); font-size: clamp(.78rem,1.2vw,1.15rem); letter-spacing: .05em; }
+#circuit-name { margin: 0; font: inherit; font-size: clamp(1.6rem,3.05vw,3rem); line-height: 1; }
+#circuit-tip, #circuit-hint {
+  font: 600 clamp(.85rem,1.18vw,1.1rem)/1.32 "Segoe UI",sans-serif; text-transform: none; color: #c2d5ee; margin: 0;
+}
+#circuit-medals { display: grid; grid-template-columns: repeat(3,1fr); gap: .55rem; }
+#circuits [data-medal=Gold] { --metal: #ffda70; }
+#circuits [data-medal=Silver] { --metal: #d3e4ff; }
+#circuits [data-medal=Bronze] { --metal: #ffaa75; }
+#circuit-medals > div {
+  padding: .55em .25em; color: var(--metal); text-align: center; border-top: 3px solid;
+  font-size: clamp(.74rem,1.05vw,1rem); background: linear-gradient(color-mix(in srgb,var(--metal) 15%,#0b1730),#0b1730);
+}
+#circuit-medals b { display: block; color: white; font-size: clamp(.95rem,1.5vw,1.45rem); margin-top: .32em; }
+#circuit-records { font: 700 clamp(.82rem,1.16vw,1.08rem)/1.2 "Segoe UI",sans-serif; text-transform: none; }
+#circuit-records > div {
+  display: grid; grid-template-columns: 19% 1fr 1fr; gap: .55em; padding-block: .4em; border-bottom: 1px solid #405776;
+  color: var(--lime); align-items: baseline;
+}
+#circuit-records > div:first-child { text-transform: uppercase; color: #91aac7; font-size: .82em; font-weight: 900; }
+#circuit-records b { color: white; font-variant-numeric: tabular-nums; }
+#circuit-records small { display: block; color: #b7cde6; font-size: .8em; margin-top: .2em; font-weight: 600; }
+#course-list button {
+  position: relative; overflow: hidden; isolation: isolate; display: grid; align-content: center; justify-items: center;
+  font-size: clamp(.8rem,1.25vw,1.16rem); gap: .35rem; padding: .45rem .2rem; text-shadow: 0 2px 3px #000;
+}
+#course-list .cup-art { position: absolute; inset: 0; z-index: -2; opacity: .58; }
+#course-list button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#07122833,#071228ee); }
+#course-list button:not([data-medal=""])::after {
+  content: "★"; position: absolute; top: .22em; right: .5em; color: var(--metal); font-size: 1.2em;
+}
+#course-list svg { width: 90%; height: clamp(38px,8.5dvh,110px); transform: skewX(5deg); filter: drop-shadow(0 2px 3px #020617); }
+#course-list polygon { fill: #06112abb; stroke: color-mix(in srgb,var(--edge) 45%,white); stroke-width: 80; stroke-linejoin: round; }
+#circuits #course-list button[aria-pressed=true] { border-color: var(--lime); color: var(--lime); box-shadow: inset 0 -3px var(--lime); }
+#course-list [aria-pressed=true] polygon { stroke: var(--lime); }
+#course-list [aria-pressed=true] .cup-art { opacity: 1; }
+#circuit-hint { margin-right: auto; white-space: pre-wrap; }
+#circuits #choose-course { background: var(--lime); border-color: transparent; color: #06102a; font-size: clamp(1.35rem,2.4vw,2.2rem); padding: .43em 1.2em; }
+#circuits #choose-course:is(:hover,:focus-visible):enabled { background: white; }
+@media (max-width: 760px) and (orientation: portrait), (max-width: 620px) {
+  .circuits-wrap { gap: 1.2dvh; padding-block: 1.5dvh; }
+  .circuit-strip { grid-template-columns: 32px 1fr 32px; gap: 4px; transform: skewX(-3deg); }
+  #cup-list { grid-template-columns: repeat(3,1fr); }
+  #cup-list button { min-height: 32px; padding: .3em 0; font-size: clamp(.65rem,2.8vw,.9rem); }
+  .circuit-stage { grid-template-columns: 1fr; gap: 1.4dvh; }
+  #circuit-view { height: min(50vw,28dvh); }
+  .circuit-info { gap: .8dvh; min-height: 0; }
+  #circuit-name { font-size: 1.6rem; }
+  #circuit-tip { font-size: .78rem; }
+  #course-list button { font-size: clamp(.55rem,2.3vw,.83rem); padding: .3rem .1rem; align-content: start; }
+  #course-list svg { height: 4dvh; }
+  .circuits-wrap footer { gap: .5rem; }
+  #circuit-hint { font-size: .74rem; }
+  #circuits footer button { white-space: nowrap; padding-inline: .55rem; }
+  #circuits #choose-course { padding-inline: .65em; font-size: 1.15rem; }
+  #circuits footer:has(#choose-cup:not([hidden])) { flex-wrap: wrap; }
+  #choose-cup:not([hidden]), #choose-cup:not([hidden]) + button { flex: 1; }
+  footer:has(#choose-cup:not([hidden])) #circuit-hint { width: 100%; }
+}
+@media (min-width: 621px) and (max-height: 620px) and (orientation: landscape) {
+  .circuits-wrap { gap: 1.25dvh; padding-block: 1dvh; width: 94vw; }
+  #circuits-title { font-size: 1.55rem; }
+  #circuits button { min-height: 32px; padding-block: .2rem; }
+  #circuits #cup-list button { font-size: .7rem; }
+  .circuit-strip { grid-template-columns: 36px 1fr 36px; }
+  #circuits .circuit-strip > button { font-size: 1.65rem; }
+  .circuit-stage { grid-template-columns: 53% 45%; }
+  .circuit-info { gap: .8dvh; }
+  #circuit-name { font-size: 1.24rem; }
+  #circuit-tip, #circuit-hint, #circuit-round, #circuit-records { font-size: .7rem; }
+  #circuit-medals > div { font-size: .64rem; padding: .3em; }
+  #circuit-medals b { font-size: .8rem; }
+  #circuit-records > div { padding-block: .2em; }
+  #course-list button { font-size: .68rem; gap: .15rem; }
+  #course-list svg { height: 7dvh; }
+  #circuits #choose-course { padding-block: .25em; font-size: 1.1rem; }
+}

@@ -1,0 +1,142 @@
+#hangar {
+  width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: 0;
+  color: #f6faff; background:
+    linear-gradient(115deg,#050b1ae8,#091330fa 72%), url(../images/slipstream-grid.webp) center / cover;
+  --lime: #e1ff51;
+}
+#hangar::backdrop { background: #070f22; }
+.hangar-wrap {
+  width: min(91vw,72rem); min-height: 100%; margin: auto; display: flex; flex-direction: column;
+  justify-content: center; gap: clamp(.65rem,2dvh,1.8rem); padding-block: 2.6dvh;
+  font: italic 850 1rem/1 "Segoe UI",sans-serif; text-transform: uppercase;
+}
+.hangar-wrap :is(header,footer) { display: flex; align-items: center; gap: 1rem; }
+#hangar-title { font: italic 950 clamp(2rem,min(6vw,7.8dvh),5.2rem)/1 "Segoe UI",sans-serif; margin: 0 auto 0 0; color: var(--lime); }
+#hangar button, #garage-equipment { border-radius: 0; font: inherit; text-transform: uppercase; }
+#hangar button { background: #142641; border: 2px solid #536785; }
+#hangar button:is(:hover,:focus-visible):enabled { background: #29405d; border-color: white; }
+#hangar :is(header,footer) button, #crew, #parts { transform: skewX(-5deg); }
+#crew { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .75vw; }
+#crew button {
+  position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+  gap: .32rem; padding: 0 0 .4rem; color: #deedff; font-size: clamp(.78rem,1.3vw,1.18rem);
+  background: linear-gradient(100deg,#12213c,#0d162a); transition: transform .14s;
+}
+#crew canvas { width: 100%; height: clamp(56px,11dvh,124px); object-fit: cover; object-position: center 34%; }
+#crew button[aria-pressed=true] {
+  border-color: var(--paint); color: #051228; background: var(--paint); transform: translateY(-4px);
+  box-shadow: 0 4px 0 #020614,0 0 20px color-mix(in srgb,var(--paint) 28%,transparent);
+}
+#crew button[aria-pressed=true]::after {
+  content: "1P"; position: absolute; top: 0; left: 0; background: var(--paint); padding: .2rem .42rem;
+  font-size: .85em; clip-path: polygon(0 0,100% 0,80% 100%,0 100%);
+}
+#crew button:is(:hover,:focus-visible):enabled { background: var(--paint); color: #061225; border-color: white; }
+.hangar-deck { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 2vw; }
+.hull-stage {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 0;
+  background: radial-gradient(ellipse,color-mix(in srgb,var(--team) 32%,#0d1a31),transparent 74%),
+    repeating-linear-gradient(-64deg,#fff1 0 1px,transparent 1px 35px),#09132a;
+  clip-path: polygon(0 0,100% 0,96% 87%,89% 100%,0 100%);
+}
+.hull-stage::before {
+  content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg,#060d232b 0 1px,transparent 1px 4px);
+}
+.scope {
+  position: absolute; height: 92%; aspect-ratio: 1; left: 50%; top: 50%; translate: -50% -50%;
+  border-radius: 50%; opacity: .44; border: 2px dashed var(--team);
+  outline: 1px solid var(--team); outline-offset: 7px; box-shadow: 0 0 0 26px #a5e2ff0f,inset 0 0 0 14px #b5eaff22;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scope { animation: scan-ring 45s linear infinite; }
+  @keyframes scan-ring { to { rotate: 360deg; } }
+}
+#hull-view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 6px #03081699); }
+.hull-caption { position: absolute; left: 0; bottom: 0; padding: .6rem 2rem .6rem 1rem; background: #071024e8;
+  clip-path: polygon(0 0,100% 0,88% 100%,0 100%); border-left: .35rem solid var(--team); }
+.hull-caption small { color: var(--team); letter-spacing: .08em; }
+.hull-caption strong { display: block; font-size: clamp(1.6rem,3vw,3rem); }
+.performance { min-width: 0; display: grid; align-content: center; gap: 1.4dvh; }
+.versus, #hangar-best { font: 700 clamp(.76rem,1.15vw,1rem)/1.25 "Segoe UI",sans-serif; color: #bfd1ea; text-transform: none; }
+.versus { color: var(--team); }
+#meters { display: grid; gap: clamp(.52rem,1.45dvh,1rem); }
+#meters > div {
+  --delta: transparent; display: grid; grid-template-columns: 1fr auto 5.2em; gap: .23em;
+  font-size: clamp(.86rem,1.35vw,1.16rem); align-items: center;
+}
+#meters [data-change=up] { --delta: #63ff95; }
+#meters [data-change=down] { --delta: #ff6774; }
+#meters b { font: 700 .88em/1.1 Consolas,monospace; text-transform: none; color: #d3e2f9; }
+#meters em { text-align: right; color: var(--delta); font-variant-numeric: tabular-nums; }
+.meter {
+  grid-column: 1/-1; height: clamp(8px,1.5dvh,15px); transform: skewX(-20deg);
+  background: linear-gradient(90deg,#608cbd,var(--team) var(--start),var(--delta) var(--start) var(--end),#2c405f var(--end));
+  position: relative;
+}
+.meter::before, .meter::after { content: ""; position: absolute; inset: 0; }
+.meter::before { background: repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#0b1429 calc(5% - 2px) 5%); }
+.meter::after { left: var(--current); width: 3px; background: white; box-shadow: 0 0 7px #fff9; }
+#parts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1vw; }
+#parts > div {
+  display: grid; grid-template-columns: 3rem 1fr 3rem; align-items: stretch; background: #122340;
+  border-bottom: 3px solid #526b8b;
+}
+#parts > div.changed { border-color: var(--lime); }
+#parts button { font-size: 2.25rem; padding: 0; background: #1b3050; border: none; color: var(--lime); }
+#parts span { padding: .55rem .7rem; color: #adc5e0; font-size: .81rem; }
+#parts small { float: right; }
+#parts b { display: block; color: white; font-size: clamp(1rem,1.7vw,1.55rem); margin-top: .2rem; }
+#hangar-best { margin-right: auto; }
+#hangar #hangar-save { background: var(--lime); color: #071125; font-size: clamp(1.35rem,2.4vw,2.25rem); padding: .45em 1.2em; border-color: transparent; }
+#hangar #hangar-save:is(:hover,:focus-visible) { background: white; }
+#garage-equipment { color: var(--accent); border-color: #708554; font-weight: 850; font-style: italic; }
+.tune-times { container-type: inline-size; font-size: .87rem; color: #c9d8ec; }
+.tune-times b { color: #e1ff51; }
+@media (max-width: 760px) and (orientation: portrait), (max-width: 620px) {
+  .hangar-wrap { width: 92vw; gap: 1.35dvh; padding-block: 1.6dvh; }
+  #crew { gap: 1vw; }
+  #crew button { font-size: clamp(.53rem,2.2vw,.85rem); }
+  #crew canvas { height: min(14vw,9dvh); }
+  .hangar-deck { grid-template-columns: 1fr; gap: 1.2dvh; }
+  .hull-stage { height: clamp(94px,18dvh,220px); }
+  .hull-caption { padding: .35rem .7rem .35rem .35rem; font-size: .67rem; }
+  .hull-caption strong { font-size: 1.05rem; }
+  #meters { gap: .85dvh; }
+  #meters > div { font-size: .79rem; }
+  .meter { height: 8px; }
+  .performance { gap: 1dvh; }
+  #parts { grid-template-columns: 1fr; gap: .5dvh; transform: none; }
+  #parts > div { border-width: 2px; }
+  #parts span { display: flex; align-items: center; justify-content: space-between; padding: 0 .5rem; font-size: .7rem; }
+  #parts small { display: none; }
+  #parts b { margin: 0; }
+  #parts button { min-height: 40px; font-size: 1.8rem; }
+  .hangar-wrap footer { flex-wrap: wrap; gap: .45rem; }
+  #hangar-best { width: 100%; font-size: .73rem; }
+  #hangar-save { flex: 1; }
+}
+@media (min-width: 621px) and (max-height: 680px) and (orientation: landscape) {
+  .hangar-wrap { gap: .5rem; padding-block: .6rem; }
+  #meters { gap: .4rem; }
+  #meters > div { font-size: .82rem; }
+  #crew canvas { height: 9dvh; }
+}
+
+#meters [data-change]:not([data-change=same]) b { color: var(--delta); }
+@media (min-width: 621px) and (max-height: 470px) {
+  .hangar-wrap { gap: 1.25dvh; padding-block: 1.5dvh; width: 94vw; }
+  #hangar-title { font-size: 1.5rem; }
+  #hangar :is(header,footer) button { min-height: 34px; padding: .2rem .75rem; }
+  #crew button { padding-bottom: .15rem; gap: .1rem; font-size: .68rem; }
+  #crew canvas { height: 10dvh; }
+  .hangar-deck { grid-template-columns: 44% 54%; }
+  .performance, #meters { gap: 1dvh; }
+  #meters > div { font-size: .72rem; gap: 2px; }
+  .meter { height: 1.6dvh; }
+  .versus, #hangar-best { font-size: .7rem; }
+  .hull-caption { font-size: .65rem; padding: .35rem 1rem .35rem .5rem; }
+  .hull-caption strong { font-size: 1.25rem; }
+  #parts > div { grid-template-columns: 2.4rem 1fr 2.4rem; }
+  #parts span { font-size: .65rem; padding: .25rem .4rem; }
+  #parts button { min-height: 36px; }
+}

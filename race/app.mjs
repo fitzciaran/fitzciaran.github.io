@@ -4,7 +4,8 @@ import { hullNames } from "./hulls.mjs";
 import { createAttract } from "./attract.mjs";
 import { createOnlineBoards } from "./online.mjs";
 import { rankings, rivalGhost, paintRankings, chaseLabel } from "./rankings.mjs";
-import { createTrialMenu, drawRoute } from "./trial.mjs";
+import { createTrialMenu } from "./trial.mjs";
+import { createTrackSelect, drawRoute } from "./track-select.mjs";
 import { createCup } from "./cup.mjs";
 import { createTitle } from "./title.mjs";
 import { createRaceAudio } from "./audio.mjs";
@@ -35,11 +36,17 @@ const hud = createRaceHud(document);
 const audio = createRaceAudio(preferences);
 const title = createTitle(el, audio);
 const records = createTrackRecords(preferences);
-const equipment = createEquipment(preferences, records);
-const showEquipment = equipment.bind(el("garage-equipment"), index => {
-  if (!stage.hidden) spotlight(index);
+const equipment = createEquipment(el, preferences, records, audio);
+function showEquipment(index, course) {
+  el("garage-equipment").textContent = "Pilot setup › " + setupLabel({ pilot: index, setup: equipment.get(index) });
+  equipment.showTimes(el("garage-times"), index, course);
+}
+el("garage-equipment").onclick = () => equipment.open(pilot, selectedTrack, index => {
+  endSpotlight();
+  selectPilot(index);
 });
-const cup = createCup(el, preferences, equipment, session => startRace(session, null), () => {
+const trackSelect = createTrackSelect(el, audio, records);
+const cup = createCup(el, preferences, equipment, trackSelect, session => startRace(session, null), () => {
   showMenu();
   showTitle();
 });
@@ -92,15 +99,11 @@ function updateRaceSummary() {
 function showTrackMenu() {
   updateRaceSummary();
   const choices = cup.availableTracks();
-  if (trackPicker.length !== choices.length) {
-    trackPicker.replaceChildren(...choices.map(t => new Option(t.name, t.id)));
-  }
   const number = String(choices.indexOf(selectedTrack) + 1).padStart(2, "0");
   el("track-number").textContent = "Circuit " + number + " / " + String(choices.length).padStart(2, "0");
   drawRoute(el("route-preview"), selectedTrack);
   showEquipment(pilot, selectedTrack);
   const record = records.read(selectedTrack.id);
-  trackPicker.value = selectedTrack.id;
   el("game-title").textContent = selectedTrack.name;
   el("track-description").textContent = selectedTrack.description;
   el("track-best-finish").textContent = displayTime(record.finish);
@@ -751,16 +754,17 @@ const savedTrack = preferences("slipstream-track");
 selectedTrack = cup.availableTracks().find(t => t.id === savedTrack) ?? defaultTrack;
 if (invite?.course) selectedTrack = invite.course;
 showTrackMenu();
-trackPicker.addEventListener("change", () => {
-  selectedTrack = getTrack(trackPicker.value) ?? defaultTrack;
-  preferences("slipstream-track", selectedTrack.id);
+function chooseTrack(course) {
+  selectedTrack = course;
+  preferences("slipstream-track", course.id);
   showTrackMenu();
-});
+}
+trackPicker.onclick = () => trackSelect.open(selectedTrack, pilot, cup.availableTracks(), chooseTrack);
 for (const [id, direction] of [["previous-track", -1], ["next-track", 1]]) {
-  el(id).addEventListener("click", () => {
-    trackPicker.selectedIndex = (trackPicker.selectedIndex + direction + trackPicker.length) % trackPicker.length;
-    trackPicker.dispatchEvent(new Event("change"));
-  });
+  el(id).onclick = () => {
+    const choices = cup.availableTracks();
+    chooseTrack(choices[(choices.indexOf(selectedTrack) + direction + choices.length) % choices.length]);
+  };
 }
 el("open-room").addEventListener("click", () => el("room-options").showModal());
 el("open-controls").addEventListener("click", () => el("controls-card").showModal());
@@ -829,12 +833,8 @@ el("mission-back").addEventListener("click", () => {
 });
 const trialMenu = createTrialMenu(el, audio, {
   availableTracks: cup.availableTracks,
-  chooseTrack(course) {
-    selectedTrack = course;
-    preferences("slipstream-track", course.id);
-    showTrackMenu();
-  },
-  choosePilot: selectPilot, equipment, records,
+  trackSelect, chooseTrack,
+  choosePilot: selectPilot, equipment,
   best: course => records.read(course.id).finish,
   ghosts: course => showGhostMenu(course, el("trial-ghost")),
   start: () => startTimeTrial(),
@@ -1012,6 +1012,16 @@ function frame(now) {
   const pads = readGamepads();
   pollMenu(now, pads);
   if (attract.frame(now, dt, !race && !room && !busy && title.visible(), pads)) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (el("circuits").open) {
+    trackSelect.animate(now);
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (el("hangar").open) {
+    if (!still.matches) equipment.animate(now);
     requestAnimationFrame(frame);
     return;
   }

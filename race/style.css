@@ -193,7 +193,7 @@ h1 {
   gap: .3rem .65rem;
   margin-bottom: 1rem;
 }
-#track-select, .ghost-picker select {
+.ghost-picker select {
   grid-column: 1;
   width: 100%;
   min-height: 49px;
@@ -296,9 +296,9 @@ h2 { font-size: clamp(1.7rem, 3.6vw, 2.7rem); margin: 0 0 .3rem; letter-spacing:
 .menu .circuit-nav button { min-height: 42px; min-width: 48px; font-size: 1.4rem; padding: 0; }
 .track-title { position: relative; width: fit-content; }
 .track-title h1 { font-size: clamp(2.1rem, 4vw, 3.65rem); }
-.track-title h1::after { content: " ▾"; font-size: .5em; color: var(--accent); vertical-align: middle; }
+.track-title h1::after { content: " ›"; font-size: .5em; color: var(--accent); vertical-align: middle; }
 .track-title:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
-#track-select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+#track-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 #route-preview { display: none; }
 .track-picker .ghost-picker { margin: 0; }
 .track-picker .track-records { grid-row: 1; }
@@ -1165,30 +1165,10 @@ body.menu-focus .track-title:focus-within {
 .text-entry button:nth-child(n+37) { grid-column: span 2; }
 .text-entry button:last-child { grid-column: -4 / -1; color: var(--accent); }
 
-.equipment {
-  container-type: inline-size;
-  background: #0c1929; border: 1px solid #354d64; border-left: 3px solid var(--team);
-  padding: .6rem; color: #c4d6e5; text-align: left; font: 600 .84rem/1.35 "Segoe UI", sans-serif;
-}
-.parts, .tune-stats, .tune-times > div { display: grid; align-items: center; gap: .45rem; }
-.parts { grid-template-columns: 12% repeat(3,minmax(0,1fr)); }
-.parts label { min-width: 0; }
-.parts select {
-  display: block; width: 100%; min-width: 0; min-height: 36px; margin-top: .15rem;
-  font: inherit; color: white; background: #172945; border: 1px solid #57728c; padding: .25rem;
-}
-.parts canvas, #trial .parts canvas { width: 100%; height: auto; max-height: 64px; object-fit: contain; transform: none; clip-path: none; }
-.tune-stats { margin: .55rem 0 0; grid-template-columns: repeat(6,1fr); }
-.tune-stats dt { font: inherit; color: #b7c8db; text-transform: none; letter-spacing: 0; }
-.tune-stats dd { margin: 0; font-size: .96rem; color: var(--team); font-weight: 750; }
+.tune-times > div { display: grid; align-items: center; gap: .45rem; }
 .tune-times > div { grid-template-columns: 4rem 1fr 1fr; border-top: 1px solid #314459; margin-top: .4rem; padding-top: .3rem; }
 .tune-times b { color: white; }
 .tune-times small, #trial .tune-times small, .online-setup { display: block; color: #adc1d7; font-size: .78rem; }
-@container (max-width: 38rem) {
-  .tune-stats { grid-template-columns: repeat(3,1fr); }
-  .parts { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .parts canvas, #trial .parts canvas { display: none; }
-}
 @container (max-width: 23rem) {
   .tune-times > div { grid-template-columns: 1fr 1fr; }
   .tune-times b { grid-column: 1 / -1; }

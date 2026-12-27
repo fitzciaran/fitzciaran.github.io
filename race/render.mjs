@@ -105,9 +105,9 @@ function resizeCanvas(canvas, width, height, dpr) {
   canvas.height = Math.round(height * dpr);
 }
 
-export function createRenderer(canvas, minimap) {
+export function createRenderer(canvas, minimap, { preview } = {}) {
   const ctx = canvas.getContext("2d", { alpha: false });
-  const map = minimap.getContext("2d");
+  const map = minimap?.getContext("2d");
   const { camera, update: updateCamera, snap } = createCamera();
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let width;
@@ -117,7 +117,7 @@ export function createRenderer(canvas, minimap) {
   let trackScale;
   const trackSurface = document.createElement("canvas");
   const planet = makePlanet();
-  let track = defaultTrack;
+  let track = preview ?? defaultTrack;
   let paths = makeTrackPaths(track);
   let backdrop = makeBackdrop(track);
   const wake = [];
@@ -127,7 +127,7 @@ export function createRenderer(canvas, minimap) {
     height = canvas.clientHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(5_000_000 / Math.max(1, width * height)));
     resizeCanvas(canvas, width, height, dpr);
-    resizeCanvas(minimap, 186, 110, Math.min(devicePixelRatio || 1, 2));
+    if (minimap) resizeCanvas(minimap, 186, 110, Math.min(devicePixelRatio || 1, 2));
     glow = ctx.createRadialGradient(width * .76, height * .33, 8, width * .76, height * .33, Math.max(width, height) * .64);
     glow.addColorStop(0, "#20383f");
     glow.addColorStop(.4, "#172431");
@@ -787,7 +787,17 @@ export function createRenderer(canvas, minimap) {
     if (!racer && reduceMotion.matches) now = 0;
     const age = elapsed - (racer?.touchdown?.at ?? -Infinity);
     const bump = !reduceMotion.matches && age >= 0 && age < .22 ? Math.sin(age * 40) * Math.exp(-age * 13) : 0;
-    updateCamera(width, height, now, dt, racer, track.bounds, reduceMotion.matches ? 0 : flightArc(racer?.jump, elapsed), bump);
+    if (preview) {
+      // The circuit picker shows the entire course, centered without menu camera drift.
+      const bounds = track.bounds;
+      camera.x = bounds.x + bounds.width / 2;
+      camera.y = bounds.y + bounds.height / 2;
+      camera.screenX = width / 2;
+      camera.screenY = height / 2;
+      camera.zoom = .95 * Math.min(width / bounds.width, height / bounds.height);
+    } else {
+      updateCamera(width, height, now, dt, racer, track.bounds, reduceMotion.matches ? 0 : flightArc(racer?.jump, elapsed), bump);
+    }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!track.cupId) drawSky();
@@ -919,6 +929,6 @@ export function createRenderer(canvas, minimap) {
   }
 
   resize();
-  window.addEventListener("resize", resize);
-  return { draw, drawMap, setTrack, snap };
+  if (!preview) window.addEventListener("resize", resize);
+  return { draw, drawMap, setTrack, snap, resize };
 }
