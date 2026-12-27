@@ -1,3 +1,4 @@
+import { cels, preparePortrait, forgetPortrait } from "./portrait-cels.mjs";
 import { drawNova } from "./nova.mjs";
 import { drawPip, drawSable } from "./rookies.mjs";
 import { drawEmber, piece, pivot, shine } from "./pilot-poses.mjs";
@@ -172,7 +173,7 @@ const clench = pathShape("M76 82 L80 78 Q89 82 98 79 L96 83 Q84 85 76 82Z");
 const spark = pathShape("M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2Z");
 
 function portraitContext(canvas) {
-  const scale = ["pilot-star", "comic-pilot", "trial-portrait"].includes(canvas.id) ? 4 : Math.min(window.devicePixelRatio || 1, 2);
+  const scale = ["pilot-star", "comic-pilot", "trial-portrait"].includes(canvas.id) ? 4 : 2;
   const width = designWidth * scale;
   const height = designHeight * scale;
   if (canvas.width !== Math.round(width) || canvas.height !== Math.round(height)) {
@@ -215,6 +216,7 @@ function makeStaticStrip() {
 }
 
 export function drawPortraitStatic(canvas, frame) {
+  forgetPortrait(canvas);
   staticStrip ??= makeStaticStrip();
   const ctx = portraitContext(canvas);
   ctx.save();
@@ -224,8 +226,20 @@ export function drawPortraitStatic(canvas, frame) {
   ctx.restore();
 }
 
-export function drawPortrait(canvas, index, time = null, mood = "idle", impactAge = 0, bank = 0, landing = 0) {
+export function drawSpeakingPortrait(canvas, index, time, mood, speech) {
+  drawPortrait(canvas, index, time, mood, time, 0, 0, speech);
+}
+
+export function drawPortrait(canvas, index, time = null, mood = "idle", impactAge = time, bank = 0, landing = 0, speech = null) {
   const ctx = portraitContext(canvas);
+  const state = preparePortrait(canvas, mood, time !== null,
+    () => drawPortrait(canvas, index, time, mood, impactAge, bank, landing, speech));
+  if (state === "loading") return;
+  if (state === "ready") {
+    cels(ctx, index, time, mood, speech, bank, landing, impactAge);
+    return;
+  }
+  // The original vector portraits remain available if a sheet fails to load.
   const pilot = pilots[index] ?? pilots[0];
   const active = mood === "boost";
   const shocked = mood === "wreck";

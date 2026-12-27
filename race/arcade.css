@@ -88,7 +88,27 @@
   letter-spacing: .12em; padding: .25em .6em .5em;
 }
 #grid-ship canvas { display: block; width: clamp(62px,10vw,148px); }
-#chapter { max-width: 68%; }
+.comic-caption { max-width: 68%; position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; }
+#comic-position {
+  padding: .48rem .7rem; background: #100d19e8; color: #fff1df; white-space: nowrap;
+  font: italic 800 .875rem/1.3 "Segoe UI",sans-serif; text-transform: uppercase;
+}
+#comic-actions { display: flex; align-items: center; gap: .55rem; flex-shrink: 0; }
+#comic-back, #comic-skip { font-size: .95rem; min-height: 42px; white-space: nowrap; padding-inline: .8rem; }
+#comic-back:disabled { opacity: .46; }
+#comic-skip { background: transparent; color: #c6d3e2; border-color: transparent; }
+#comic-skip:hover { border-color: currentColor; }
+@media (max-aspect-ratio: 6/5) {
+  #comic-actions { width: 100%; gap: .35rem; }
+  #comic-actions #arcade-go { width: auto; flex: 1; }
+}
+@media (max-width: 650px), (max-height: 550px) {
+  #comic-position { font-size: .7rem; padding: .33rem .45rem; }
+  #comic-back, #comic-skip { padding-inline: .4rem; font-size: .8rem; min-height: 34px; }
+  #comic-actions { gap: .25rem; }
+  #comic-actions #arcade-go { font-size: .91rem; padding-inline: .5rem; }
+  .comic-caption { flex-direction: column; }
+}
 @media (max-width: 500px), (max-height: 490px) {
   #chapter { font-size: .73rem; }
   #cup-route svg { height: 22px; }
@@ -193,3 +213,97 @@
 
 #arcade-event { border-radius: 0; border-color: #84ecff; color: #84ecff; font-weight: 900; font-style: italic; align-self: end; }
 #arcade-pilot { flex: 1; align-self: end; border-radius: 0; border-color: #e1ff51; color: #e1ff51; font-weight: 900; font-style: italic; }
+
+.story-series {
+  margin-left: auto; padding: .5rem .65rem; font: 750 1rem "Segoe UI", sans-serif;
+  color: #fff; background: #101933; border: 1px solid #7183a3; border-radius: .25rem;
+  cursor: pointer; color-scheme: dark;
+}
+#arcade.after-dark {
+  background: radial-gradient(ellipse at 87% 14%, #32121f, transparent 55%),
+    radial-gradient(ellipse at 9% 83%, #0c2434, transparent 60%), #070914;
+}
+#episode-title {
+  color: #ff6d74; font: 800 clamp(.7rem, 1.1vw, 1rem)/1.35 "Segoe UI",sans-serif;
+  letter-spacing: .16em; text-transform: uppercase;
+}
+.after-dark .comic h2 { color: #fff6ec; font-size: clamp(1.7rem, 4vw, 3.75rem); }
+.after-dark .story-series { border-color: #ff6d74; background-color: #281521; }
+#arcade.after-dark #comic-scene { background-image: none; }
+#arcade.after-dark :is(#comic-scene, .transmission) { border: 3px solid #f8ebe0; }
+.after-dark #chapter { position: relative; }
+#arcade.after-dark #chapter { background: #ff6868; color: #130c1a; }
+#dark-panel {
+  position: absolute; inset: 0 0 clamp(47px,7.5vh,85px); container-type: size; overflow: hidden;
+}
+/* Centre-crop the current frame at its painted aspect ratio. */
+#dark-panel::before {
+  content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: max(100%, 177.78cqh); aspect-ratio: 16 / 9;
+  background: url(../images/pilots-strips-a.webp) no-repeat;
+  background-size: 301% 402%; background-position: inherit;
+}
+#dark-panel[data-sheet="strips-b"]::before { background-image: url(../images/pilots-strips-b.webp); }
+#dark-panel[data-sheet="strips-c"]::before { background-image: url(../images/pilots-strips-c.webp); }
+#dark-panel[data-sheet="strips-d"]::before { background-image: url(../images/pilots-strips-d.webp); }
+#dark-panel[data-sheet="strips-e"]::before { background-image: url(../images/pilots-strips-e.webp); }
+#dark-panel[data-sheet="strips-f"]::before { background-image: url(../images/pilots-strips-f.webp); }
+#dark-panel[data-sheet="last-pages"]::before {
+  background-image: url(../images/pilots-last-pages.webp);
+  background-size: 201% 302%; width: max(100%, 100cqh); aspect-ratio: 1;
+}
+.after-dark .transmission { background: #f8ebe0; }
+.after-dark #comic-pilot { object-fit: cover; }
+.after-dark #grid-ship { background: #060915cc; }
+.after-dark #grid-ship canvas { width: clamp(54px,7vw,98px); }
+.after-dark #radio-reply { background: #151929; }
+.after-dark #reply-face { width: clamp(82px, 12dvh, 126px); }
+.after-dark #cup-route [aria-current] { background: #ff7872; }
+@media (max-width: 680px) {
+  .comic header { flex-wrap: wrap; row-gap: .35rem; }
+  .comic header > :first-child { flex-basis: 100%; }
+  .story-series { font-size: .86rem; padding: .45rem; margin-left: 0; }
+  .after-dark #comic-pilot { object-fit: contain; }
+  .after-dark #reply-face { width: 30%; }
+  .after-dark #radio-reply { gap: .55rem; padding-right: .4rem; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .after-dark #comic-pilot { object-fit: contain; }
+  .after-dark #reply-face { width: 74px; }
+  .comic header > :first-child { flex-basis: auto; }
+}
+
+
+/* Leave the Race button in view, including the first cup's progress text. */
+@media (min-aspect-ratio: 6/5) and (min-height: 551px) {
+  #arcade .comic { width: min(90vw, 138dvh, 78rem); gap: min(1.3dvh, 1rem); }
+  #arcade .comic h2 { font-size: min(4vw, 6dvh, 3.75rem); }
+  #arcade .bubble, #arcade #radio-reply { font-size: clamp(.86rem, min(1.4vw, 2.2dvh), 1.2rem); }
+}
+@media (max-aspect-ratio: 6/5) {
+  #arcade .comic { gap: min(1.15dvh, .8rem); padding-block: 1.25dvh; }
+  #arcade-pilot { padding-inline: .35rem; font-size: .9rem; }
+}
+@media (max-width: 550px) and (max-height: 780px) {
+  #arcade .comic { gap: .32rem; padding-block: .4rem; }
+  #arcade .comic header { display: grid; grid-template-columns: 1fr auto; }
+  #arcade .comic header button { grid-column: 2; grid-row: 1; }
+  #arcade .story-series { grid-column: 1 / -1; width: 100%; padding: .2rem; }
+  #arcade #comic-scene { aspect-ratio: 2.15; }
+  #arcade .bubble { padding: .36rem; font-size: .82rem; }
+  #arcade-setup button { min-height: 38px; padding-block: .4rem; }
+  #arcade-tip { font-size: .81rem; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #arcade .comic { gap: 1.3dvh; padding-block: 1dvh; }
+  #arcade .comic-grid { grid-template-columns: min(40%, 67dvh) 1fr; }
+  #arcade .comic h2 { font-size: 1.4rem; }
+  #arcade .bubble, #arcade #radio-reply { font-size: .8rem; }
+  #arcade .bubble { padding: .35rem; }
+  #arcade #radio-reply div { padding: .2rem; }
+  #arcade #reply-face { width: 60px; }
+  #arcade-setup label { display: flex; align-items: center; gap: .3rem; }
+  #arcade-setup select { margin: 0; width: auto; flex: 1; min-width: 0; }
+  #arcade .comic button { padding: .35rem; min-height: 34px; }
+  #arcade #grid-ship { padding: 0 .25rem; }
+}

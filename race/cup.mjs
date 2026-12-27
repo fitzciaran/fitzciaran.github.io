@@ -1,7 +1,9 @@
 import { createCollection } from "./collection.mjs";
+import { episodes, comicSequence } from "./after-dark.mjs";
+import { speechCues } from "./portrait-faces.mjs";
 import { rivalReply, stories, endings } from "./stories.mjs";
 import { cups, createArcadeRace, cupStandings, roundMultiplier, scoreRound } from "./arcade.mjs";
-import { pilots, drawPortrait } from "./portraits.mjs";
+import { pilots, drawPortrait, drawSpeakingPortrait } from "./portraits.mjs";
 
 import { drawHull, hullNames } from "./hulls.mjs";
 
@@ -36,6 +38,15 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
   const names = pilots.map(p => p.name);
   const collection = createCollection(preferences);
   const gallery = el("gallery");
+  const series = el("arcade-series");
+  const gallerySeries = el("gallery-series");
+  series.value = gallerySeries.value = preferences("slipstream-series") === "classic" ? "classic" : "dark";
+  series.onchange = () => {
+    preferences("slipstream-series", series.value);
+    gallerySeries.value = series.value;
+    paint();
+  };
+  gallerySeries.onchange = showGallery;
   let reading = false;
   function refreshCount() {
     const total = cups.length * pilots.length;
@@ -45,12 +56,14 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
   refreshCount();
   function showGallery() {
     refreshCount();
+    const dark = gallerySeries.value === "dark";
     el("shelves").replaceChildren(...cups.map(c => {
       const row = document.createElement("section");
       const heading = document.createElement("h3");
       const found = pilots.filter((_, i) => collection.seen(c.id, i)).length;
       heading.textContent = collection.available(c) ? c.name + " · " + found + " / " + pilots.length :
         c.name + " · Locked · " + collection.completed() + " / " + c.requires + " original cups";
+      if (dark && collection.available(c)) heading.textContent += " · " + episodes[c.id].title;
       if (c.requires && collection.available(c)) {
         const medal = document.createElement("i");
         medal.className = "cup-medal " + c.id;
@@ -65,11 +78,11 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
         card.style.setProperty("--team", p.color);
         const face = document.createElement("canvas");
         face.setAttribute("aria-hidden", "true");
-        drawPortrait(face, index, null, seen ? "pose" : "idle");
+        drawPortrait(face, index, null, seen ? (dark ? "uneasy" : "pose") : "idle");
         const title = document.createElement("strong");
         title.textContent = p.name;
         const caption = document.createElement("span");
-        caption.textContent = seen ? endings[c.id][index][0] : "Locked";
+        caption.textContent = seen ? (dark ? episodes[c.id].endings[index].title : endings[c.id][index][0]) : "Locked";
         card.append(face, title, caption);
         card.onclick = () => {
           if (!collection.seen(c.id, index)) return;
@@ -87,7 +100,7 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
       });
       return row;
     }));
-    gallery.showModal();
+    if (!gallery.open) gallery.showModal();
     gallery.scrollTop = 0;
   }
   el("launch-gallery").onclick = showGallery;
@@ -102,7 +115,7 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
   }
   driver.onclick = () => equipment.open(pilot, course(), index => {
     pilot = index;
-    configure();
+    configure(true);
   });
   let cup;
   const course = () => single || cup.courses[round];
@@ -120,33 +133,47 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
     preview.restore();
   }
 
-  let featured, speaker, poseStart, lastDraw;
+  let featured, speaker, poseStart, lastDraw, voice, answer, speakerMood, replyMood;
   function animate(now) {
     if (now - lastDraw < 1000 / 30) return;
     lastDraw = now;
     if (!reduced.matches) paintShip(now / 1000);
     const age = (now - poseStart) / 1000;
-    drawPortrait(el("comic-pilot"), speaker, age, "pose");
-    if (!el("radio-reply").hidden) drawPortrait(el("reply-face"), respondent, age, age < 1.8 ? "idle" : "pose");
+    const exchange = !el("radio-reply").hidden;
+    let mood = speakerMood;
+    // The listener reacts as the other pilot delivers the last part of the line.
+    if (exchange && age > answer.start + (answer.end - answer.start) * .68) {
+      if (speakerMood === "idle") mood = "uneasy";
+      if (speakerMood === "uneasy" && replyMood === "dread") mood = "dread";
+    }
+    drawSpeakingPortrait(el("comic-pilot"), speaker, age, mood, voice);
+    if (exchange) {
+      const listening = age < answer.start && replyMood === "dread";
+      drawSpeakingPortrait(el("reply-face"), respondent, age, listening ? "uneasy" : replyMood, answer);
+    }
   }
 
-  function speak(index, text) {
+  function speak(index, text, mood = "pose") {
+    speakerMood = mood;
+    voice = speechCues(text, .18);
     speaker = index;
     poseStart = lastDraw = performance.now();
     el("speaker").textContent = names[index];
     el("speaker").style.background = pilots[index].color;
     el("dialogue").textContent = text;
-    drawPortrait(el("comic-pilot"), index, null, "pose");
+    drawPortrait(el("comic-pilot"), index, null, mood);
   }
 
   let respondent;
-  function reply(index, text) {
+  function reply(index, text, mood = "pose") {
+    replyMood = mood;
+    answer = speechCues(text, voice.end + .32);
     respondent = index;
     el("radio-reply").hidden = false;
     el("radio-reply").style.setProperty("--voice", pilots[index].color);
     el("reply-name").textContent = names[index];
     el("reply-line").textContent = text;
-    drawPortrait(el("reply-face"), index, null, "pose");
+    drawPortrait(el("reply-face"), index, null, mood);
   }
 
   function standings() {
@@ -158,7 +185,33 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
     }));
   }
 
-  function paint() {
+  const back = el("comic-back");
+  const skip = el("comic-skip");
+  let pages = [], page = 0, actionLabel;
+
+  function showPage(index) {
+    page = index;
+    const frame = pages[page];
+    const last = page === pages.length - 1;
+    const still = el("dark-panel");
+    still.dataset.sheet = frame.art.sheet;
+    still.style.backgroundPosition = frame.art.x + "% " + frame.art.y + "%";
+    el("chapter").textContent = frame.caption;
+    el("comic-position").textContent = "Panel " + (page + 1) + " / " + pages.length;
+    speak(frame.speaker, frame.line, frame.mood);
+    reply(frame.rival, frame.reply, frame.replyMood);
+    back.disabled = page === 0;
+    skip.hidden = complete || last;
+    go.textContent = last ? actionLabel : "Next panel ›";
+  }
+
+  back.onclick = () => {
+    if (page > 0) showPage(page - 1);
+    if (back.disabled) go.focus({ preventScroll: true });
+  };
+  skip.onclick = () => launch();
+
+  function paint(keepPage = false) {
     const setup = round === 0;
     el("radio-reply").hidden = true;
     el("arcade-setup").hidden = !setup;
@@ -175,7 +228,16 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
     badge.querySelector("strong").textContent = complete ? "★ " + names[featured] : hullNames[featuredHull()];
     paintShip(0);
     el("cup-route").replaceChildren(...(single ? [single] : cup.courses).map((t, i) => routeCard(t, i === round)));
-    const episode = single || complete ? null : stories[cup.id][round];
+    const selected = reading ? gallerySeries.value : series.value;
+    const dark = !single && selected === "dark" ? episodes[cup.id] : null;
+    series.hidden = !setup || !!single;
+    panel.classList.toggle("after-dark", !!dark);
+    el("episode-title").hidden = !dark;
+    el("episode-title").textContent = dark ? "After Dark  /  " + dark.title : "";
+    pages = dark ? comicSequence(cup.id, round, lastFinish, featured) : [];
+    el("dark-panel").hidden = el("comic-position").hidden = back.hidden = !dark;
+    skip.hidden = true;
+    if (!dark) page = 0;
     const artwork = single ? cups.find(c => c.courses.includes(single)) : cup;
     scene.dataset.story = artwork.id;
     scene.classList.toggle("bonus", !!artwork.requires);
@@ -183,47 +245,53 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
     if (complete) {
       const place = order.indexOf(pilot);
       el("arcade-title").textContent = place === 0 ? "Cup champion!" : cup.name + " · " + places[place];
-      const [chapter, line, rival, reaction] = endings[cup.id][featured];
-      el("chapter").textContent = chapter;
-      speak(featured, line);
-      reply(rival, reaction);
+      if (!dark) {
+        const [chapter, line, rival, reaction] = endings[cup.id][featured];
+        el("chapter").textContent = chapter;
+        speak(featured, line);
+        reply(rival, reaction);
+      }
       if (reading) {
         el("arcade-title").textContent = cup.name;
         el("arcade-tip").textContent = "Ending gallery · " + names[featured] + " wins";
-        go.textContent = "Back to gallery";
-        return;
+        actionLabel = "Back to gallery";
+      } else {
+        el("arcade-tip").textContent = names[featured] + " wins the " + cup.name + " · " +
+          scores[featured] + " points" + (scores[featured] === scores[order[1]] ? " · Decided by the last race" : "");
+        actionLabel = "Play again";
       }
-      el("arcade-tip").textContent = names[featured] + " wins the " + cup.name + " · " +
-        scores[featured] + " points" + (scores[featured] === scores[order[1]] ? " · Decided by the last race" : "");
-      go.textContent = "Play again";
     } else {
-      const [chapter, speaker, text] = episode ?? [single.name, pilot, single.description];
       el("arcade-title").textContent = single ? "Single race" : cup.name;
-      el("chapter").textContent = single ? single.name : (round + 1) + " / 4   " + chapter;
-      speak(speaker, text);
-      if (!single) reply(...rivalReply(cup.id, round, lastFinish));
+      if (!dark) {
+        const [chapter, actor, line] = single ? [single.name, pilot, single.description] : stories[cup.id][round];
+        el("chapter").textContent = single ? chapter : (round + 1) + " / 4   " + chapter;
+        speak(actor, line);
+        if (!single) reply(...rivalReply(cup.id, round, lastFinish));
+      }
       el("arcade-tip").textContent = single ? "Three laps against the other pilots. Collect orange diamonds to drop trails." :
         setup ? "Four races · 9 / 6 / 4 / 2 / 1 / 0 points by place. " + (difficulty ? "Knockouts score zero." : "No knockouts on Rookie.") :
           "Next up · " + course().name + " · " + course().description;
       if (cup?.rule) el("arcade-tip").textContent = setup ? cup.rule : cup.rule + " · " + course().description;
-      go.textContent = "Race " + course().name;
+      actionLabel = "Race " + course().name;
     }
+    if (dark) showPage(keepPage ? page : 0);
+    else go.textContent = actionLabel;
   }
 
-  function configure() {
+  function configure(keepPage = false) {
     single = collection.availableTracks().find(t => t.id === event.value);
     cup = single ? undefined : cups.find(c => c.id === event.value && collection.available(c)) ?? cups[0];
     event.value = (single ?? cup).id;
     event.textContent = single ? "Single · " + single.name + " ›" : cup.name + " · " + cup.level + " ›";
     difficulty = pace.selectedIndex;
-    paint();
+    paint(keepPage);
   }
   function chooseEvent(item) {
     event.value = item.id;
     configure();
   }
   event.onclick = () => trackSelect.open(course(), pilot, collection.availableTracks(), chooseEvent, chooseEvent);
-  pace.onchange = configure;
+  pace.onchange = () => configure(true);
   function open(selectedPilot) {
     round = 0;
     lastFinish = undefined;
@@ -243,7 +311,12 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
     preferences("slipstream-pace", String(difficulty));
     begin(createArcadeRace({ start: performance.now() + delay, course: course(), pilot, setup: equipment.get(pilot), names, difficulty, cup }));
   }
-  go.onclick = () => reading ? panel.close() : complete ? open(pilot) : launch();
+  go.onclick = () => {
+    if (page + 1 < pages.length) showPage(page + 1);
+    else if (reading) panel.close();
+    else if (complete) open(pilot);
+    else launch();
+  };
   function leave() {
     panel.close();
     if (reading) gallery.close();

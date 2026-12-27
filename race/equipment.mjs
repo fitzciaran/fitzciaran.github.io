@@ -123,7 +123,10 @@ export function createEquipment(el, preferences, records, audio) {
     lastDraw = now;
     const time = (now - since) / 1000;
     drawShip(time);
-    drawPortrait(crew.children[pilot].firstChild, pilot, time, "pose");
+    for (const index of pilots.keys()) {
+      const selected = index === pilot;
+      drawPortrait(crew.children[index].firstChild, index, selected ? time : now / 1000, selected ? "pose" : "idle");
+    }
   }
 
   function paint() {

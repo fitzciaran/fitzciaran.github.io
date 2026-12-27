@@ -1,0 +1,125 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --lime: #dafe70;
+  --line: #2a3240;
+  --muted: #a4afbf;
+  background: #0b0e15;
+  color: #f7f8fb;
+  font: 16px/1.35 "Segoe UI", system-ui, sans-serif;
+}
+body { margin: 0; min-height: 100dvh; background: radial-gradient(ellipse at 70% 0, #18212f55, transparent 70%) }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; padding: 0 }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px }
+button:hover { color: #fff; background-color: #232c38 }
+button:disabled, input:disabled { opacity: .46; cursor: default }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+main,header { width: min(94%, 1400px); margin: auto }
+header,nav,.deck,.seek,footer,.brand,.utility,.switch,#modes { display:flex; align-items:center }
+header { min-height: 84px; border-bottom: 1px solid var(--line); gap: 20px }
+.brand { font: italic 950 22px/1 Arial,sans-serif; text-transform: uppercase; letter-spacing: -.055em; gap: 9px }
+.brand svg { color: var(--lime) }
+.division { font-size: 15px; color: var(--muted); padding-left: 20px; border-left: 1px solid #536071 }
+.switch { margin-left:auto; background:#151b25; border:1px solid var(--line); border-radius: 9px; padding:3px }
+.switch button, #modes button, .utility button { font-size: 14px; font-weight: 600; padding: 9px 15px; border-radius: 6px; color:var(--muted) }
+.switch button[aria-pressed=true] { background:#313a49; color:white }
+nav { margin: clamp(22px, 4vh, 52px) 0 26px; gap:10px }
+nav button {
+  flex: 1; display:flex; align-items:center; gap: 12px; text-align:left; font-size: 16px;
+  min-height: 65px; padding: 7px; border:1px solid var(--line); border-radius: 10px;
+  background: #141a24; font-weight:650;
+}
+nav canvas { width: clamp(56px, 5vw, 76px); aspect-ratio: 4/3; border-radius: 5px }
+nav small { display:block; font-size:12px; color: var(--muted); font-weight:500; margin-top:1px }
+nav button[aria-pressed=true] { border-color: var(--lime); background:#242d20; color:var(--lime) }
+nav #all { justify-content:center; flex: .72; padding-inline: 8px; align-self: stretch }
+.deck { gap:16px; padding-bottom: 24px; border-bottom:1px solid var(--line) }
+#play { font: bold 15px Arial; background: var(--lime); color:#101619; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; flex-shrink:0 }
+#play:hover, #save:hover { background:#edffb7 }
+#modes { gap:3px }
+#modes button:hover, .utility button:hover { color:white }
+#modes button[aria-pressed=true] { background: #2b3544; color:white }
+#modes button.active { color: var(--lime) }
+.seek { flex:1; gap:14px; padding-left:12px }
+input { accent-color: var(--lime); width:100%; min-width:50px; cursor:pointer }
+output { white-space:nowrap; min-width:62px; font: 14px monospace; color:var(--muted) }
+#status { color: var(--muted); margin: 40px 0 }
+.columns { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:clamp(12px,1.55vw,24px) }
+#styles { margin: 30px 0 19px }
+h2,h3,p { margin:0 }
+h2 { font-size: clamp(18px,1.8vw,26px); letter-spacing:-.03em; font-weight: 700 }
+h2 b { font: 600 14px monospace; margin-right:12px; color: var(--lime); vertical-align: 2px }
+#styles p { margin-top:5px; font-size:14px; color:var(--muted) }
+h3 { font-size:16px; margin: 20px 0 10px; color: var(--accent) }
+.tile { display:grid; place-items:center; position:relative; border-radius: 12px; overflow:hidden; background: #121823; cursor:zoom-in }
+.tile canvas, #big { width:100%; display:block; aspect-ratio:4/3 }
+.tile:hover { box-shadow:0 0 0 2px var(--lime) }
+.tile span { display:none }
+.pixel { image-rendering: pixelated }
+.compact .tile { min-height:146px; border:1px solid var(--line) }
+.compact .tile canvas { width:min(112px, 100%) }
+.compact .tile { border-radius: 6px }
+footer { justify-content:space-between; color:var(--muted); font-size:14px; margin-top:24px; padding: 18px 0 30px; border-top: 1px solid var(--line) }
+kbd { font:12px monospace; color:white; background:#1b222e; border:1px solid #333e51; padding:3px 6px; border-radius:5px }
+kbd:last-child { margin-left:12px }
+dialog { width:min(94vw, 1008px, calc((100dvh - 156px) * 4 / 3)); min-width:min(94vw,340px); border:1px solid var(--line); background: #0f141f; color: white; border-radius:14px; padding:0 }
+dialog::backdrop { background:#050811d9 }
+.utility { justify-content:space-between; padding:10px 14px }
+.utility h2 { font-size:17px }
+#save { color:#10151d; background:var(--lime) }
+#close { color:white; font: 25px/1 Arial; padding:6px 10px }
+@media (max-width: 1080px) {
+  nav button {flex-direction:column;justify-content:center; gap:4px; font-size:14px}
+  nav small {display:none}
+  nav #all { flex:1 }
+  #modes button { padding:9px 10px }
+  .deck {gap:10px}
+  #styles p {font-size:13px}
+}
+@media (max-width: 800px) {
+  .deck { flex-wrap:wrap; padding-bottom:14px }
+  .seek { flex-basis:100%; padding-left:0 }
+  nav { gap:5px; margin:16px 0 }
+  #hint { display:none }
+  .division { display:none }
+  #styles h2 b { display:none }
+  header { min-height:62px; gap:6px }
+  .brand { font-size:18px }
+  .brand svg { width:28px }
+}
+@media (max-width: 610px) {
+  .switch button { padding:7px; font-size:12px }
+  nav {display:grid;grid-template-columns: repeat(7,minmax(0,1fr)) }
+  nav button { min-height:48px; padding:3px; font-size:12px }
+  nav canvas { width:100% }
+  nav #all {padding:2px}
+  #modes { flex:1; justify-content:space-between; gap:0 }
+  #modes button { font-size:12px; padding:8px 4px }
+  #play {width:30px;height:30px}
+  #styles {display:none}
+  .columns {grid-template-columns: 1fr; gap:16px}
+  #grid {margin-top:16px}
+  .tile span {display:block; text-align:left; width:100%; padding:10px 12px; font-size:15px; font-weight:650}
+  .compact .columns {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .compact .tile span {font-size:12px; padding:4px 2px; text-align:center}
+  .compact .tile {min-height:0}
+  .compact .tile canvas {align-self:end}
+  .utility h2 {font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  button {transition: background-color .15s, color .15s, box-shadow .15s}
+}
+
+[hidden] {display:none}
+.deck {position:sticky; top:0; z-index:1; padding-top:12px; background:#0b0e15f7}
+nav {margin-bottom:14px}
+@media (max-width: 610px) {
+  nav {margin-bottom:6px}
+  .deck {gap:6px}
+}
+@media (max-width: 370px) {
+  #modes button {font-size:11px;padding:8px 2px}
+  nav button {font-size:10px}
+  .brand {font-size:16px}
+}
+

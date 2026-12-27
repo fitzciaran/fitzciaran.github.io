@@ -83,7 +83,7 @@ Navigate menus with the arrow keys, WASD, D-pad or left stick. Use left/right to
 
 The title menu supports touch and fullscreen where available. In **Garage**, hover over a pilot or use the left and right arrows to preview their animation and musical part. Click, tap or press Enter to select. Nova brings brass, Ember a vibrato lead, Moss percussion and Violet glass mallets. Reduced motion keeps the poses still.
 
-Each pilot has a distinctive selection sound and on-screen quips for selection, records, retries and knockouts. The original theme gains an extra melody on the last lap and a quieter arrangement on the results screen.
+Each pilot has a distinctive selection sound and on-screen quips for selection, records, retries and knockouts. Short electronic pilot calls vary on boosts, scrapes, crashes and celebrations. Courses share four race themes, each with a final-lap melody. Along the shores of Tidal Quay and Echo Basin, the music softens and echoes while race cues stay clear. Results return to a quieter version of the original theme.
 
 Each pilot's ship has its own acceleration, top speed, boosted speed, and weight. Heavier ships take less recoil and energy damage from contact with a rival.
 

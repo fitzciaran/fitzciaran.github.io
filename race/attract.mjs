@@ -1,6 +1,7 @@
 import { stories } from "./stories.mjs";
 import { createArcadeRace, cups } from "./arcade.mjs";
-import { pilots, drawPortrait } from "./portraits.mjs";
+import { speechCues } from "./portrait-faces.mjs";
+import { pilots, drawPortrait, drawSpeakingPortrait } from "./portraits.mjs";
 import { hullNames } from "./hulls.mjs";
 
 export const IDLE_MS = 25000;
@@ -11,7 +12,7 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
   const title = el("title-screen");
   const names = pilots.map(p => p.name);
   let idleSince = performance.now();
-  let sceneStart, session, previousFocus, pilot;
+  let sceneStart, session, previousFocus, pilot, speech;
   // Lead with the newest cup, then play each story in chapter order.
   let reel;
   const episodes = () => [...cups].reverse().filter(c => availableTracks().includes(c.courses[0])).flatMap(cup =>
@@ -63,6 +64,7 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
     }
     const { cup, course, episode } = reel[index++ % reel.length];
     pilot = episode[1];
+    speech = speechCues(episode[2], .15);
     sceneStart = now;
     session = createArcadeRace({ start: now, cup, course, pilot, names, difficulty: 2, exhibition: true });
     renderer.setTrack(course);
@@ -88,7 +90,7 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
     if (!session || now - sceneStart >= SCENE_MS) startScene(now);
     const age = (now - sceneStart) / 1000;
     el("demo-strip").hidden = age > 6.5;
-    if (!reduced.matches && age <= 6.5) drawPortrait(el("demo-face"), pilot, age, "pose");
+    if (!reduced.matches && age <= 6.5) drawSpeakingPortrait(el("demo-face"), pilot, age, "pose", speech);
     const { player, rivals, elapsed } = session.advance(reduced.matches ? sceneStart : now, dt);
     renderer.draw(reduced.matches ? sceneStart : now, player, rivals, elapsed, dt);
     return true;

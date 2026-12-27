@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 42 23%22%3E%3Cpath fill=%22%23dafe70%22 d=%22M0 22 12 1h7L7 22zm11 0L23 1h7L18 22zm11 0L34 1h7L29 22z%22/%3E%3C/svg%3E" />
+    <title>Slipstream · Portrait lab</title>
+    <link rel="stylesheet" href="portrait-lab.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 23" width="40" height="22" aria-hidden="true">
+          <path fill="currentColor" d="M0 22 12 1h7L7 22zm11 0L23 1h7L18 22zm11 0L34 1h7L29 22z" /></svg
+        >Slipstream
+      </div>
+      <span class="division">Portrait lab</span>
+      <div class="switch" role="group" aria-label="Portrait scale">
+        <button id="large" aria-pressed="true">Full size</button>
+        <button id="hud" aria-pressed="false">HUD size</button>
+      </div>
+    </header>
+    <main>
+      <h1 class="sr">Pilot portrait comparison</h1>
+      <nav id="roster" aria-label="Pilot"></nav>
+      <section id="controls" class="deck" hidden aria-label="Playback controls">
+        <button id="play" aria-label="Pause" title="Pause or play (Space)"></button>
+        <div id="modes" role="group" aria-label="Animation"></div>
+        <div class="seek">
+          <input id="frame" aria-label="Animation time" type="range" min="0" max="3.40" step=".01" value="0" />
+          <output for="frame" id="clock">0.00 s</output>
+        </div>
+      </section>
+      <p id="status" role="status">Loading portraits…</p>
+      <div id="stage" hidden>
+        <div class="columns" id="styles"></div>
+        <div id="grid"></div>
+        <footer>
+          <span>Choose a portrait to inspect it or save a PNG.</span>
+          <span id="hint"><kbd>←</kbd> <kbd>→</kbd> Pilot <kbd>Space</kbd> Play / pause</span>
+        </footer>
+      </div>
+    </main>
+    <dialog id="detail">
+      <div class="utility">
+        <h2 id="caption"></h2>
+        <button id="close" aria-label="Close preview">×</button>
+      </div>
+      <canvas id="big" width="1024" height="768"></canvas>
+      <div class="utility">
+        <button id="toggle"></button>
+        <button id="save">Save PNG ↓</button>
+      </div>
+    </dialog>
+    <script type="module" src="portrait-lab.mjs"></script>
+  </body>
+</html>
+

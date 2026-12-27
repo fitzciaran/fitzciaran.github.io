@@ -16,7 +16,7 @@ test("audio volumes are independent, persist at zero, and validate saved values"
 });
 
 function setupAudio(t) {
-  const pitches = [];
+  const pitches = [], cutoffs = [];
   const node = {
     connect: () => node,
     gain: { setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
@@ -28,7 +28,8 @@ function setupAudio(t) {
     currentTime = 0;
     sampleRate = 1;
     createGain() { return node; }
-    createBiquadFilter() { return { ...node, frequency: {} }; }
+    createBiquadFilter() { return { ...node, Q: {}, frequency: { setTargetAtTime: value => cutoffs.push(value) } }; }
+    createDelay() { return { ...node, delayTime: {} }; }
     createBufferSource() { return { ...node, start() {}, stop() {} }; }
     createDynamicsCompressor() { return node; }
     createBuffer() { return { getChannelData: () => new Float32Array(1) }; }
@@ -50,7 +51,7 @@ function setupAudio(t) {
     }
     return pitches.join(",");
   }
-  return { audio, pitches, bar };
+  return { audio, pitches, bar, cutoffs };
 }
 
 test("pilot sound effects are distinct and respect mute and race state", t => {
@@ -144,4 +145,50 @@ test("final lap has its own signal and the finish silences further race events",
   ship.boosting = true;
   audio.updateRace("", ship, ship, false);
   assert.deepEqual(pitches, []);
+});
+
+test("shore transitions filter music with effects muted and clear on pause and exit", t => {
+  const { audio, cutoffs } = setupAudio(t);
+  audio.unlock();
+  audio.setVolume("effects", 0);
+  for (const id of ["tidal-quay", "echo-basin"]) {
+    audio.beginRace({ id, length: 1000 });
+    const ship = { ...createRacer(), progress: 240 };
+    const frame = () => audio.updateRace("", ship, ship, false);
+    frame();
+    frame();
+    audio.setScene("pause");
+    audio.setScene("race");
+    frame();
+    ship.progress = id === "tidal-quay" ? 680 : 380;
+    frame();
+    assert.deepEqual(cutoffs.splice(0), [960, 20000, 960, 20000]);
+  }
+});
+
+test("four course groups play distinct race arrangements", t => {
+  const signatures = new Set();
+  for (const id of ["faraday", "kepler", "echo-basin", "rift-ridge"]) {
+    const { audio, bar } = setupAudio(t);
+    audio.beginRace({ id, length: 1000 });
+    audio.unlock();
+    const notes = bar();
+    assert.ok(notes && !notes.includes("NaN"));
+    signatures.add(notes);
+  }
+  assert.equal(signatures.size, 4);
+});
+
+test("boost calls vary across triggers and stay quiet during rapid retriggers", t => {
+  const { audio, pitches, bar } = setupAudio(t);
+  audio.unlock();
+  audio.beginRace();
+  audio.setVolume("music", 0);
+  audio.play("boost", 2);
+  const first = pitches.splice(0);
+  audio.play("boost", 2);
+  assert.deepEqual(pitches.splice(0), first.slice(-2));
+  bar();
+  audio.play("boost", 2);
+  assert.notDeepEqual(pitches, first);
 });

@@ -1,10 +1,12 @@
+import { loadRacePortraits } from "./portrait-cels.mjs";
+import { speechCues } from "./portrait-faces.mjs";
 import { createRaceRadio, radioText } from "./radio.mjs";
 import { movingBackwards } from "./checkpoints.mjs";
 import { approachingLane, chargingBridge, jumpApproach } from "./mission-physics.mjs";
 import { OVERDRIVE_BOOST_FACTOR, raceEnded, SPEED_PAD_FACTOR } from "./circuit.mjs";
 import { biggestCheckpointLoss, lostStretch } from "./ghost.mjs";
 import { statsForPilot } from "./pilots.mjs";
-import { drawPortrait, drawPortraitStatic, pilots, staticLastFrame } from "./portraits.mjs";
+import { drawPortrait, drawSpeakingPortrait, drawPortraitStatic, pilots, staticLastFrame } from "./portraits.mjs";
 import { raceOrder } from "./session.mjs";
 import { bestSectors, displayMilliseconds, displayTime, splitComparison, LAP_COUNT, medalFor, medalTargets, SECTOR_COUNT } from "./timing.mjs";
 
@@ -92,7 +94,7 @@ function rampCue({ state, gap, minimum }) {
 
 export function createRaceHud(document) {
   const el = id => document.getElementById(id);
-  let radio, lastCall;
+  let radio, lastCall, radioSpeech;
   let backwardsSince = null;
   let countdownShown = "";
   let previousStandings = "";
@@ -113,6 +115,7 @@ export function createRaceHud(document) {
   function start(multiplayer, hasGhost, course, speedrun = false, arcade = false) {
     const mission = course.open;
     radio = createRaceRadio();
+    loadRacePortraits();
     lastCall = undefined;
     el("race-radio").hidden = true;
     backwardsSince = null;
@@ -339,6 +342,7 @@ export function createRaceHud(document) {
     if (!call) return;
     if (call !== lastCall) {
       const [headline, line] = radioText(call, arcade);
+      radioSpeech = speechCues(line);
       el("radio-call").textContent = headline;
       el("radio-line").textContent = line;
       panel.style.setProperty("--team", pilots[call.speaker.pilot].color);
@@ -346,8 +350,8 @@ export function createRaceHud(document) {
     }
     if (call !== lastCall || !reduceMotion.matches) {
       const age = reduceMotion.matches ? null : elapsed - call.at;
-      const mood = ["lost", "final", "closing"].includes(call.type) ? "pose" : "scrape";
-      drawPortrait(el("radio-portrait"), call.speaker.pilot, age, mood, age ?? 0);
+      const mood = ["lost", "final", "closing"].includes(call.type) ? "pose" : "uneasy";
+      drawSpeakingPortrait(el("radio-portrait"), call.speaker.pilot, age, mood, radioSpeech);
     }
     lastCall = call;
   }

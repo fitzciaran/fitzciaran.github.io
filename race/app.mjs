@@ -20,7 +20,8 @@ import { paintMissionBoard } from "./mission-board.mjs";
 import { createMissionRecords } from "./mission-records.mjs";
 import { createFlightRun, dragTest, flightMissions, flightSetId } from "./missions.mjs";
 import { setupFor, statsForPilot } from "./pilots.mjs";
-import { drawPortrait, pilots } from "./portraits.mjs";
+import { speechCues } from "./portrait-faces.mjs";
+import { drawPortrait, drawSpeakingPortrait, pilots } from "./portraits.mjs";
 import { createRenderer } from "./render.mjs";
 import { createTrackRecords, recordAchievements } from "./records.mjs";
 import { connectRoom } from "./room.mjs";
@@ -216,7 +217,7 @@ const nextLine = pilots.map(() => 0);
 const stage = el("pilot-stage");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 let preview = null;
-let poseStart = 0;
+let poseStart = 0, previewSpeech;
 let lastPortrait = -Infinity;
 let musicPilot = null;
 const compactGarage = matchMedia("(max-width: 960px)");
@@ -229,6 +230,7 @@ stage.addEventListener("click", endSpotlight);
 
 function spotlight(index, quote = pilots[index].intro) {
   preview = index;
+  previewSpeech = speechCues(quote, .12);
   poseStart = performance.now();
   const profile = pilots[index];
   stage.style.setProperty("--pilot", profile.color);
@@ -261,9 +263,10 @@ function animateGarage(now) {
   pilotButtons.forEach((button, index) => {
     const posing = index === preview;
     const canvas = button.querySelector("canvas");
-    drawPortrait(canvas, index, still.matches ? null : posing ? elapsed : now / 1000, posing ? "pose" : "idle");
+    if (posing) drawSpeakingPortrait(canvas, index, still.matches ? null : elapsed, "pose", previewSpeech);
+    else drawPortrait(canvas, index, still.matches ? null : now / 1000);
     button.classList.toggle("preview", posing && index !== pilot);
-    if (posing && stage.offsetWidth) drawPortrait(el("pilot-star"), index, still.matches ? null : elapsed, "pose");
+    if (posing && stage.offsetWidth) drawSpeakingPortrait(el("pilot-star"), index, still.matches ? null : elapsed, "pose", previewSpeech);
   });
 }
 
@@ -441,7 +444,7 @@ function startRace(session, trial) {
     el("race-guide").textContent = race.cup?.rule ?? (matchMedia("(pointer: coarse)").matches
       ? "Drag to steer · Collect diamonds for hazards" : "W thrust · A/D steer · Space boost · X hazard");
   }
-  audio.beginRace();
+  audio.beginRace(race.course);
   document.body.classList.add("playing");
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
