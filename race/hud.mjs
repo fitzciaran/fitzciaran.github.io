@@ -92,7 +92,7 @@ function rampCue({ state, gap, minimum }) {
   return (gap.bridgeSpeed ? "Left charge" : "Left safe") + " · Right jump";
 }
 
-export function createRaceHud(document) {
+export function createRaceHud(document, key) {
   const el = id => document.getElementById(id);
   let radio, lastCall, radioSpeech;
   let backwardsSince = null;
@@ -388,12 +388,12 @@ export function createRaceHud(document) {
       ability.dataset.polarity = player.polarity;
       const upcoming = change ? " → " + (lane.polarity === "amber" ? "Amber −" : "Cyan +") : "";
       ability.textContent = polarity + (player.polarityMismatch ? " · Mismatch" : upcoming) +
-        (touch.matches ? (change ? " · Switch" : "") : " · Q");
+        (touch.matches ? (change ? " · Switch" : "") : " · " + key("polarity"));
     } else if (course.shutters.length) {
       const wait = player.phaseReadyAt - elapsed;
       ability.dataset.polarity = "";
       ability.textContent = elapsed < player.phaseUntil ? "Phased" : wait > 0 ? "Phase " + wait.toFixed(1) + " s" :
-        touch.matches ? "Phase ready" : "Phase ready · E";
+        touch.matches ? "Phase ready" : "Phase ready · " + key("phase");
       el("mission-phase").disabled = wait > 0;
     }
     if (!el("ghost-data").hidden) displayDelta(el("ghost-gap"), ghostGap, true);
@@ -403,7 +403,7 @@ export function createRaceHud(document) {
     const backwards = backwardsSince !== null && elapsed - backwardsSince >= .38;
     warning.hidden = !(player.missedGate || backwards) || raceEnded(player);
     const hint = warning.hidden ? "" : (backwards ? "Wrong way" : "Route interrupted") +
-      " · " + (touch.matches ? "Tap Reset" : "C to reset");
+      " · " + (touch.matches ? "Tap Reset" : key("reset") + " to reset");
     if (warning.textContent !== hint) warning.textContent = hint;
     updatePilot(player, elapsed, now);
     const speed = Math.hypot(player.vx, player.vy);

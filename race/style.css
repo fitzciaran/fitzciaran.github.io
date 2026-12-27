@@ -345,10 +345,6 @@ h2 { font-size: clamp(1.7rem, 3.6vw, 2.7rem); margin: 0 0 .3rem; letter-spacing:
 }
 @media (pointer: coarse) { .lesson-keys { display: none; } }
 
-.desktop-help { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem 1rem; margin: 0; }
-.desktop-help div { display: flex; flex-direction: column; align-items: start; gap: .3rem; }
-.desktop-help dt { font: 600 1rem/1.25 "Segoe UI", sans-serif; color: #d5e0e4; letter-spacing: normal; text-transform: none; }
-.desktop-help dd { margin: 0; }
 .strip-help { margin: .8rem 0 0; color: #c5d9de; font-size: .95rem; line-height: 1.4; }
 .strip-help span { display: inline-block; width: .8rem; height: .5rem; margin-right: .25rem; border-radius: 2px; background: #73dbcf; }
 .pickup-help span { width: .62rem; height: .62rem; margin-inline: .12rem .36rem; background: #ffc286; transform: rotate(45deg); }
@@ -759,7 +755,6 @@ kbd { display: inline-block; font: 650 .98rem/1.2 ui-monospace, monospace; min-w
   #boost:active { background: #27586a; }
   .desktop-shortcut { display: none; }
   .touch-controls button:active { background: #344d55; }
-  .desktop-help { display: none; }
   .touch-help { display: block; }
 }
 

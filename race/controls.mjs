@@ -1,8 +1,15 @@
-const movement = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space", "KeyX", "KeyQ", "KeyE"]);
+import { actionFor, createBindings } from "./bindings.mjs";
 
-export function createControls(canvas, brakeButton, boostButton, hazardButton, polarityButton, phaseButton) {
+export function createControls(canvas, brakeButton, boostButton, hazardButton, polarityButton, phaseButton,
+  bindings = createBindings(), restartRace) {
   const steering = canvas.ownerDocument.getElementById("steering");
   const keys = new Set();
+  let buttons = new Set();
+  let previousButtons = new Set();
+  function held(action) {
+    return bindings.layouts.keyboard[action].some(code => keys.has(code)) ||
+      bindings.layouts.gamepad[action].some(code => buttons.has(code));
+  }
   let pointer;
   let aim;
   let brake = false;
@@ -15,6 +22,7 @@ export function createControls(canvas, brakeButton, boostButton, hazardButton, p
 
   function clear() {
     keys.clear();
+    buttons = new Set();
     if (pointer && canvas.hasPointerCapture(pointer.id)) canvas.releasePointerCapture(pointer.id);
     pointer = undefined;
     steering.hidden = true;
@@ -27,14 +35,22 @@ export function createControls(canvas, brakeButton, boostButton, hazardButton, p
     phase = false;
   }
 
+  function press(action) {
+    if (action === "power") power = true;
+    if (action === "polarity") polarity = true;
+    if (action === "phase") phase = true;
+    if (action === "reset") reset = true;
+    if (action === "restart") restartRace?.();
+  }
+
   window.addEventListener("keydown", event => {
-    if (!enabled || !movement.has(event.code) || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!enabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const action = actionFor(bindings.layouts.keyboard, event.code);
+    if (!action) return;
     if (event.target.closest?.("button,input,a") && event.code === "Space") return;
     event.preventDefault();
     keys.add(event.code);
-    if (!event.repeat && event.code === "KeyX") power = true;
-    if (!event.repeat && event.code === "KeyQ") polarity = true;
-    if (!event.repeat && event.code === "KeyE") phase = true;
+    if (!event.repeat) press(action);
   });
   window.addEventListener("keyup", event => keys.delete(event.code));
   window.addEventListener("blur", clear);
@@ -95,14 +111,21 @@ export function createControls(canvas, brakeButton, boostButton, hazardButton, p
   return {
     reset() { reset = enabled; },
     enable(value) { enabled = value; clear(); },
+    updatePad(inputs) {
+      if (enabled) {
+        buttons = inputs;
+        for (const code of inputs) {
+          if (!previousButtons.has(code)) press(actionFor(bindings.layouts.gamepad, code));
+        }
+      }
+      previousButtons = inputs;
+    },
     read() {
-      const left = keys.has("KeyA") || keys.has("ArrowLeft");
-      const right = keys.has("KeyD") || keys.has("ArrowRight");
       const input = {
-        turn: Number(right) - Number(left), aim,
-        throttle: keys.has("KeyW") || keys.has("ArrowUp") || aim !== undefined,
-        brake: brake || keys.has("KeyS") || keys.has("ArrowDown"),
-        boost: boost || keys.has("Space"), power, reset, polarity, phase,
+        turn: Number(held("right")) - Number(held("left")), aim,
+        throttle: held("throttle") || aim !== undefined,
+        brake: brake || held("brake"),
+        boost: boost || held("boost"), power, reset, polarity, phase,
       };
       if (brake && aim !== undefined) input.throttle = false;
       power = false;

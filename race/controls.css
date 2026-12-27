@@ -1,0 +1,130 @@
+.settings-links { display: flex; gap: .6rem; }
+#controls-card {
+  width: min(96vw, 57rem);
+  max-height: 94dvh;
+  padding: clamp(.7rem, 2vw, 1.4rem);
+  background: linear-gradient(125deg, #10232f, #09131d 62%);
+  border-color: #47616d;
+  --lime: #e1ff51;
+}
+#controls-card[open] { display: flex; flex-direction: column; gap: .85rem; }
+#controls-card header, #binding-tools { flex-shrink: 0; }
+#controls-card header, #binding-tools, .test-heading, #binding-actions, #input-devices {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+#controls-card h2 { margin: 0 auto 0 0; font-size: 2rem; font-style: italic; text-transform: uppercase; }
+#controls-card button { padding: .5rem .85rem; min-height: 40px; font-size: .92rem; }
+#controls-card .primary { margin-left: .65rem; min-width: 6rem; background: var(--lime); }
+#input-devices { gap: 0; }
+#input-devices button { border-radius: 0 5px 5px 0; }
+#input-devices button:first-child { border-radius: 5px 0 0 5px; }
+#controls-card button[aria-pressed=true], #bind-all {
+  border-color: #69d6e5;
+  background: #123942;
+  color: #a0f4ff;
+}
+#binding-tools { border-block: 1px solid #31444f; padding: .65rem 0; justify-content: space-between; min-height: 4rem; }
+#binding-status { color: #c5d5df; margin: 0; font-size: .92rem; line-height: 1.4; max-width: 27rem; }
+#binding-actions { flex-shrink: 0; }
+.binding-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.2rem; min-height: 0; }
+#bindings, #input-test { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#bindings { padding: 0 .4rem .3rem; scroll-padding: 2.2rem 0 .3rem; }
+.binding-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: .5rem;
+  padding: .21rem 0;
+  font-size: .95rem;
+  font-weight: 600;
+}
+.binding-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #10212c;
+  text-align: center;
+  color: #a7c7d7;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  padding-block: .45rem;
+}
+.binding-head span:first-child { text-align: left; }
+#bindings button {
+  min-height: clamp(2.2rem, 5dvh, 2.75rem);
+  background: #1a303e;
+  border-color: #365363;
+  box-shadow: inset 0 -2px #091720;
+  padding: .3rem;
+}
+#bindings button:hover { border-color: #8ad2dc; }
+#bindings button.waiting, #bindings button.pressed, #input-display .pressed {
+  color: #0c171c;
+  background: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 0 12px #d9ff4f25;
+}
+.binding-row:has(.waiting) { color: var(--lime); }
+#input-test { padding: .9rem; border: 1px solid #293e50; border-radius: 6px; background: #060f18; }
+.test-heading { justify-content: space-between; }
+.test-heading h3 { margin: 0; font-size: 1.15rem; }
+#input-display {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .4rem;
+  margin: .85rem 0;
+}
+#input-display div {
+  grid-column: span 2;
+  padding: .45rem .1rem;
+  text-align: center;
+  font-size: .8rem;
+  color: #a8c3d2;
+  background: #112432;
+  border: 1px solid #254150;
+  border-radius: 5px;
+}
+#input-display div:first-child { grid-column: 3 / span 2; }
+#input-display div:nth-child(2) { grid-column: 1 / span 2; }
+#input-display div:nth-child(3) { grid-column: 5 / span 2; }
+#input-display div:nth-child(4) { grid-area: 2 / 3 / 3 / 5; }
+#input-display div:nth-child(n+5) { border-radius: 2rem; }
+#input-display b { display: block; color: #effaff; font-size: 1rem; line-height: 1.45; }
+#input-display .pressed b { color: inherit; }
+#input-readout { text-align: center; color: #93ebf6; font-size: .93rem; font-weight: 650; }
+#driving-help { margin-top: 1rem; color: #c5d9de; font-size: .92rem; line-height: 1.45; }
+#driving-help summary { cursor: pointer; padding: .5rem 0; border-top: 1px solid #293e50; }
+@media (max-width: 730px) {
+  #controls-card[open] { gap: .55rem; }
+  #controls-card header, #binding-tools { flex-wrap: wrap; }
+  #controls-card h2 { font-size: 1.4rem; }
+  #controls-card button { font-size: .85rem; padding: .4rem .55rem; }
+  #controls-card .primary { min-width: 0; margin-left: 0; }
+  #binding-status { font-size: .85rem; max-width: none; }
+  .binding-layout { display: flex; flex-direction: column-reverse; gap: .55rem; }
+  #input-test { flex-shrink: 0; max-height: 35dvh; padding: .4rem .65rem; }
+  #input-display { grid-template-columns: repeat(5, 1fr); margin: .35rem 0; gap: .22rem; }
+  #input-display div:nth-child(n) { grid-area: auto; padding: .2rem 0; font-size: .7rem; border-radius: 4px; }
+  #input-display b { font-size: .78rem; }
+  #input-readout, #driving-help { font-size: .8rem; }
+  #driving-help { margin-top: .35rem; }
+  #driving-help summary { padding: .25rem 0; }
+  .binding-row { font-size: .85rem; gap: .3rem; }
+  .binding-head { font-size: .65rem; }
+  #binding-actions { flex-wrap: wrap; }
+}
+@media (max-width: 450px) {
+  #input-devices { order: 1; width: 100%; }
+  #input-devices button { flex: 1; }
+  #controls-card button { min-height: 35px; }
+}
+@media (max-height: 570px), (max-width: 730px) and (max-height: 680px) {
+  #controls-card[open] { display: block; }
+  #binding-tools { position: sticky; top: 0; background: #10212c; z-index: 2; margin-block: .5rem; }
+  #input-test { max-height: none; }
+  .binding-head { position: static; }
+  #controls-card { scroll-padding-top: 7rem; }
+}

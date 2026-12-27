@@ -17,6 +17,8 @@ The server binds to loopback by default. Set `HOST=0.0.0.0` to make it reachable
 
 Select **Arcade** to enter a four-race cup or a single race on any unlocked circuit. Choose your pilot and pace. Rookie allows unlimited recoveries. On Sport and Expert, hitting something with an empty energy bar can knock you out.
 
+In both **Original** and **After Dark**, each cup opens with your pilot talking to a friend or rival about the Grand Tournament. After each race, the winner joins your pilot on the radio. If you win, someone close to you calls instead. Winning the last race and taking the cup can lead to different conversations. Choose **Skip to race** to jump straight to the grid.
+
 | Cup | Race 1 | Race 2 | Race 3 | Race 4 |
 | --- | --- | --- | --- | --- |
 | Beacon Cup | Faraday Loop | Ion Causeway | Kepler Bend | Eclipse Crown |
@@ -64,22 +66,29 @@ Open **Mission board** for four point-to-point Flight missions and the separate 
 
 ## Controls
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Thrust | W or ↑ | Drag from the centre of the steering ring |
-| Steer | A/D or ←/→ | Change drag direction or centre to coast |
-| Brake | S or ↓ | Hold Brake |
-| Boost | Hold Space | Hold Boost |
-| Switch polarity | Q | Tap Switch |
-| Drop a hazard in Arcade or multiplayer | X | Tap Hazard |
-| Restart a time trial | R | Restart |
-| Return to the last checkpoint | C, or R in multiplayer | Reset |
-| Pause a time trial | Esc | Pause |
-| Exit the race | Exit to menu in time trials, Esc or Exit in multiplayer | Exit to menu or Exit |
+Open **Controls** from the title screen or **Settings**. Choose **Keyboard** or **Gamepad**, then select one input to replace it or **+** to add an alternate. **Assign all** walks through the primary inputs. Skip actions you want to keep, finish early to save a partial layout, or cancel to discard the whole sequence. Each device's layout is saved in this browser.
+
+Choose **Start test** to check combinations without moving through menus. The display highlights every held input. Press Esc or Start to stop testing. **Restore defaults** resets the selected device to the layout below.
+
+| Action | Keyboard | Standard gamepad | Touch |
+| --- | --- | --- | --- |
+| Thrust | W or ↑ | RT or D-pad ↑ | Drag from the centre of the steering ring |
+| Steer | A/D or ←/→ | Left stick or D-pad ←/→ | Change drag direction or centre to coast |
+| Brake | S or ↓ | LT or D-pad ↓ | Hold Brake |
+| Boost | Hold Space | Hold A | Hold Boost |
+| Switch polarity | Q | LB | Tap Switch |
+| Phase | E | RB | Tap Phase |
+| Drop a hazard in Arcade or multiplayer | X | X | Tap Hazard |
+| Restart a solo race | R | View | Restart |
+| Return to the last checkpoint | C, or R in multiplayer | Y, or View in multiplayer | Reset |
+| Pause a solo race | Esc | Start | Pause |
+| Exit the race | Exit to menu in solo races, Esc or Exit in multiplayer | Exit to menu in solo races | Exit to menu or Exit |
 
 Open **How to boost** in the garage or Controls for a quick comparison of your pilot’s three speed limits. Hold Boost and release the accelerator to reach the highest limit. On touch, keep holding Boost and lift or centre your steering finger. **Try Drag Test** opens the practice sprint.
 
-Navigate menus with the arrow keys, WASD, D-pad or left stick. Use left/right to adjust lists and sliders. Tab and Shift+Tab or the shoulder buttons cycle through controls. Enter, Space or A selects. Esc or B goes back. Press A in a text field for an on-screen keyboard. Start pauses or resumes a pausable race. Controller support covers menus only. Driving uses the controls above.
+Menu controls stay fixed. Navigate with the arrow keys, WASD, D-pad or left stick. Use left/right to adjust lists and sliders. Tab and Shift+Tab or the shoulder buttons cycle through controls. Enter, Space or A selects. Esc or B goes back. Press A in a text field for an on-screen keyboard. Start pauses or resumes a pausable race.
+
+On the title screen, choose **Settings → Start demo** to watch the exhibition immediately. Press a key or controller button, or tap the screen to return.
 
 The title menu supports touch and fullscreen where available. In **Garage**, hover over a pilot or use the left and right arrows to preview their animation and musical part. Click, tap or press Enter to select. Nova brings brass, Ember a vibrato lead, Moss percussion and Violet glass mallets. Reduced motion keeps the poses still.
 
@@ -162,7 +171,7 @@ Music and sound effects are synthesized in the browser. Open Settings from the m
 - `race/authoritative.mjs` advances multiplayer races using the shared handling, checkpoint, and hazard rules. `race/netcode.mjs` shares the tick rate and input format.
 - `race/camera.mjs` owns the race framing, zoom, and forward lead. `race/render.mjs` draws the world and minimap.
 - `race/hud.mjs` presents lap times, race status, and results as HTML. `race/portraits.mjs` draws the pilot art and cockpit reactions.
-- `race/controls.mjs` translates keyboard and touch input for the fixed-step simulation.
+- `race/controls.mjs` translates keyboard, gamepad and touch input for the fixed-step simulation. `race/bindings.mjs` stores the mappings and `race/control-editor.mjs` handles remapping and testing.
 - `race/app.mjs` wires up input, frame scheduling, menus, and room events. `race/room.mjs` handles the browser connection.
 - `serve.mjs` serves the site, manages private rooms and synchronized starts, and carries inputs and snapshots over WebSocket.
 

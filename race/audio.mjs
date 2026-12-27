@@ -31,9 +31,10 @@ export function readAudioSettings(preferences) {
   }
 }
 
-export function createRaceAudio(preferences) {
+export function createRaceAudio(preferences, onBlocked = () => {}) {
   const volumes = readAudioSettings(preferences);
   let context;
+  let pendingMenuCue;
   let music, musicLevel, space, course;
   let score = scoreFor();
   const react = createReactions(tone);
@@ -247,6 +248,10 @@ export function createRaceAudio(preferences) {
     }
   }
 
+  function reportBlocked() {
+    onBlocked(visible && context?.state === "suspended" && !!(volumes.music || volumes.effects));
+  }
+
   function unlock() {
     const AudioContext = window.AudioContext ?? window.webkitAudioContext;
     if (!AudioContext || !visible) return;
@@ -276,14 +281,20 @@ export function createRaceAudio(preferences) {
       effects.gain.value = 0;
       updateMix();
       window.setInterval(scheduleMusic, 35);
+      context.onstatechange = () => {
+        reportBlocked();
+        const cue = pendingMenuCue;
+        pendingMenuCue = null;
+        if (cue && context.state === "running" && performance.now() < cue.expires) play(cue.sound);
+      };
+      reportBlocked();
     }
     if (context.state === "suspended") context.resume().catch(() => {});
   }
 
   function setVisible(value) {
     visible = value;
-    if (!context) return;
-    if (!visible) context.suspend().catch(() => {});
+    if (!visible) context?.suspend().catch(() => {});
     else unlock();
   }
 
@@ -301,10 +312,17 @@ export function createRaceAudio(preferences) {
     if (!volumes.effects) drive?.stop();
     preferences(SETTINGS_KEY, JSON.stringify(volumes));
     updateMix();
+    reportBlocked();
   }
 
   function play(sound, pilot = 0) {
-    if (!context || context.state !== "running" || !visible || !volumes.effects) return;
+    if (!context || !visible || !volumes.effects) return;
+    if (context.state !== "running") {
+      // The first click and hover can land while the audio device is waking up.
+      if ((sound === "open" || sound === "browse") && window.navigator?.userActivation?.isActive)
+        pendingMenuCue = { sound, expires: performance.now() + 300 };
+      return;
+    }
     const now = context.currentTime + .012;
     drive?.cue(sound, pilot);
     if (sound === "lap" || sound === "final-lap") react(effects, now + .26, pilot, "cheer", true);

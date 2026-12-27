@@ -87,6 +87,16 @@
   bottom: max(4dvh,env(safe-area-inset-bottom));
   gap: .6rem;
 }
+#enable-sound {
+  position: absolute;
+  right: max(3vw, env(safe-area-inset-right));
+  top: max(3dvh, env(safe-area-inset-top));
+  color: var(--lime);
+  background: #070e20e6;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: .65rem .9rem;
+}
 .title-tools button, #title-back {
   background: #070e20b0;
   color: #d7e5f6;
@@ -98,6 +108,8 @@
 }
 #title-back { font-style: italic; letter-spacing: .05em; }
 #fullscreen svg { display: block; width: 1.15rem; }
+:root:fullscreen .enter-fullscreen,
+:root:not(:fullscreen) .exit-fullscreen { display: none; }
 .title-tools button:hover, #title-back:hover { color: #e1ff51; border-color: currentColor; }
 @media (max-aspect-ratio: 6/5) {
   .title-art { inset: 0 0 auto; height: 57%; background-position: 89% center; }
@@ -152,7 +164,13 @@
   border: 4px solid white; box-shadow: 6px 6px #050719; transform: skew(-4deg);
   font-size: clamp(.86rem, 2vw, 1.35rem);
 }
-#demo-face { width: 30%; max-height: 23dvh; align-self: stretch; object-fit: cover; background: #0e162a; }
+#demo-previous {
+  position: absolute; bottom: calc(100% + 4px); left: -4px; max-width: calc(100% + 8px);
+  background: #070b21ed; color: #eef3ff; padding: .48em .8em;
+  font: 600 clamp(.8rem, 1.55vw, 1rem)/1.25 "Segoe UI", sans-serif;
+}
+#demo-from { text-transform: uppercase; margin-right: .4em; font-weight: 900; }
+#demo-face { flex: 0 0 27%; width: 27%; max-height: 23dvh; align-self: stretch; object-fit: cover; background: #0e162a; }
 #demo-strip div { padding: .6em; }
 #demo-strip strong { background: var(--accent); text-transform: uppercase; padding: 0 .25em; }
 #demo-strip p { margin: .4em 0 0; font-weight: 700; }
@@ -161,6 +179,16 @@
   color: #060c22; background: var(--accent); border: 2px solid #060c22; border-radius: 0;
   width: max-content; max-width: 94%; font: inherit; font-size: clamp(.78rem, 2vw, 1.3rem);
   text-transform: uppercase; box-shadow: 3px 3px white;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .broadcast { max-width: 57%; font-size: clamp(.8rem, 2vw, 1rem); }
+  #demo-skip {
+    inset: 5% 4% auto auto; transform: none; max-width: 32%;
+    font-size: .78rem; padding: .3em .6em;
+  }
+  #demo-strip { bottom: 5%; font-size: clamp(.86rem, 2vw, 1.05rem); }
+  #demo-face { flex-basis: 27dvh; width: 27dvh; }
+  #demo-strip div { padding: .35em .6em; }
 }
 @media (prefers-reduced-motion: no-preference) {
   #demo-strip { animation: grid-arrival .24s ease-out; }

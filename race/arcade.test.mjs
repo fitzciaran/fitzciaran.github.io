@@ -1,4 +1,5 @@
 import { stories } from "./stories.mjs";
+import { demoReel } from "./demo.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { baseCups, createArcadeRace, cups, roundMultiplier, cupTracks, scoreRound } from "./arcade.mjs";
@@ -65,19 +66,42 @@ test("each arcade circuit appears in exactly one original cup", () => {
   assert.deepEqual(ids.sort(), tracks.map(track => track.id).sort());
 });
 
-test("each exhibition runs a full scene with the speaking pilot on track and no human input", () => {
+test("each cup race has a story chapter and a speaker", () => {
   for (const cup of cups) {
     assert.equal(stories[cup.id].length, cup.courses.length);
-    for (const [round, course] of cup.courses.entries()) {
-      const [, pilot, line] = stories[cup.id][round];
-      assert.ok(names[pilot] && line);
-      const race = createArcadeRace({ start: 0, course, names, pilot, difficulty: 2, exhibition: true });
-      let frame;
-      for (let tick = 1; tick <= 115; tick++) frame = race.advance(tick * 100, .1);
-      assert.equal(frame.player.eliminatedAt, null, course.name);
-      assert.ok(frame.player.crossed >= 8, course.name);
-      assert.equal(race.result, null);
+    for (const [chapter, pilot, line] of stories[cup.id]) assert.ok(chapter && names[pilot] && line);
+  }
+});
+
+test("the full cast and the Gate Nine cliffhanger play even with bonus cups locked", () => {
+  for (const available of [tracks, [...tracks, ...cups[4].courses], allTracks]) {
+    const reel = demoReel(available);
+    assert.deepEqual(reel.map(s => s.course.id).sort(), available.map(t => t.id).sort());
+    assert.equal(reel.at(-1).course.id, "gate-nine");
+    const lines = reel.flatMap(s => s.lines);
+    assert.deepEqual(new Set(lines.map(l => names[l.pilot])), new Set(names));
+    assert.ok(lines.some(l => /accelerator/i.test(l.text) && /boost/i.test(l.text)));
+    assert.ok(lines.some(l => /polarity/i.test(l.text)));
+  }
+});
+
+test("each exhibition keeps racing through the exchange and leaves a clear view before the cut", () => {
+  for (const { cup, course, lines, end, duration } of demoReel(allTracks)) {
+    assert.ok(lines.length >= 2 && lines[0].start === 0);
+    for (const [i, line] of lines.entries()) {
+      assert.notEqual(line.pilot, lines[i - 1]?.pilot);
+      const time = (lines[i + 1]?.start ?? end) - line.start;
+      assert.ok(time >= 1.5 && line.speech.beats.length, line.text);
+      if (!line.text.endsWith("—")) assert.ok(time >= line.speech.end, line.text);
     }
+    assert.ok(duration - end >= 1);
+    const pilot = lines[0].pilot;
+    const race = createArcadeRace({ start: 0, course, cup, names, pilot, difficulty: 2, exhibition: true });
+    let frame;
+    for (let tick = 1; tick <= duration * 10; tick++) frame = race.advance(tick * 100, .1);
+    assert.equal(frame.player.eliminatedAt, null, course.name);
+    assert.ok(frame.player.crossed >= 8, course.name);
+    assert.equal(race.result, null);
   }
 });
 

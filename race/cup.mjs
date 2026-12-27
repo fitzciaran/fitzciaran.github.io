@@ -2,6 +2,7 @@ import { createCollection } from "./collection.mjs";
 import { episodes, comicSequence } from "./after-dark.mjs";
 import { speechCues } from "./portrait-faces.mjs";
 import { rivalReply, stories, endings } from "./stories.mjs";
+import { tournamentPanel } from "./tournament.mjs";
 import { cups, createArcadeRace, cupStandings, roundMultiplier, scoreRound } from "./arcade.mjs";
 import { pilots, drawPortrait, drawSpeakingPortrait } from "./portraits.mjs";
 
@@ -114,8 +115,9 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
       (finished < bonuses.at(-1).requires ? "   ·   Finish different original cups" : "");
   }
   driver.onclick = () => equipment.open(pilot, course(), index => {
+    const samePilot = index === pilot;
     pilot = index;
-    configure(true);
+    configure(samePilot);
   });
   let cup;
   const course = () => single || cup.courses[round];
@@ -189,13 +191,31 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
   const skip = el("comic-skip");
   let pages = [], page = 0, actionLabel;
 
+  function classicPanel() {
+    if (complete) {
+      const [caption, line, rival, reply] = endings[cup.id][featured];
+      return { caption, speaker: featured, line, rival, reply };
+    }
+    const [chapter, speaker, line] = stories[cup.id][round];
+    const [rival, reply] = rivalReply(cup.id, round, lastFinish);
+    return { caption: (round + 1) + " / 4   " + chapter, speaker, line, rival, reply };
+  }
+
   function showPage(index) {
     page = index;
     const frame = pages[page];
     const last = page === pages.length - 1;
     const still = el("dark-panel");
-    still.dataset.sheet = frame.art.sheet;
-    still.style.backgroundPosition = frame.art.x + "% " + frame.art.y + "%";
+    still.hidden = !frame.art;
+    if (frame.art) {
+      still.dataset.sheet = frame.art.sheet;
+      still.style.backgroundPosition = frame.art.x + "% " + frame.art.y + "%";
+    }
+    el("duel-panel").hidden = !frame.radio;
+    if (frame.radio) {
+      drawPortrait(el("duel-player"), frame.speaker, null, "boost");
+      drawPortrait(el("duel-rival"), frame.rival, null, "boost");
+    }
     el("chapter").textContent = frame.caption;
     el("comic-position").textContent = "Panel " + (page + 1) + " / " + pages.length;
     speak(frame.speaker, frame.line, frame.mood);
@@ -234,10 +254,12 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
     panel.classList.toggle("after-dark", !!dark);
     el("episode-title").hidden = !dark;
     el("episode-title").textContent = dark ? "After Dark  /  " + dark.title : "";
-    pages = dark ? comicSequence(cup.id, round, lastFinish, featured) : [];
-    el("dark-panel").hidden = el("comic-position").hidden = back.hidden = !dark;
+    pages = single ? [] : dark ? comicSequence(cup.id, round, lastFinish, featured) : [classicPanel()];
+    if (!single && !reading) {
+      pages.unshift(tournamentPanel(cup.id, round, pilot, lastFinish, complete ? featured : undefined, names));
+    }
+    el("comic-position").hidden = back.hidden = pages.length < 2;
     skip.hidden = true;
-    if (!dark) page = 0;
     const artwork = single ? cups.find(c => c.courses.includes(single)) : cup;
     scene.dataset.story = artwork.id;
     scene.classList.toggle("bonus", !!artwork.requires);
@@ -245,12 +267,6 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
     if (complete) {
       const place = order.indexOf(pilot);
       el("arcade-title").textContent = place === 0 ? "Cup champion!" : cup.name + " · " + places[place];
-      if (!dark) {
-        const [chapter, line, rival, reaction] = endings[cup.id][featured];
-        el("chapter").textContent = chapter;
-        speak(featured, line);
-        reply(rival, reaction);
-      }
       if (reading) {
         el("arcade-title").textContent = cup.name;
         el("arcade-tip").textContent = "Ending gallery · " + names[featured] + " wins";
@@ -262,20 +278,19 @@ export function createCup(el, preferences, equipment, trackSelect, begin, exit) 
       }
     } else {
       el("arcade-title").textContent = single ? "Single race" : cup.name;
-      if (!dark) {
-        const [chapter, actor, line] = single ? [single.name, pilot, single.description] : stories[cup.id][round];
-        el("chapter").textContent = single ? chapter : (round + 1) + " / 4   " + chapter;
-        speak(actor, line);
-        if (!single) reply(...rivalReply(cup.id, round, lastFinish));
-      }
       el("arcade-tip").textContent = single ? "Three laps against the other pilots. Collect orange diamonds to drop trails." :
         setup ? "Four races · 9 / 6 / 4 / 2 / 1 / 0 points by place. " + (difficulty ? "Knockouts score zero." : "No knockouts on Rookie.") :
           "Next up · " + course().name + " · " + course().description;
       if (cup?.rule) el("arcade-tip").textContent = setup ? cup.rule : cup.rule + " · " + course().description;
       actionLabel = "Race " + course().name;
     }
-    if (dark) showPage(keepPage ? page : 0);
-    else go.textContent = actionLabel;
+    if (single) {
+      page = 0;
+      el("dark-panel").hidden = el("duel-panel").hidden = true;
+      el("chapter").textContent = single.name;
+      speak(pilot, single.description);
+      go.textContent = actionLabel;
+    } else showPage(keepPage ? page : 0);
   }
 
   function configure(keepPage = false) {

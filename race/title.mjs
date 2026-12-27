@@ -2,8 +2,8 @@ export function createTitle(el, audio) {
   const title = el("title-screen");
   const options = [...el("launch-options").children];
   let index = 0;
-  function select(button) {
-    if (button !== options[index] && !title.hidden) audio.play("browse");
+  function select(button, hover = false) {
+    if ((hover || button !== options[index]) && !title.hidden) audio.play("browse");
     options[index].classList.remove("active");
     index = options.indexOf(button);
     button.classList.add("active");
@@ -12,7 +12,7 @@ export function createTitle(el, audio) {
     button.addEventListener("pointerenter", event => {
       if (event.pointerType === "mouse") {
         if (options.includes(document.activeElement)) document.activeElement.blur();
-        select(button);
+        select(button, true);
       }
     });
     button.addEventListener("click", () => { audio.unlock(); audio.play("open"); });

@@ -191,9 +191,9 @@ export function createMenuInput(el, back, pause) {
   });
 
   const read = createPadReader();
-  return function poll(now, pads) {
+  return function poll(now, pads, captured = false) {
     const action = read(now, pads);
-    if (!action || !document.hasFocus() || !el("exhibition").hidden) return;
+    if (captured || !action || !document.hasFocus() || !el("exhibition").hidden) return;
     const root = scope();
     if (!root) {
       if (action === "start") {

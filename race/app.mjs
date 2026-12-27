@@ -12,6 +12,8 @@ import { createRaceAudio } from "./audio.mjs";
 import { OVERDRIVE_BOOST_FACTOR, PICKUP_COOLDOWN } from "./circuit.mjs";
 import { circuitTour, paintTourBoard } from "./circuit-tour.mjs";
 import { createControls } from "./controls.mjs";
+import { createBindings, padInputs } from "./bindings.mjs";
+import { createControlEditor } from "./control-editor.mjs";
 import { checkpointGap, createGhostRecords, ghostCheckpointTimes, ghostPose } from "./ghost.mjs";
 import { createRaceHud, fillMedalTargets, showGhostSplits } from "./hud.mjs";
 import { inviteLink, readInvite } from "./invites.mjs";
@@ -32,9 +34,12 @@ import { defaultTrack, getTrack, tracks } from "./tracks.mjs";
 
 const el = id => document.getElementById(id);
 const renderer = createRenderer(el("world"), el("minimap"));
-const controls = createControls(el("world"), el("brake"), el("boost"), el("hazard"), el("mission-polarity"), el("mission-phase"));
-const hud = createRaceHud(document);
-const audio = createRaceAudio(preferences);
+const bindings = createBindings(preferences);
+const { key } = bindings;
+const controls = createControls(el("world"), el("brake"), el("boost"), el("hazard"), el("mission-polarity"), el("mission-phase"),
+  bindings, () => race.id ? controls.reset() : quickRestart());
+const hud = createRaceHud(document, key);
+const audio = createRaceAudio(preferences, blocked => { el("enable-sound").hidden = !blocked; });
 const title = createTitle(el, audio);
 const records = createTrackRecords(preferences);
 const equipment = createEquipment(el, preferences, records, audio);
@@ -91,10 +96,35 @@ function preferences(key, value) {
   } catch { /* Racing still works without access to browser storage. */ }
 }
 
+function drivingKeys(brake = false) {
+  return key("throttle") + " thrust · " + key("left") + "/" + key("right") + " steer · " +
+    (brake ? key("brake") + " brake · " : "") + key("boost") + " boost";
+}
+
 function updateRaceSummary() {
   if (!invite) el("quick-start-detail").textContent =
     [pilots[pilot].name, LAP_COUNT + " laps", matchMedia("(pointer: coarse)").matches
-      ? "Drag to steer · Hold Boost" : "W thrust · A/D steer · Space boost"].join(" · ");
+      ? "Drag to steer · Hold Boost" : drivingKeys()].join(" · ");
+}
+
+function updateShortcuts() {
+  updateRaceSummary();
+  el("boost-shortcut").textContent = el("lesson-boost").textContent = key("boost");
+  el("lesson-thrust").textContent = key("throttle");
+  el("hazard-shortcut").textContent = key("power");
+  for (const [action, label] of [["reset", "Return to checkpoint"], ["restart", "Restart race"]]) {
+    el(action).title = label + " (" + key(action) + ")";
+    el(action).setAttribute("aria-keyshortcuts", bindings.layouts.keyboard[action].map(code =>
+      code.replace(/^(Key|Digit)/, "")).join(" "));
+  }
+  if (race && !race.result && !el("race-guide").hidden) showDrivingGuide();
+}
+
+function showDrivingGuide() {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  el("race-guide").textContent = race.arcade
+    ? race.cup?.rule ?? (touch ? "Drag to steer · Collect diamonds for hazards" : drivingKeys() + " · " + key("power") + " hazard")
+    : touch ? "Drag to drive · Hold Boost" : drivingKeys(true);
 }
 
 function showTrackMenu() {
@@ -431,18 +461,11 @@ function startRace(session, trial) {
   if (trial?.ghost) cues.push(trial.ghostLabel);
   el("ghost-label").textContent = cues.join(" · ");
   el("ghost-label").hidden = !cues.length;
-  el("race-guide").hidden = !trial?.guide;
-  if (trial?.guide) {
-    el("race-guide").textContent = matchMedia("(pointer: coarse)").matches
-      ? "Drag to drive · Hold Boost"
-      : "Hold W · A/D steer · S brake · Space boost";
-  }
+  el("race-guide").hidden = !trial?.guide && !race.arcade;
+  if (!el("race-guide").hidden) showDrivingGuide();
   hud.start(Boolean(race.id), Boolean(trial?.ghost), race.course, Boolean(setRun && race.course.open), race.arcade);
   if (race.arcade) {
-    el("race-guide").hidden = false;
     el("hazard").hidden = race.cup?.id === "relay";
-    el("race-guide").textContent = race.cup?.rule ?? (matchMedia("(pointer: coarse)").matches
-      ? "Drag to steer · Collect diamonds for hazards" : "W thrust · A/D steer · Space boost · X hazard");
   }
   audio.beginRace(race.course);
   document.body.classList.add("playing");
@@ -770,13 +793,16 @@ for (const [id, direction] of [["previous-track", -1], ["next-track", 1]]) {
   };
 }
 el("open-room").addEventListener("click", () => el("room-options").showModal());
-el("open-controls").addEventListener("click", () => el("controls-card").showModal());
+const editor = createControlEditor(el, bindings, updateShortcuts);
+updateShortcuts();
+for (const id of ["open-controls", "launch-controls", "settings-controls"]) el(id).onclick = editor.open;
 const lesson = el("boost-lesson");
 for (const button of document.querySelectorAll(".boost-help")) {
   button.addEventListener("click", () => {
     const stats = statsForPilot(pilot, equipment.get(pilot));
     const maximum = stats.boostSpeed * OVERDRIVE_BOOST_FACTOR;
     el("lesson-pilot").textContent = pilots[pilot].name + " · Boost tips";
+    el("try-drag").hidden = settings.open;
     el("coast-speed").textContent = stats.topSpeed + " u/s";
     for (const [id, speed] of [["normal", stats.topSpeed], ["both", stats.boostSpeed], ["boost", maximum]]) {
       const limit = el("limit-" + id);
@@ -852,7 +878,6 @@ el("launch-garage").onclick = () => {
 el("launch-missions").onclick = showMissionBoard;
 el("launch-tour").onclick = startTour;
 el("launch-ranks").onclick = () => openRanks();
-el("launch-controls").onclick = () => el("controls-card").showModal();
 el("title-back").onclick = () => {
   if (invite) { location.assign("./"); return; }
   if (room) showMenu();
@@ -962,14 +987,10 @@ window.addEventListener("keydown", event => {
     else menuBack();
     return;
   }
-  if (!race || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.code === "KeyR") {
+  if (race?.result && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      bindings.layouts.keyboard.restart.includes(event.code)) {
     event.preventDefault();
-    if (race.id) controls.reset();
-    else quickRestart();
-  } else if (event.code === "KeyC") {
-    event.preventDefault();
-    controls.reset();
+    quickRestart();
   }
 });
 
@@ -983,6 +1004,7 @@ for (const button of document.querySelectorAll("[data-audio-settings]")) {
     controls.enable(false);
     if (race?.pause && !race.result) pauseTrial();
     el("settings-race-note").hidden = !race?.id || Boolean(race.result);
+    el("start-demo").hidden = !canShowDemo();
     settings.showModal();
   });
 }
@@ -1000,21 +1022,33 @@ for (const channel of ["music", "effects"]) {
   });
   if (channel === "effects") slider.addEventListener("change", () => audio.play("sector"));
 }
-window.addEventListener("click", audio.unlock);
-window.addEventListener("keydown", audio.unlock);
+// Capture the gesture even when the exhibition consumes it to dismiss the demo.
+for (const type of ["pointerdown", "pointerup", "keydown", "click"]) {
+  window.addEventListener(type, audio.unlock, true);
+}
+audio.setVisible(!document.hidden);
 document.addEventListener("visibilitychange", () => {
   audio.setVisible(!document.hidden);
   if (document.hidden && race?.pause && !race.result && !settings.open) pauseTrial();
 });
 
-const attract = createAttract(el, renderer, () => selectedTrack, still, cup.availableTracks);
+const attract = createAttract(el, renderer, () => selectedTrack, still, cup.availableTracks, audio);
+function canShowDemo() {
+  return !race && !room && !busy && title.visible();
+}
+el("start-demo").onclick = () => {
+  settings.close();
+  attract.start();
+};
 
 function frame(now) {
   const dt = Math.max(0, Math.min(.1, (now - lastFrame) / 1000));
   lastFrame = now;
   const pads = readGamepads();
-  pollMenu(now, pads);
-  if (attract.frame(now, dt, !race && !room && !busy && title.visible(), pads)) {
+  const buttons = padInputs(document.hasFocus() ? pads : []);
+  controls.updatePad(buttons);
+  pollMenu(now, pads, editor.poll(buttons));
+  if (attract.frame(now, dt, canShowDemo(), pads)) {
     requestAnimationFrame(frame);
     return;
   }
@@ -1043,7 +1077,7 @@ function frame(now) {
       const guide = el("race-guide");
       if (player.recharging || player.laps || justEnded || (elapsed > 4 && player.crossed)) guide.hidden = true;
       else if (!guide.hidden && race.course.zones.length && elapsed > .4)
-        guide.textContent = matchMedia("(pointer: coarse)").matches ? "Tap Switch to match lane colour" : "Q · Match lane colour";
+        guide.textContent = matchMedia("(pointer: coarse)").matches ? "Tap Switch to match lane colour" : key("polarity") + " · Match lane colour";
       else if (!guide.hidden && player.boosting && guide.textContent !== rechargeGuide) guide.textContent = rechargeGuide;
     }
     hud.countdown(visibleCountdown);

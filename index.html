@@ -12,6 +12,7 @@
   <link rel="preload" href="images/pilots-pose.webp" as="image">
   <link rel="stylesheet" href="race/style.css">
   <link rel="stylesheet" href="race/title.css">
+  <link rel="stylesheet" href="race/controls.css">
   <link rel="stylesheet" href="race/finish.css">
   <link rel="stylesheet" href="race/arcade.css">
   <link rel="stylesheet" href="race/trial.css">
@@ -22,7 +23,9 @@
   <canvas id="world" aria-label="Orbital race circuit"></canvas>
   <section id="exhibition" hidden aria-label="Arcade exhibition">
     <div class="broadcast"><b>DEMO</b><span id="demo-track"></span></div>
-    <div id="demo-strip"><canvas id="demo-face" aria-hidden="true"></canvas>
+    <div id="demo-strip">
+      <aside id="demo-previous" hidden><b id="demo-from"></b> <span id="demo-quote"></span></aside>
+      <canvas id="demo-face" aria-hidden="true"></canvas>
       <div><strong id="demo-pilot"></strong><p id="demo-line"></p></div>
     </div>
     <button id="demo-skip" type="button">Press any button or tap to play</button>
@@ -53,11 +56,15 @@
         <button id="launch-ranks" type="button">Standings</button>
       </nav>
     </div>
+    <button id="enable-sound" type="button" hidden>Enable sound</button>
     <div class="title-tools">
       <button id="launch-controls" type="button">Controls</button>
       <button data-audio-settings type="button">Settings</button>
       <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path class="enter-fullscreen" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+          <path class="exit-fullscreen" d="M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3"/>
+        </svg>
       </button>
     </div>
   </section>
@@ -116,6 +123,9 @@
       <div class="comic-grid" aria-live="polite" aria-atomic="true">
         <div id="comic-scene">
           <div id="dark-panel" hidden></div>
+          <div id="duel-panel" hidden aria-hidden="true">
+            <canvas id="duel-player"></canvas><canvas id="duel-rival"></canvas>
+          </div>
           <div class="comic-caption"><span id="chapter"></span><span id="comic-position" hidden></span></div>
           <div id="grid-ship"><canvas width="200" height="120" aria-hidden="true"></canvas><strong></strong></div>
           <div id="cup-route"></div></div>
@@ -621,7 +631,7 @@
           <div><dt>Accelerator + Boost</dt><dd id="limit-both"></dd></div>
           <div><dt>Boost alone</dt><dd id="limit-boost"></dd></div>
         </dl>
-        <p class="lesson-keys">Build speed with <kbd>W</kbd> or <kbd>↑</kbd>. Hold <kbd>Space</kbd> and release the accelerator for the fastest boost.</p>
+        <p class="lesson-keys">Build speed with <kbd id="lesson-thrust"></kbd>. Hold <kbd id="lesson-boost"></kbd> and release the accelerator for the fastest boost.</p>
         <p class="touch-help">Drag to build speed. Hold <strong>Boost</strong> and lift your steering finger or centre it for the fastest boost.</p>
         <p>After a boost or lime pad, coast until you’re back near <strong id="coast-speed"></strong>. Then accelerate again.</p>
         <div class="actions">
@@ -629,28 +639,50 @@
           <button id="try-drag" type="button">Try Drag Test</button>
         </div>
       </dialog>
-      <dialog id="controls-card" class="menu-dialog" aria-labelledby="controls-title">
-        <form method="dialog"><button aria-label="Close controls">×</button></form>
-        <h2 id="controls-title">Controls</h2>
-        <p>Menus · Move with arrows, WASD, the D-pad or left stick. Select with Enter, Space or A. Go back with Esc or B. Start pauses or resumes solo races.</p>
-        <p>Use left/right to change values. Tab or the shoulder buttons cycle through controls. Press A in a text field to type with the controller.</p>
-        <dl class="desktop-help">
-          <div><dt>Thrust</dt><dd><kbd>W</kbd></dd></div>
-          <div><dt>Steer</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd></div>
-          <div><dt>Brake</dt><dd><kbd>S</kbd></dd></div>
-          <div><dt>Boost</dt><dd><kbd>Space</kbd></dd></div>
-          <div><dt>Switch polarity</dt><dd><kbd>Q</kbd></dd></div>
-          <div><dt>Drop hazard in arcade or multiplayer</dt><dd><kbd>X</kbd></dd></div>
-          <div><dt>Restart time trial</dt><dd><kbd>R</kbd></dd></div>
-          <div><dt>Return to checkpoint</dt><dd><kbd>C</kbd></dd></div>
-        </dl>
-        <p class="touch-help">Drag to aim and thrust. Return to the centre of the ring to coast. Hold Boost for a burst of speed.</p>
-        <p class="strip-help"><span aria-hidden="true"></span> Cyan strips refill energy.</p>
-        <p class="strip-help">Lime chevrons give a speed burst.</p>
-        <p class="strip-help">Release the accelerator when boosting or crossing lime pads to carry more speed.</p>
-        <button class="boost-help" type="button" aria-haspopup="dialog">How to boost</button>
-        <p class="strip-help pickup-help"><span aria-hidden="true"></span> In arcade or multiplayer, collect amber diamonds to arm a trail. Use X or Hazard to drop it.</p>
-      </dialog>
+
+  <dialog id="controls-card" class="menu-dialog" aria-labelledby="controls-title">
+    <header>
+      <h2 id="controls-title">Controls</h2>
+      <div id="input-devices" role="group" aria-label="Input device">
+        <button id="bind-keyboard" aria-pressed="true" autofocus>Keyboard</button>
+        <button id="bind-gamepad" aria-pressed="false">Gamepad</button>
+      </div>
+      <button id="controls-done" class="primary">Done</button>
+    </header>
+    <div id="binding-tools">
+      <p id="binding-status" role="status"></p>
+      <div id="binding-actions">
+        <button id="bind-all">Assign all</button>
+        <button id="bind-defaults">Restore defaults</button>
+        <button id="bind-clear" hidden>Clear</button>
+        <button id="bind-skip" hidden>Skip</button>
+        <button id="bind-finish" hidden>Finish</button>
+        <button id="bind-cancel" hidden>Cancel</button>
+      </div>
+    </div>
+    <div class="binding-layout">
+      <div id="bindings">
+        <div class="binding-row binding-head"><span>Action</span><span>Primary</span><span>Alternate</span></div>
+      </div>
+      <aside id="input-test" aria-label="Input test">
+        <div class="test-heading">
+          <h3>Input test</h3>
+          <button id="test-toggle" aria-pressed="false">Start test</button>
+        </div>
+        <div id="input-display"></div>
+        <div id="input-readout"></div>
+        <details id="driving-help">
+          <summary>Menus &amp; driving tips</summary>
+          <p>Move with arrows, WASD, the D-pad or left stick. Select with Enter, Space or A. Go back with Esc or B. Esc or Start pauses solo races.</p>
+          <p>Use left/right to change values. Tab or the shoulder buttons cycle through controls. Press A in a text field to type with the controller.</p>
+          <p class="touch-help">Drag to aim and thrust. Return to the centre of the ring to coast. Hold Boost for a burst of speed.</p>
+          <p class="strip-help"><span aria-hidden="true"></span> Cyan strips refill energy. Lime chevrons give a speed burst. Release the accelerator when boosting or crossing lime pads to carry more speed.</p>
+          <p class="strip-help pickup-help"><span aria-hidden="true"></span> In arcade or multiplayer, collect amber diamonds to arm a trail. Use Drop hazard to deploy it.</p>
+          <button class="boost-help" type="button" aria-haspopup="dialog">How to boost</button>
+        </details>
+      </aside>
+    </div>
+  </dialog>
 
   <dialog id="audio-settings" aria-labelledby="audio-settings-title">
     <form method="dialog">
@@ -670,6 +702,10 @@
       <div class="volume-control">
         <label for="effects-volume">Sound effects</label><output for="effects-volume" id="effects-level"></output>
         <input id="effects-volume" type="range" min="0" max="100" step="1" value="65">
+      </div>
+      <div class="settings-links">
+        <button type="button" id="settings-controls" aria-haspopup="dialog">Controls</button>
+        <button type="button" id="start-demo" hidden>Start demo</button>
       </div>
       <button class="primary" autofocus>Done</button>
     </form>

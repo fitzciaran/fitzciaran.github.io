@@ -1,22 +1,19 @@
-import { stories } from "./stories.mjs";
-import { createArcadeRace, cups } from "./arcade.mjs";
-import { speechCues } from "./portrait-faces.mjs";
+import { createArcadeRace } from "./arcade.mjs";
+import { demoReel } from "./demo.mjs";
 import { pilots, drawPortrait, drawSpeakingPortrait } from "./portraits.mjs";
 import { hullNames } from "./hulls.mjs";
 
 export const IDLE_MS = 25000;
-const SCENE_MS = 11500;
 
-export function createAttract(el, renderer, selectedTrack, reduced, availableTracks) {
+export function createAttract(el, renderer, selectedTrack, reduced, availableTracks, audio) {
   const panel = el("exhibition");
+  const strip = el("demo-strip");
+  const face = el("demo-face");
   const title = el("title-screen");
   const names = pilots.map(p => p.name);
   let idleSince = performance.now();
-  let sceneStart, session, previousFocus, pilot, speech;
-  // Lead with the newest cup, then play each story in chapter order.
-  let reel;
-  const episodes = () => [...cups].reverse().filter(c => availableTracks().includes(c.courses[0])).flatMap(cup =>
-    cup.courses.map((course, round) => ({ cup, course, episode: stories[cup.id][round] })));
+  let requested = false;
+  let sceneStart, session, previousFocus, reel, scene, line;
   let index = 0;
   let suppressClick = false;
   const held = new Set();
@@ -25,6 +22,7 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
     idleSince = performance.now();
     if (!session) return;
     session = null;
+    audio.setScene("menu");
     panel.hidden = true;
     title.inert = false;
     title.style.visibility = "";
@@ -36,6 +34,7 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
   function input(event) {
     idleSince = performance.now();
     if (event.type === "pointermove") return;
+    if (event.type === "keyup" && !held.has(event.code)) return;
     if (event.type === "pointerdown" || event.type === "keydown") suppressClick = false;
     const swallowed = event.type === "click" && suppressClick;
     if (event.type === "click") suppressClick = false;
@@ -55,29 +54,50 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
 
   function startScene(now) {
     if (!session) {
-      reel = episodes();
+      reel = demoReel(availableTracks());
       previousFocus = document.activeElement;
       title.inert = true;
       title.style.visibility = "hidden";
       panel.hidden = false;
       el("demo-skip").focus({ preventScroll: true });
     }
-    const { cup, course, episode } = reel[index++ % reel.length];
-    pilot = episode[1];
-    speech = speechCues(episode[2], .15);
+    scene = reel[index++ % reel.length];
+    const { cup, course } = scene;
+    const pilot = scene.lines[0].pilot;
+    line = null;
     sceneStart = now;
     session = createArcadeRace({ start: now, cup, course, pilot, names, difficulty: 2, exhibition: true });
+    audio.beginRace(course);
     renderer.setTrack(course);
     renderer.snap();
     el("demo-track").textContent = cup.name + " / " + course.name;
-    el("demo-pilot").textContent = names[pilot] + "  /  " + hullNames[pilot];
     panel.style.setProperty("--accent", pilots[pilot].color);
-    el("demo-line").textContent = episode[2];
-    drawPortrait(el("demo-face"), pilot, null, "pose");
+  }
+
+  function radio(age) {
+    strip.hidden = age >= scene.end;
+    if (strip.hidden) return;
+    const current = scene.lines.findLast(cue => cue.start <= age);
+    if (line !== current) {
+      const previous = el("demo-previous");
+      previous.hidden = !line;
+      if (line) {
+        el("demo-from").textContent = names[line.pilot];
+        el("demo-from").style.color = pilots[line.pilot].color;
+        el("demo-quote").textContent = line.text;
+      }
+      line = current;
+      strip.style.setProperty("--accent", pilots[line.pilot].color);
+      el("demo-pilot").textContent = names[line.pilot] + "  /  " + hullNames[line.pilot];
+      el("demo-line").textContent = line.text;
+      drawPortrait(face, line.pilot, null, line.mood);
+    }
+    if (!reduced.matches) drawSpeakingPortrait(face, line.pilot, age - line.start, line.mood, line.speech);
   }
 
   function frame(now, dt, onTitle, pads) {
     if (!onTitle || document.hidden || document.querySelector("dialog[open]")) {
+      requested = false;
       stop();
       return false;
     }
@@ -86,14 +106,15 @@ export function createAttract(el, renderer, selectedTrack, reduced, availableTra
       stop();
       return false;
     }
-    if (!session && now - idleSince < IDLE_MS) return false;
-    if (!session || now - sceneStart >= SCENE_MS) startScene(now);
-    const age = (now - sceneStart) / 1000;
-    el("demo-strip").hidden = age > 6.5;
-    if (!reduced.matches && age <= 6.5) drawSpeakingPortrait(el("demo-face"), pilot, age, "pose", speech);
-    const { player, rivals, elapsed } = session.advance(reduced.matches ? sceneStart : now, dt);
+    // A controller may still be holding the button that selected Start demo.
+    if (!session && !requested && now - idleSince < IDLE_MS) return false;
+    requested = false;
+    if (!session || now - sceneStart >= scene.duration * 1000) startScene(now);
+    radio((now - sceneStart) / 1000);
+    const { player, rivals, elapsed, countdown, justEnded } = session.advance(reduced.matches ? sceneStart : now, dt);
+    audio.updateRace(countdown, player, player, justEnded, rivals);
     renderer.draw(reduced.matches ? sceneStart : now, player, rivals, elapsed, dt);
     return true;
   }
-  return { frame };
+  return { frame, start() { requested = true; } };
 }

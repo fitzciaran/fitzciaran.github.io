@@ -233,9 +233,13 @@
 #arcade.after-dark :is(#comic-scene, .transmission) { border: 3px solid #f8ebe0; }
 .after-dark #chapter { position: relative; }
 #arcade.after-dark #chapter { background: #ff6868; color: #130c1a; }
-#dark-panel {
+#duel-panel, #dark-panel {
   position: absolute; inset: 0 0 clamp(47px,7.5vh,85px); container-type: size; overflow: hidden;
 }
+#duel-panel { background: white; }
+#duel-panel canvas { position: absolute; width: 58%; height: 100%; object-fit: cover; background: #101933; }
+#duel-player { left: 0; clip-path: polygon(0 0, 99% 0, 71% 100%, 0 100%); }
+#duel-rival { right: 0; clip-path: polygon(29% 0, 100% 0, 100% 100%, 1% 100%); }
 /* Centre-crop the current frame at its painted aspect ratio. */
 #dark-panel::before {
   content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);

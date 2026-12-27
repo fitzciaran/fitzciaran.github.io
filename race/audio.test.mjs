@@ -192,3 +192,35 @@ test("boost calls vary across triggers and stay quiet during rapid retriggers", 
   audio.play("boost", 2);
   assert.notDeepEqual(pitches, first);
 });
+
+test("visible startup loads the menu and only replays the latest cue during unlock", t => {
+  setupAudio(t);
+  const Base = window.AudioContext;
+  let clock;
+  window.AudioContext = class extends Base {
+    constructor() { super(); clock = this; }
+    state = "suspended";
+    resume() { return Promise.resolve(); }
+  };
+  window.navigator = { userActivation: { isActive: true } };
+  const blocked = [];
+  const audio = createRaceAudio(() => null, value => blocked.push(value));
+  audio.setVisible(false);
+  assert.equal(clock, undefined);
+  audio.setVisible(true);
+  assert.deepEqual(blocked, [true]);
+  const pitches = [];
+  const create = clock.createOscillator.bind(clock);
+  clock.createOscillator = () => {
+    const oscillator = create();
+    oscillator.frequency.setValueAtTime = value => pitches.push(value);
+    return oscillator;
+  };
+  audio.play("browse");
+  audio.play("open");
+  assert.deepEqual(pitches, []);
+  clock.state = "running";
+  clock.onstatechange();
+  assert.deepEqual(blocked, [true, false]);
+  assert.deepEqual(pitches, [330, 990]);
+});
