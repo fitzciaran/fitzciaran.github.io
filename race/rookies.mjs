@@ -1,4 +1,4 @@
-import { bentSleeve, pivot } from "./pilot-poses.mjs";
+import { pivot } from "./pilot-poses.mjs";
 
 // Portraits share the existing 168 × 126 stage. Keep the ink contours
 // independent of display scale and animate the antenna and ears at their pivots.
@@ -108,15 +108,15 @@ export function drawSable(ctx, t, mood, blink) {
   const coat = "#cc496a", cream = "#ffe6b1", dark = "#63284b";
   const hurt = mood === "wreck" || mood === "scrape";
   ctx.lineJoin = "round";
-  if (mood === "pose") ctx.translate(-12,0);
+  const pose = mood === "pose";
   shape(ctx, "M25 135 Q27 100 74 93 H98 Q142 106 143 135Z", "#35436d");
   shape(ctx, "M30 115 L49 106 60 125 39 130Z", "#85e1fc");
-  if (mood !== "pose") shape(ctx, "M137 115 L119 106 108 125 128 130Z", "#85e1fc");
+  shape(ctx, "M137 115 L119 106 108 125 128 130Z", "#85e1fc");
 
   if (mood === "boost" || mood === "pose") {
     ctx.save();
     ctx.translate(61,106);
-    if (mood === "pose") ctx.scale(.72,1);
+    ctx.scale(.89,1);
     ctx.rotate(.24 + Math.sin(t * (mood === "boost" ? 16 : 5))*.15);
     shape(ctx,"M0 -7 Q-22 -17 -62 -7 L-46 0 -61 11 Q-32 -1 -5 7Z","#eb3857");
     shape(ctx,"M-50 -7 L-39 -8 -33 1 -43 3Z","#ffcf88",0);
@@ -125,26 +125,24 @@ export function drawSable(ctx, t, mood, blink) {
   shape(ctx, "M45 95 L117 90 125 106 70 128 49 113Z", "#e63857");
   shape(ctx, "M55 114L70 122L113 106L88 110L96 111Z","#971b46",0);
   shape(ctx, "M49 105 L111 111 123 102 121 94Z", "#ff947a", 0);
-  // Put the sleeve behind the cheek and carry its wrist into the foreground.
-  let wrist;
-  if (mood === "pose") {
-    ctx.save();
-    ctx.translate(165, 5);
-    ctx.scale(-.95, .95);
-    pivot(ctx,55,94,.04*Math.sin(t*4) - .12*Math.max(0,1-t*3)**2);
-    bentSleeve(ctx,"#35436d","#21213e","#647fb0","#85e1fc");
-    wrist = ctx.getTransform();
-    ctx.restore();
-  }
+  // Sable wears the courier seal on the scarf.
+  ctx.save();
+  ctx.translate(111, 111);
+  ctx.rotate(-.30);
+  shape(ctx, "M-11 -7H11V7H-11Z", "#ffda8d", 1.8);
+  shape(ctx, "M-11 -7L0 2L11 -7Z", "#fff6cf", 1.2);
+  oval(ctx, 0, 1, 3, 3, "#cc274b");
+  ctx.restore();
+
   ctx.save();
   ctx.translate(84, 68);
-  if (mood === "pose") ctx.scale(.95,.95);
-  ctx.rotate(mood === "pose" ? -.15 + Math.sin(t * 3) * .06 : hurt ? .13 : 0);
+  ctx.rotate(pose ? -.055 + Math.sin(t * 3) * .085 : hurt ? .13 : 0);
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(side, 1);
     ctx.translate(28, -24);
-    ctx.rotate(hurt ? .65 : mood === "boost" ? .47 : .11 * Math.sin(t * 4 + side));
+    const flick = pose && side === 1 ? .23 * Math.max(0, Math.sin(9 * t)) ** 6 : 0;
+    ctx.rotate(hurt ? .65 : mood === "boost" ? .47 : .11 * Math.sin(t * 4 + side) + flick);
     shape(ctx, "M-18 -1 Q10 -33 29 -35 L17 17Z", dark, 3);
     shape(ctx,"M-11 -7L23 -31L7 -14L10 -20Z","#de5f77",0);
     shape(ctx, "M-9 -2 L22 -24 12 10Z", "#ff9b94", 0);
@@ -162,9 +160,10 @@ export function drawSable(ctx, t, mood, blink) {
     const shut = blink || hurt || (side === 1 && mood === "pose" && t % 2 < .6);
     oval(ctx, 0, 0, 12, shut ? 2 : 10, ink);
     if (!shut) {
-      oval(ctx, -2, 1, 8, 8, "#85e1fc");
-      oval(ctx, -4, 1, 4, 7, ink);
-      oval(ctx, -6, -2, 2, 2, "white");
+      const gaze = pose ? side * 2 * Math.cos(t * 3) : 0;
+      oval(ctx, gaze - 1, 1, 8, 8, "#85e1fc");
+      oval(ctx, gaze - 1.5, 1, 4.5, 7, ink);
+      oval(ctx, gaze - 1.5 - side * 2, -2, 2, 2, "white");
     }
     shape(ctx, "M-11 -16 Q0 -23 12 -17 L8 -14Z", cream, 0);
     ctx.restore();
@@ -172,18 +171,4 @@ export function drawSable(ctx, t, mood, blink) {
   shape(ctx, "M-7 12 Q0 8 7 12 Q2 24 -7 12Z", ink);
   shape(ctx, hurt ? "M-9 29 Q0 19 9 29 L0 26Z" : "M-11 23 Q0 28 14 21 Q4 35 -11 23Z", dark, 1.6);
   ctx.restore();
-  if (mood === "pose") {
-    ctx.save();
-    ctx.setTransform(wrist);
-    ctx.scale(-1,1);
-    ctx.rotate(-.2 + .12*Math.sin(t*4));
-    ctx.translate(2,-17);
-    shape(ctx,"M-21 -12 H20 V13 H-21Z","#ffeac4");
-    shape(ctx,"M-21 -12 L-1 5 20 -12Z","#fff8e4",1.5);
-    oval(ctx,0,3,5,5,"#dc3f56");
-    shape(ctx,"M-3 2L1 1L0 5Z","#ffdc91",0);
-    shape(ctx,"M-10 21Q-17 18 -15 12L-11 6Q-6 1 -5 9H8Q17 10 13 16Q12 22 5 22Z",coat);
-    shape(ctx,"M-10 12L-7 7L-6 12H10L1 14L9 16L-6 16Z","#ff9083",0);
-    ctx.restore();
-  }
 }

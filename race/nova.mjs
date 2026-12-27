@@ -1,4 +1,4 @@
-import { bentSleeve, piece, pivot, shine } from "./pilot-poses.mjs";
+import { piece, pivot, shine } from "./pilot-poses.mjs";
 
 const ink = "#230f29";
 const jacket = "#477052";
@@ -6,7 +6,7 @@ const shadow = "#233e3c";
 const gold = "#ffca52";
 
 function flightSuit(ctx, flutter) {
-  // The scarf streams behind the far shoulder, clear of the raised hand.
+  // The scarf trails behind the collar as Nova leans into the turn.
   ctx.save();
   pivot(ctx, 110, 91, flutter);
   piece(ctx, "#d83433", "M102 91C125 91 135 72 151 76L143 84L152 90Q145 87 133 96L111 102Z", 2);
@@ -14,41 +14,21 @@ function flightSuit(ctx, flutter) {
   piece(ctx, "#952538", "M126 94Q132 87 146 84L150 89Q139 86 126 94Z");
   ctx.restore();
 
-  // One silhouette from the near sleeve across the back to the far sleeve.
-  piece(ctx, jacket, "M14 145C16 105 27 90 55 87L78 84L110 87Q146 91 151 145Z", 2.8);
+  // Short, angled lapels frame the scarf.
+  piece(ctx, jacket, "M19 150L27 114Q29 107 38 103L61 89H107L134 103Q140 106 142 114L150 150Z", 2.8);
   piece(ctx, shadow, "M39 142Q56 123 49 101L73 111L88 124L112 104L125 97L117 114L129 110Q121 121 124 144Z");
-  piece(ctx, "#739851", "M21 117Q27 95 50 90L47 97Q36 98 21 117Z");
-  piece(ctx, "#99b85b", "M123 94Q138 100 143 118Q135 107 126 106Z");
-  piece(ctx, "#304839", "M49 85L78 88L112 82L122 95L102 112L86 129L59 112Z", 2);
-  piece(ctx, "#6a935a", "M47 87L62 89L82 122L53 105L56 100Z", 2);
-  piece(ctx, jacket, "M112 87L122 95L113 99L115 104L89 123Z", 2);
-  piece(ctx, gold, "M82 116H88V142H82Z", 1.8);
-  piece(ctx, "#ffef95", "M84 118H86V124H84Z");
-  // Wing badge and racing stripe.
-  piece(ctx, gold, "M99 117L110 111L108 115L119 111L113 118L105 119L102 123Z", 1.4);
-  piece(ctx, gold, "M126 107Q138 110 142 118L144 124Q138 117 126 114Z");
-  piece(ctx, "#fff3aa", "M127 109L135 113L127 112Z");
+  piece(ctx, "#739851", "M29 115Q32 106 49 99L46 105Z");
+  piece(ctx, "#99b85b", "M121 98L136 106L140 114L128 105Z");
+  piece(ctx, "#6a935a", "M47 98L62 89L82 122L53 110L56 105Z", 2);
+  piece(ctx, jacket, "M113 90L123 100L114 103L116 108L89 123Z", 2);
+  // Matching gold piping runs down the two shoulder seams.
+  piece(ctx, gold, "M32 113L47 106L47 111L30 120ZM124 106L139 113L141 120L124 111Z");
+  piece(ctx, "#fff3aa", "M33 114L44 108L40 112ZM125 107L135 113L126 110Z");
 
   piece(ctx, "#ab2832", "M53 82Q84 71 116 83L112 95L114 98Q99 107 84 114Q60 104 54 94L56 91Z", 2.4);
   piece(ctx, "#f94a38", "M55 84L78 96Q96 100 113 86L111 94Q97 105 79 105L58 92Z");
   piece(ctx, "#ff9863", "M58 88Q77 100 91 99Q74 103 58 88Z");
   piece(ctx, "#702038", "M56 93Q70 101 86 103L76 104L84 111Z");
-}
-
-function thumbsUp(ctx, lift, beat) {
-  ctx.save();
-  pivot(ctx, 55, 94, -.16 * (1 - lift) + .043 * beat);
-  bentSleeve(ctx, jacket, shadow, "#85ac5b", gold);
-  ctx.translate(0, -4);
-  ctx.rotate(.21 + beat * .035 + .41 * (1 - lift));
-  ctx.scale(.95, .95);
-  piece(ctx, "#fa9533", "M-9 5C-9 -1 -16 -4 -16 -13C-16 -19 -12 -22 -9 -26Q-6 -30 -6 -37C-6 -43 1 -42 4 -37Q7 -32 4 -23L14 -23Q23 -22 18 -15Q22 -11 17 -7Q19 -2 12 0L9 4Z", 2.5);
-  piece(ctx, "#ffc65e", "M-13 -10C-18 -21 -5 -20 -4 -37Q-2 -41 1 -35Q3 -29 -3 -20L4 -17Q-6 -18 -13 -10Z");
-  piece(ctx, "#fff0a5", "M-4 -31Q-5 -41 0 -36L1 -34L-2 -35Z");
-  piece(ctx, "#bf5027", "M-9 -2Q-1 0 6 -4L3 -15L6 -22L16 -22Q21 -21 17 -16L10 -15L17 -13Q21 -10 15 -8L8 -8L16 -6Q18 -2 11 -1L8 3H-7Z");
-  piece(ctx, "#ffb145", "M7 -22H15Q19 -21 17 -19L6 -18ZM7 -14H16L7 -11ZM8 -7H14L9 -4Z");
-  piece(ctx, "#833526", "M2 -20Q9 -16 3 -8Q5 -15 -3 -17Q2 -17 2 -20ZM18 -16L7 -15L18 -13ZM16 -9L7 -8L16 -6Z");
-  ctx.restore();
 }
 
 function eye(ctx, x, y, closed, mood, look) {
@@ -116,18 +96,16 @@ export function drawNova(ctx, t, mood, blink) {
   const boost = mood === "boost";
   const phase = t * Math.PI / .6;
   const beat = posing ? Math.sin(phase) : 0;
-  const progress = posing ? Math.max(0, Math.min(1, t / .32)) : 0;
-  const lift = progress * progress * (3 - 2 * progress);
+  const lean = posing ? 1 - Math.exp(-7 * Math.max(0, t)) * Math.cos(10 * t) : 0;
   const wink = posing && t % 2.4 > .26 && t % 2.4 < .72;
   ctx.lineJoin = "round";
-  ctx.translate(posing ? 9 + 2 * lift : 0, 1 + .85 * beat);
-  flightSuit(ctx, boost ? -.23 + .08 * Math.sin(t * 18) : .1 * Math.sin(phase - .4));
+  ctx.translate(84 + 2 * beat, 3);
+  ctx.scale(1.04, 1.04);
+  ctx.translate(-84, 0);
+  flightSuit(ctx, boost ? -.28 + .08 * Math.sin(t * 18) : -.14 * lean + .1 * Math.sin(phase - .4));
   ctx.save();
-  pivot(ctx, 84, 92, -.065 * lift - .05 * beat);
+  pivot(ctx, 84, 92, -.085 * lean - .07 * beat);
   head(ctx, mood, blink, wink, beat, boost ? -.22 : .055 * Math.sin(phase - .7));
   ctx.restore();
-  if (posing) {
-    thumbsUp(ctx, lift, beat);
-    if (wink) shine(ctx, 28, 38, Math.sin((t % 2.4 - .26) * Math.PI / .46));
-  }
+  if (wink) shine(ctx, 32, 54, 1.35 * Math.sin((t % 2.4 - .26) * Math.PI / .46));
 }

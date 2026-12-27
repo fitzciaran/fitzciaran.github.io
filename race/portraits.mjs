@@ -1,6 +1,6 @@
 import { drawNova } from "./nova.mjs";
 import { drawPip, drawSable } from "./rookies.mjs";
-import { drawEmber, drawGesture, piece, pivot } from "./pilot-poses.mjs";
+import { drawEmber, piece, pivot, shine } from "./pilot-poses.mjs";
 const designWidth = 168;
 const designHeight = 126;
 const outline = "#211a25";
@@ -30,7 +30,7 @@ const profiles = [
     out: "Fetch the spanner. The big one.",
     name: "Moss", role: "Veteran", color: "#76e3dc", suit: "#355454", light: "#e39d51", shade: "#994729", greens: "#61897c",
     leaves: "M60 43 Q45 36 42 21 L63 28 L62 13 L77 28 L80 9 L92 25 L100 14 L101 34 L116 24 Q114 40 103 49Z",
-    jacket: "M9 126 L16 112 L33 98 L59 95 L72 89 L110 90 L136 100 L154 110 L162 126 L166 153 H3 L9 126Z",
+    jacket: "M12 145L20 114L30 105L62 95L81 89L116 94L140 106L149 114L157 145Z",
     face: "M43 48 L56 32 Q81 22 112 34 L125 47 L122 78 L110 107 L91 117 L67 108 L50 81Z",
     collar: "M43 100 L60 94 L74 108 L75 126 L53 124Z M111 95 L127 100 L117 123 L98 125 L98 110Z",
     eyes: [[99, 59, 8, 4.2, .07]],
@@ -41,11 +41,11 @@ const profiles = [
     details: [
       ["#302a30", "M44 44 L80 54 L112 34 L118 39 L81 61 L44 52Z M51 53 Q66 47 82 56 L82 68 L70 77 Q54 75 51 62Z"],
       ["#64878a", "M56 56Q64 54 75 58L60 57L63 60L56 61Z M57 64L62 63L63 65L59 67Z"],
-      ["#ece1c5", "M50 71 L64 84 L72 82 L68 95 L80 91 L87 100 L98 94 L109 97 L120 74 L118 97 L110 94 L109 110 L103 107 L90 122 L82 114 L79 119 L61 102 L57 106Z"],
-      ["#fff2d2", "M87 77 Q72 71 61 81 L47 79 Q51 91 67 91 L61 95 Q81 94 87 83 Q95 91 111 90 L107 87 Q120 89 128 76 L114 80 Q98 71 87 77Z M87 49 Q98 38 116 43 L109 48 L114 50 L93 53Z"],
+      ["#ece1c5", "M50 71L65 82L78 80L75 91L87 99L99 92L98 84L111 85L120 74L117 99L111 95L108 110L103 107L90 122L82 114L79 119L61 102L57 106Z", "beard"],
+      ["#fff2d2", "M87 77 Q72 71 61 81 L47 79 Q51 91 67 91 L61 95 Q81 94 87 83 Q95 91 111 90 L107 87 Q120 89 128 76 L114 80 Q98 71 87 77Z", "moustache"],
+      ["#fff2d2", "M87 49 Q98 38 116 43 L109 48 L114 50 L93 53Z", "brow"],
       ["#774330", "M72 36 L101 34 L87 38Z M74 41 L95 39 L85 43Z M110 59 L119 56 L112 62Z M111 64 L120 68 L111 67Z"],
-      ["#f3c291", "M111 72 L104 83 L109 80 L113 72Z M105 73 L113 77 L114 75 L106 71Z M79 99 L84 102 L85 100 L80 97Z"],
-
+      ["#f3c291", "M111 72 L104 83 L109 80 L113 72Z M105 73 L113 77 L114 75 L106 71Z"],
     ],
   },
   {
@@ -57,9 +57,9 @@ const profiles = [
     name: "Violet", role: "Rookie", color: "#bcb0ff", suit: "#4d467b", light: "#ffbf79", shade: "#b95139", greens: "#82a86e",
     leaves: "M67 43 Q55 26 37 31 Q39 20 55 20 L47 11 Q65 10 72 26 Q71 12 84 8 Q91 15 86 29 Q99 10 119 13 L112 22 Q129 18 137 29 Q119 32 107 44Z",
     longLeaves: "M61 25 Q37 21 26 43 Q18 62 32 78 Q42 91 17 110 Q44 109 48 96 Q51 87 43 75 Q40 66 49 53 Q58 44 61 25Z M110 25 Q138 27 143 48 Q147 62 135 77 Q124 92 153 107 Q127 111 116 95 Q110 85 120 73 Q129 58 114 46Z",
-    jacket: "M13 126 Q24 108 52 102 L67 91 L107 91 L121 98 Q147 102 156 126 L164 153 H4 L13 126Z",
+    jacket: "M17 145L24 118Q27 111 42 106L67 91L107 91L132 105Q144 111 146 119L152 145Z",
     face: "M48 56Q50 30 88 30Q123 30 124 59Q124 77 103 95Q93 105 85 105Q76 105 63 91Q45 74 48 56Z",
-    collar: "M41 108 L61 98 L82 113 L77 126 L59 118Z M118 99 L138 107 L109 124 L93 116Z",
+    collar: "M40 107L59 94L81 112L76 124L51 116Z M112 94L130 107L117 117L94 124L89 112Z",
     eyes: [[70, 65, 10, 9.5, -.07], [102, 64, 10, 9.5, .1]],
     brows: "M61 53 Q69 48 78 52 M94 52 Q102 46 111 51",
     mouth: "M74 84 Q86 89 100 81 Q97 93 88 95 Q79 92 74 84Z",
@@ -68,7 +68,6 @@ const profiles = [
     teeth: ["#fbecdf", "M79 86 Q90 89 98 83 Q94 89 86 89Z"],
     details: [
       ["#ed7d78", "M60 76 Q64 73 69 78 Q67 81 62 80Z M105 75 Q112 71 115 76 Q112 79 107 79Z"],
-
     ],
     goggles: true,
   },
@@ -101,7 +100,7 @@ export const pilots = profiles.map(profile => profile.singer || profile.draw ? p
   boostMouth: pathShape(profile.boostMouth), boostBrows: pathShape(profile.boostBrows),
   longLeaves: profile.longLeaves && pathShape(profile.longLeaves),
   teeth: profile.teeth && [profile.teeth[0], pathShape(profile.teeth[1])],
-  details: profile.details.map(([color, shape]) => [color, pathShape(shape)]),
+  details: profile.details.map(([color, shape, part]) => [color, pathShape(shape), part]),
 }));
 
 function fill(ctx, path, color, line = 0) {
@@ -239,11 +238,13 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, designWidth, designHeight);
 
-  ctx.strokeStyle = active ? "#89d9e6a8" : pilot.color + "44";
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(84, 65, 60, 49, 0, 0, Math.PI * 2);
-  ctx.stroke();
+  if (pilot.draw === drawPip) {
+    ctx.strokeStyle = active ? "#89d9e6a8" : pilot.color + "44";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(84, 65, 60, 49, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   if (active) {
     ctx.strokeStyle = "#a8eaffb2";
     ctx.lineWidth = 2;
@@ -279,7 +280,7 @@ export function drawPortrait(canvas, index, time = null, mood = "idle", impactAg
     drawPilot(ctx, pilot, index, t, mood, blink);
   }
   ctx.restore();
-  if (pose) {
+  if (pose && !pilot.singer) {
     for (const [x, y, offset] of [[14, 23, 0], [147, 12, 2], [index === 2 || index === 5 ? 13 : 155, 67, 5]]) {
       ctx.save();
       ctx.translate(x, y);
@@ -311,26 +312,34 @@ function drawPilot(ctx, pilot, index, t, mood, blink) {
   const moss = index === 2;
   ctx.lineJoin = "round";
   ctx.save();
-  if (pose) ctx.translate(moss ? -8 : 9, -6);
+  ctx.translate(0, moss ? 1 : -2);
   fill(ctx, pilot.jacket, pilot.suit, 2.4);
   piece(ctx,"#22173568","M34 152L47 109L84 125L126 104L135 149Z");
   piece(ctx,"#faf7ba", "M81 118H87V145H81Z",1.5);
-  piece(ctx,pilot.color,"M25 119Q32 109 45 108L39 114ZM124 107Q139 108 147 119L131 114Z");
-  fill(ctx, pilot.collar, pilot.suit, 2.2);
+  fill(ctx, pilot.collar, moss ? "#436663" : "#7866b0", 2.2);
+  if (moss) {
+    piece(ctx, "#223b43", "M21 117L42 106L46 119L20 126ZM126 106L147 117L149 126L122 119Z");
+    piece(ctx, pilot.color, "M25 117L41 109L42 112L24 121ZM127 109L143 117L144 121L126 112Z");
+    piece(ctx, "#84a995", "M46 101L51 99L55 120ZM122 101L112 120L119 99Z");
+  } else {
+    piece(ctx, "#b4a1ef", "M44 107L57 98L53 105L62 112ZM113 98L126 107L110 113L117 106Z");
+    piece(ctx, "#65e2df", "M27 117L42 110L45 113L26 122ZM128 110L143 117L145 122L125 113Z");
+    piece(ctx, "#ffcb68", "M85 109L91 116L85 124L79 116Z", 1.6);
+  }
   ctx.restore();
 
-  // Moss's beard hangs over the shoulder. Violet waves in front of her hair.
-  if (pose && moss) drawGesture(ctx, index, t, pilot.suit);
+  // The chin stays at the collar as Moss nods and Violet leans in.
   ctx.save();
-  if (pose) {
-    ctx.translate(moss ? -10 : 12, 4 + 2 * wave);
-    pivot(ctx, 84, 94, moss ? .05*wave : -.08*wave);
-    ctx.translate(84, 0);
-    ctx.scale(.94, .94);
-    ctx.translate(-84, 0);
+  if (pose && moss) {
+    const nod = Math.sin(beat - .6);
+    ctx.translate(0, 2 * nod - 3);
+    pivot(ctx, 84, 97, -.06 + .055 * wave);
+  } else if (pose) {
+    ctx.translate(0, -2 * wave);
+    pivot(ctx, 84, 100, -.11 * Math.sin(beat * .6));
   }
   ctx.save();
-  pivot(ctx, 84, 38, sprint ? -.22 + Math.sin(t * 15) * .06 : wave*.14);
+  pivot(ctx, 84, 38, sprint ? -.22 + Math.sin(t * 15) * .06 : wave * (moss ? .05 : .09));
   if (pilot.longLeaves) {
     fill(ctx, pilot.longLeaves, "#61815e", 2);
     piece(ctx, "#37554d", "M55 32Q28 52 41 74Q57 102 23 108Q44 95 32 73Q20 52 55 32ZM114 32Q151 53 131 78Q119 93 146 106Q106 106 120 76Q133 60 114 32Z");
@@ -361,20 +370,28 @@ function drawPilot(ctx, pilot, index, t, mood, blink) {
   }
   if (mouth === pilot.mouth && pilot.teeth) fill(ctx, pilot.teeth[1], pilot.teeth[0]);
   if (mood === "scrape") fill(ctx, clench, "#fff1cc");
-  for (const [i, [color, shape]] of pilot.details.entries()) {
-    // Beard and moustache trail the pilot under acceleration.
-    if (sprint && moss && (i === 2 || i === 3)) {
-      ctx.save();
-      pivot(ctx, 84, 90, .08 * (1 + .46*Math.sin(t*18-i)));
-      fill(ctx,shape,color);
-      ctx.restore();
-    } else fill(ctx,shape,color);
+  for (const [color, shape, part] of pilot.details) {
+    ctx.save();
+    if (sprint && (part === "beard" || part === "moustache")) {
+      const lag = part === "beard" ? 2 : 3;
+      pivot(ctx, 84, 90, .08 * (1 + .46*Math.sin(t*18-lag)));
+    } else if (pose && part === "moustache") {
+      ctx.translate(0, -1.6 * Math.abs(wave));
+    } else if (pose && part === "brow") {
+      pivot(ctx, 90, 50, -.14 * wave);
+    }
+    fill(ctx, shape, color);
+    if (part === "beard") {
+      piece(ctx, "#d0b694", "M60 94L72 98L69 100L80 110L76 103L81 105ZM92 115L98 101L100 105L105 100L102 106Z");
+      piece(ctx, "#fff5d5", "M85 105L89 108L94 102L90 116Z");
+    }
+    ctx.restore();
   }
   if (pilot.goggles) {
     const phase = t % 2.4;
     const drop = pose ? Math.max(0, Math.min(1, (phase - .8)*6, (1.45 - phase)*6)) : 0;
-    drawGoggles(ctx, sprint ? 1 : drop);
+    drawGoggles(ctx, sprint ? 1 : drop * drop * (3 - 2 * drop));
+    if (pose && drop > .9) shine(ctx, 109, 59, drop * (.8 + .35 * wave), "#e8ffff");
   }
   ctx.restore();
-  if (pose && !moss) drawGesture(ctx, index, t, pilot.suit);
 }
