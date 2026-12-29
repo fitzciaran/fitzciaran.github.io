@@ -401,3 +401,101 @@ if not targets or "hulls" in targets:
     scene.render.resolution_percentage = 100
     scene.render.pixel_aspect_x = scene.render.pixel_aspect_y = 1
     bake("hulls",144,576)
+
+if not targets or "traffic" in targets:
+    # Moving props use separate pivots. The gondola hangs from its top pin,
+    # while the train, cargo tug and hydrofoil travel nose-first along +X.
+    def prop(i):
+        global origin
+        origin = ((i%3-1)*256,(1-i//3)*256)
+
+    prop(0)
+    box(0,0,0,232,80,22,blue,b=10)
+    box(0,0,22,216,70,19,pearl,b=12)
+    box(0,0,41,175,40,9,steel,b=4)
+    for side in (-1,1):
+        for x in range(-80,90,25):
+            box(x,side*27,36,19,9,6,aqua,b=2)
+        box(side*99,0,36,12,53,7,ink,b=3)
+        box(side*110,0,23,5,35,3,gold)
+    for x in (-53,53):
+        box(x,0,50,48,31,5,blue,b=2)
+        for k in range(-2,3):
+            box(x+k*8,0,55,4,25,2,steel)
+
+    prop(1)
+    prism([(-102,-39),(37,-39),(88,-21),(117,0),(88,21),(37,39),(-102,39)],0,7,pearl)
+    box(-18,0,7,154,65,13,blue,b=6)
+    box(-6,0,20,116,54,10,pearl,b=5)
+    box(33,0,30,18,48,5,aqua,b=2)
+    for sign in (-1,1):
+        box(-27,sign*34,16,96,10,6,brass,b=2)
+        box(-97,sign*22,12,34,17,9,ink,b=3)
+        box(-9,sign*13,30,52,15,7,steel,b=3)
+
+    prop(2)
+    coral = paint((1,.082,.018),.65)
+    for j in range(10):
+        y = (j-4.5)*15
+        w = 151-abs(y)**2*.012
+        box(0,y,0,w,18,23,coral if j%2 else gold,b=6)
+    for sign in (-1,1):
+        box(0,sign*78,4,108,16,18,brass,b=6)
+        box(0,sign*87,4,79,6,6,gold)
+    box(0,-103,2,10,30,5,gold)
+    prism([(-20,-8),(0,-36),(20,-8),(0,20)],26,3,pearl)
+
+    prop(3)
+    wheel(101,39,0,brass)
+    bolts(18,103,2,35,23,brass)
+    bolts(6,42,1,69,18,steel)
+    wheel(91,5,7,gold)
+    wheel(38,25,5,brass)
+    bolts(12,75,10,7,7,ink)
+
+    prop(4)
+    lathe(0,0,0,[(108,0),(108,10),(101,18),(0,18)],brass,32)
+    wheel(102,10,18,gold)
+    bolts(32,84,19,7,6,pearl)
+    prism([((72 if i%2==0 else 31)*cos((i+2.5)*tau/10),
+            (72 if i%2==0 else 31)*sin((i+2.5)*tau/10)) for i in range(10)],18,6,gold)
+
+    prop(5)
+    box(-6,0,0,182,91,16,steel,b=7)
+    for sign in (-1,1):
+        box(-32,sign*59,0,168,39,18,blue,b=8)
+        box(-109,sign*59,18,11,30,7,pink,b=3)
+        box(15,sign*59,18,50,27,6,pearl,b=3)
+    box(76,0,16,58,99,19,pearl,b=8)
+    box(90,0,35,17,70,6,aqua,b=2)
+    for x in (-69,-30,9):
+        box(x,0,16,34,80,16,brass,b=4)
+        for y in range(-30,36,10):
+            box(x,y,32,28,4,3,steel)
+
+    prop(6)
+    wheel(105,55,0,ink)
+    wheel(98,36,6,brass)
+    bolts(8,80,13,30,30,pearl)
+    wheel(55,50,5,blue)
+    wheel(33,29,12,gold)
+
+    prop(7)
+    box(0,76,0,13,82,9,steel)
+    box(0,104,9,60,15,6,brass)
+    box(0,-21,0,187,154,28,brass,b=21)
+    box(0,-4,28,168,80,9,ink,b=4)
+    for x in (-54,0,54):
+        box(x,-3,37,44,65,7,steel,b=3)
+        box(x,17,44,36,10,3,aqua)
+    box(0,-68,28,128,9,7,gold)
+
+    prop(8)
+    for x,y,a in [(-42,-15,.57),(45,-4,-.36),(0,10,.12)]:
+        def tip(u,v,z):
+            return (x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a),z)
+        points = [tip(0,105,4),tip(-34,44,8),tip(-18,-87,9),tip(14,-79,8),
+                  tip(31,35,6),tip(-3,34,57),tip(1,-69,28)]
+        for face,m in [((0,1,5),pearl),((1,2,6,5),steel),((5,6,3,4),blue),((4,0,5),aqua)]:
+            add(points,[face],m)
+    bake("traffic",768,576)

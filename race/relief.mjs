@@ -26,6 +26,7 @@ export function prepareRelief(id, kind) {
     city: "city", grid: "matrix", embers: "rift", orbit: "lunar", suns: "lunar", water: "sea",
   }[kind];
   image("works");
+  if (name) image("traffic");
   image("hulls");
   if (name) image(name);
   return name;
@@ -98,4 +99,11 @@ export function halo(ctx, color, x, y, radius, strength) {
   ctx.globalAlpha *= strength;
   ctx.drawImage(halos.get(color),x-radius,y-radius,radius*2,radius*2);
   ctx.restore();
+}
+
+// Three rows in bake.py. A missing prop leaves its lights and trail intact.
+export function prop(ctx, index, size, x = 0, y = 0) {
+  const atlas = image("traffic");
+  if (atlas) ctx.drawImage(atlas, index % 3 * 192, Math.floor(index / 3) * 192, 192, 192,
+    x-size/2, y-size/2, size, size);
 }

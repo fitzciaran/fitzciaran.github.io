@@ -1,3 +1,4 @@
+import { currents } from "./currents.mjs";
 import { bonusTerrain, relief, halo, part, parts } from "./relief.mjs";
 import { dish } from "./storm.mjs";
 
@@ -91,7 +92,10 @@ const constellation = [[-79,-22],[-47,-12],[-42,2],[5,-5],[18,-35],[26,-20],[47,
 function fox(ctx,time) {
   ctx.translate(0,7*Math.sin(time*1.6));
   ctx.beginPath();
-  for (const [x,y] of constellation) ctx.lineTo(x,y);
+  // Tail tips swing farther than the shoulders. Use the same deformation
+  // for both the outline and its stars.
+  const tail = x => Math.max(0,-x-21)*.33*Math.sin(time*2.7+x*.032);
+  for (const [x,y] of constellation) ctx.lineTo(x,y+tail(x));
   ctx.closePath();
   ctx.strokeStyle = "#bdfbee";
   ctx.fillStyle = "#8fffea40";
@@ -99,7 +103,7 @@ function fox(ctx,time) {
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#fffde2";
-  for (const [x,y] of constellation) ctx.fillRect(x-2,y-2,4,4);
+  for (const [x,y] of constellation) ctx.fillRect(x-2,y+tail(x)-2,4,4);
   ctx.fillRect(34,-8,6,3);
 }
 
@@ -118,12 +122,15 @@ export function auroraBackdrop(ctx, track, camera, width, height, time) {
     ctx.fillStyle = i%4 ? "#aacbff68" : "#fff3c994";
     ctx.fillRect(left+x,top+y,i%3+1,i%3+1);
   }
+  const colors = landmark===planet ? ["#50ffb275","#ff7dba65"] :
+    landmark===clock ? ["#f49b4844","#8aceff42"] :
+    landmark===portal ? ["#b769ff55","#ff60824d"] : ["#4aeace66","#8bbdff60"];
   // Three translucent folds of light behind the scenery.
   for(let j=0;j<3;j++) {
     const base=top+h*(.12+j*.28);
     const gradient=ctx.createLinearGradient(0,base-140,0,base+60);
     gradient.addColorStop(0,"#487bd400");
-    gradient.addColorStop(1,j===1 ? "#ae75ff60" : "#4aeace66");
+    gradient.addColorStop(1,colors[j%2]);
     ctx.fillStyle=gradient;
     ctx.beginPath();
     ctx.moveTo(left,base-150);
@@ -133,6 +140,7 @@ export function auroraBackdrop(ctx, track, camera, width, height, time) {
     }
     ctx.fill();
   }
+  currents(ctx,track.id,left,top,w,h,time);
   sites.forEach(([x,y],i)=>{
     if (x<left-200 || x>left+w+200 || y<top-185 || y>top+h+185) return;
     ctx.save();

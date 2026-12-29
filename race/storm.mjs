@@ -1,3 +1,4 @@
+import { currents, pierSpray } from "./currents.mjs";
 import { bonusTerrain, relief, halo, part, parts } from "./relief.mjs";
 
 // The storm layer lives behind the cached road, including the open jump gaps.
@@ -37,7 +38,17 @@ function crane(ctx, time) {
   plate(ctx,"M-56 -38 H-9 V-12 H-56Z", "#d89d4e");
   ctx.fillStyle = "#183451";
   ctx.fillRect(-49,-34,32,14);
-  const x = 43+16*Math.sin(time*.7), y = 19+14*Math.cos(time);
+  const x = 43+28*Math.sin(time*.7), y = 19+22*Math.cos(time);
+  // Warning lamp and the elongated reflection below the crane foot.
+  halo(ctx,"#ff9142",-32,-96,33,.54+.4*Math.sin(time*3));
+  ctx.save();
+  ctx.fillStyle="#ffab51";
+  for (let k=0;k<19;k++) {
+    ctx.globalAlpha=.72*(1-k/19);
+    const w=17+15*Math.cos(time*3+k*2);
+    ctx.fillRect(-32-w/2+11*Math.sin(k*17+time*4),91+5*k,w,2);
+  }
+  ctx.restore();
   ctx.fillStyle = "#8ea0ab";
   for (const dx of [-13,13]) ctx.fillRect(x+dx,-39,2,39+y);
   ctx.translate(x,y);
@@ -91,7 +102,7 @@ export function stormBackdrop(ctx, track, camera, width, height, time) {
   const top = camera.y-camera.screenY/camera.zoom;
   const w = width/camera.zoom, h = height/camera.zoom;
   ctx.save();
-  ctx.fillStyle = harbour ? "#092839" : gorge ? "#211836" : "#101c39";
+  ctx.fillStyle = harbour ? "#092839" : gorge ? "#281c3d" : draw===tower ? "#3d2331" : "#101c39";
   ctx.fillRect(left,top,w,h);
   relief(ctx,bonusTerrain[track.id],left,top,w,h,gorge ? .23 : .45,time ?? 0);
   // Long ripples in the port, layers of fractured rock in the gorge.
@@ -105,6 +116,7 @@ export function stormBackdrop(ctx, track, camera, width, height, time) {
       ctx.fill();
     } else ctx.fillRect(x,y,harbour ? 22+i%7*9 : 4,2);
   }
+  currents(ctx,track.id,left,top,w,h,time ?? 0);
   if (draw === tower || draw === pier) {
     ctx.strokeStyle = draw === tower ? "#9e7858" : "#63718b";
     ctx.lineWidth = 3;
@@ -115,14 +127,23 @@ export function stormBackdrop(ctx, track, camera, width, height, time) {
         else ctx.quadraticCurveTo((x+anchors[i-1][0])/2,y+dy+70,x,y+dy);
       });
       ctx.stroke();
+      if (draw === tower) {
+        ctx.save();
+        ctx.setLineDash([24,9,6,125]);
+        ctx.strokeStyle = "#b5faff";
+        ctx.lineDashOffset = -time*171+dy*3;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   }
   anchors.forEach(([x,y],i)=>{
-    if(x<left-160 || x>left+w+160 || y<top-160 || y>top+h+160) return;
+    if(x<left-180 || x>left+w+180 || y<top-200 || y>top+h+180) return;
     ctx.save();
     ctx.translate(x,y);
     ctx.globalAlpha=.85;
     draw(ctx,time+i);
+    if (draw===pier) pierSpray(ctx,x,y,time ?? 0);
     ctx.restore();
   });
   // Rain stays below the road so it never softens the lane indicators.
