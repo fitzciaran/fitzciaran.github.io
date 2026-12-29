@@ -1,3 +1,4 @@
+import { bonusTerrain, relief, halo, part, parts } from "./relief.mjs";
 import { dish } from "./storm.mjs";
 
 const tau = Math.PI * 2;
@@ -19,6 +20,10 @@ function planet(ctx, time) {
   ctx.beginPath();
   ctx.arc(0,0,95,0,tau);
   ctx.fill();
+  ctx.save();
+  ctx.globalAlpha *= .54;
+  part(ctx,parts.planet,216);
+  ctx.restore();
   ctx.scale(1,.25);
   ring(ctx,148,"#cf8fac",19,-.88,Math.PI+.88);
   ring(ctx,166,"#ffdcac",3,-.96,Math.PI+.96);
@@ -27,6 +32,12 @@ function planet(ctx, time) {
 
 function ice(ctx, time) {
   ctx.translate(0,Math.sin(time)*6);
+  if (part(ctx,parts.floe,233)) {
+    ctx.translate(0,-12);
+    ctx.scale(1,.55);
+    ring(ctx,52,"#bbeced",3,time,time+.8);
+    return;
+  }
   ctx.fillStyle = "#315583";
   ctx.fill(new Path2D("M-99 -9 L-24 -65 82 -40 102 7 62 68 -74 40Z"));
   ctx.fillStyle = "#669cb6";
@@ -36,6 +47,7 @@ function ice(ctx, time) {
 }
 
 function clock(ctx, time) {
+  part(ctx,parts.dial,214);
   ring(ctx,97,"#4c3549",21,.48,tau-.18);
   ring(ctx,108,"#efa56d",4,.48,tau-.18);
   ctx.fillStyle = "#ffca81";
@@ -58,6 +70,8 @@ function clock(ctx, time) {
 
 function portal(ctx,time) {
   ctx.rotate(time*.4);
+  part(ctx,parts.iris,238);
+  halo(ctx,"#ed9cff",0,0,126,.64+.24*Math.sin(time*2));
   for (let i=0;i<6;i++) {
     ctx.rotate(1.7);
     ring(ctx,108-i*15,i%2 ? "#8346a6" : "#c783e7",11,0,5);
@@ -97,6 +111,7 @@ export function auroraBackdrop(ctx, track, camera, width, height, time) {
   ctx.save();
   ctx.fillStyle = sky;
   ctx.fillRect(left,top,w,h);
+  relief(ctx,bonusTerrain[track.id],left,top,w,h,landmark===ice ? .42 : .22,time);
   for(let i=0;i<95;i++) {
     const x = ((i*431+i*i*41-left*.62)%w+w)%w;
     const y = ((i*177+i*i*31-top*.62)%h+h)%h;

@@ -1,3 +1,5 @@
+import { bonusTerrain, relief, halo, part, parts } from "./relief.mjs";
+
 // The storm layer lives behind the cached road, including the open jump gaps.
 const paths = new Map();
 function plate(ctx, d, fill, stroke = "#071124", width = 3) {
@@ -21,6 +23,7 @@ function tower(ctx, time) {
   }
   ctx.fillStyle = "#ff684d";
   ctx.fillRect(-4,-68,8,8);
+  halo(ctx,"#ff684d",0,-64,40,.6+.36*Math.sin(time*4));
   ctx.globalAlpha *= .4 + .25 * Math.sin(time*4);
   ctx.beginPath();
   ctx.arc(0,-64,12,0,Math.PI*2);
@@ -38,6 +41,7 @@ function crane(ctx, time) {
   ctx.fillStyle = "#8ea0ab";
   for (const dx of [-13,13]) ctx.fillRect(x+dx,-39,2,39+y);
   ctx.translate(x,y);
+  if (part(ctx,parts.cargo,74,0,16)) return;
   plate(ctx,"M-32 0 H32 V33 H-32Z","#9f443b");
   ctx.fillStyle="#ed8661";
   for(let i=-26;i<30;i+=8) ctx.fillRect(i,4,3,24);
@@ -46,6 +50,8 @@ function crane(ctx, time) {
 function pier(ctx, time) {
   plate(ctx,"M-60 92 V-50 L-31 -81 H31 L60 -50 V92Z","#293554");
   plate(ctx,"M-48 92 L-45 -48 -16 -68 -12 92Z M48 92 L45 -48 16 -68 12 92Z","#495579");
+  part(ctx,parts.grille,121,0,-13);
+  part(ctx,parts.grille,121,0,45);
   ctx.fillStyle="#101e36";
   for (let i=-40;i<90;i+=28) ctx.fillRect(-53,i,106,12);
   for (let i=0;i<5;i++) {
@@ -87,6 +93,7 @@ export function stormBackdrop(ctx, track, camera, width, height, time) {
   ctx.save();
   ctx.fillStyle = harbour ? "#092839" : gorge ? "#211836" : "#101c39";
   ctx.fillRect(left,top,w,h);
+  relief(ctx,bonusTerrain[track.id],left,top,w,h,gorge ? .23 : .45,time ?? 0);
   // Long ripples in the port, layers of fractured rock in the gorge.
   for(let i=0;i<110;i++) {
     const y = top + (((i*137 + i*i*73) - top*.73)%h+h)%h;

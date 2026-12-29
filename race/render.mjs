@@ -200,6 +200,33 @@ export function createRenderer(canvas, minimap, { preview } = {}) {
       ctx.strokeStyle = color;
       ctx.stroke(paths.centerPath);
     }
+    // Recessed shoulder, panel joints and running lights bake once into
+    // the clipped road. Leave gaps, hazard colours and line markings intact.
+    ctx.save();
+    for (let d = 0; d < track.length; d += 24) {
+      const p = track.pointAt(d);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      if (d % 96 === 0) {
+        const half = track.radius - 12;
+        ctx.fillStyle = "#050f2144";
+        ctx.fillRect(-1, -half, 2, 2 * half);
+        ctx.fillStyle = "#b4e1fc12";
+        ctx.fillRect(1, -half, 1, 2 * half);
+      }
+      for (const sign of [-1, 1]) {
+        const y = sign * (track.radius + 6);
+        ctx.fillStyle = "#102032";
+        ctx.fillRect(-10, y-4, 20, 8);
+        ctx.fillStyle = d % 96 ? track.edge : "#a8ebe5";
+        ctx.fillRect(-8, y-2, 16, 3);
+        ctx.fillStyle = "#b4e1fc19";
+        ctx.fillRect(-11, sign * (track.radius - 16), 23, 2);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
     ctx.strokeStyle = "#8aa5aa";
     ctx.lineWidth = 2;
     ctx.setLineDash([9, 22]);

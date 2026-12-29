@@ -1,3 +1,5 @@
+import { relief, prepareRelief, halo, part, parts } from "./relief.mjs";
+
 // The road is a separate, opaque layer. These landmarks sit below it, so
 // even the tallest silhouettes never hide a corner, gate or opponent.
 const tau = Math.PI * 2;
@@ -27,6 +29,13 @@ function turbine(ctx, t, light) {
   shape(ctx, "M-32 84L-15 9H15L32 84Z", "#30405b");
   shape(ctx, "M-56 70H56L65 86H-65Z", "#516883");
   ctx.translate(0,-12);
+  if (part(ctx,parts.housing,151)) {
+    halo(ctx,light,0,0,54,.36+.14*Math.sin(t*3));
+    ctx.rotate(t * 1.2);
+    part(ctx,parts.rotor,148);
+    arc(ctx,59,light,3,0,1.3);
+    return;
+  }
   arc(ctx,57,ink,18);
   arc(ctx,57,"#617391",10);
   arc(ctx,59,light,2);
@@ -41,6 +50,17 @@ function turbine(ctx, t, light) {
 }
 
 function coil(ctx,t,light) {
+  if (part(ctx,parts.coil,202)) {
+    halo(ctx,light,0,56*Math.sin(t*2),49,.64);
+    ctx.scale(1,.32);
+    for(let i=0;i<5;i++) {
+      ctx.save();
+      ctx.translate(0,(i*24.46-46.55)/.32);
+      arc(ctx,45-i*4,light,6,t*3+i,t*3+i+1.6);
+      ctx.restore();
+    }
+    return;
+  }
   shape(ctx,"M-48 61H48L63 81H-63Z M-18 60L-10 -69H10L18 60Z","#576484");
   shape(ctx,"M-6 59L-3 -61H4L6 59Z",light,0);
   for (let i=0;i<5;i++) {
@@ -59,6 +79,12 @@ function coil(ctx,t,light) {
 
 function station(ctx,t,light) {
   ctx.rotate(-.27);
+  if (part(ctx,parts.station,233)) {
+    ctx.fillStyle=light;
+    for (const x of [-109,27]) ctx.fillRect(x,Math.sin(t*1.6)*44,82,2);
+    arc(ctx,19,light,4,t,t+1.9);
+    return;
+  }
   for (const side of [-1,1]) {
     ctx.save();
     ctx.scale(side,1);
@@ -96,6 +122,7 @@ function moon(ctx,t,light) {
   ctx.beginPath();
   ctx.arc(0,0,61,0,tau);
   ctx.fill();
+  part(ctx,parts.planet,139);
   ctx.scale(1,.32);
   arc(ctx,96,"#d4b8af",9,0,Math.PI);
   const a=1.6+Math.sin(t*.8)*1.5;
@@ -104,6 +131,7 @@ function moon(ctx,t,light) {
 
 function eclipse(ctx,t,light) {
   ctx.rotate(t*.14);
+  halo(ctx,"#ff6c29",0,0,123,.76+.18*Math.sin(t*2));
   for(let i=0;i<16;i++) {
     ctx.rotate(tau/16);
     shape(ctx,"M-8 -52L0 -87L6 -52Z",i%2 ? "#874467" : light,0);
@@ -140,6 +168,12 @@ function skiff(ctx,t,light) {
   ctx.translate(15*Math.sin(t*.51),0);
   ctx.fillStyle="#8dd7ec55";
   for (let i=0;i<10;i++) ctx.fillRect(-75-(i*13+t*38)%65,(i%2?1:-1)*(12+i*2),28,2);
+  if (part(ctx,parts.skiff,209)) {
+    ctx.fillStyle=light;
+    ctx.globalAlpha*=.68+.31*Math.sin(t*3);
+    ctx.fillRect(-57,-15,5,30);
+    return;
+  }
   shape(ctx,"M-84 -32H39L93 0L39 32H-84L-75 0Z","#7184a1");
   shape(ctx,"M-76 -25H32L70 0L32 25H-76Z","#253750");
   for(let i=0;i<4;i++) {
@@ -154,9 +188,18 @@ function skiff(ctx,t,light) {
 }
 
 function vent(ctx,t,light) {
-  shape(ctx,"M-94 57L-55 14L-38 -32L3 -20L31 -41L54 5L99 53L32 73L-38 68Z","#52304a");
-  shape(ctx,"M-38 -32L3 -20L-19 2L5 12L-48 61L-13 12L-36 4L-20 -17Z M31 -41L24 -4L56 31L32 19L22 40L16 0Z",light,0);
-  shape(ctx,"M-94 57L-34 22L-51 63L22 40L32 73L-38 68Z","#241e37");
+  if (part(ctx,parts.vent,231)) {
+    ctx.translate(0,-14);
+    halo(ctx,light,0,0,85,.84+.15*Math.sin(t*3));
+    ctx.save();
+    ctx.scale(1,.65);
+    arc(ctx,16+3*Math.sin(t*3),light,9);
+    ctx.restore();
+  } else {
+    shape(ctx,"M-94 57L-55 14L-38 -32L3 -20L31 -41L54 5L99 53L32 73L-38 68Z","#52304a");
+    shape(ctx,"M-38 -32L3 -20L-19 2L5 12L-48 61L-13 12L-36 4L-20 -17Z M31 -41L24 -4L56 31L32 19L22 40L16 0Z",light,0);
+    shape(ctx,"M-94 57L-34 22L-51 63L22 40L32 73L-38 68Z","#241e37");
+  }
   ctx.fillStyle=light;
   for(let i=0;i<14;i++) {
     const age=(t*.63+i*.27)%1;
@@ -165,24 +208,32 @@ function vent(ctx,t,light) {
 }
 
 function beacon(ctx,t,light) {
-  shape(ctx,"M-36 83L-17 -34H17L36 83Z","#c7866a");
-  shape(ctx,"M-24 13H24L28 36H-28Z","#f3d9b4");
-  shape(ctx,"M-35 -31V-42H35V-31Z M-32 -69L0 -90L32 -69Z","#435278");
-  shape(ctx,"M-19 -69H19V-42H-19Z",light);
+  if (!part(ctx,parts.beacon,207)) {
+    shape(ctx,"M-36 83L-17 -34H17L36 83Z","#c7866a");
+    shape(ctx,"M-24 13H24L28 36H-28Z","#f3d9b4");
+    shape(ctx,"M-35 -31V-42H35V-31Z M-32 -69L0 -90L32 -69Z","#435278");
+    shape(ctx,"M-19 -69H19V-42H-19Z",light);
+  }
   ctx.translate(0,-55);
+  halo(ctx,light,0,0,66,.66+.25*Math.sin(t*1.8));
   ctx.rotate(t*.9);
   shape(ctx,"M0 0L145 -27V27Z",light+"45",0);
 }
 
 function iris(ctx,t,light) {
   ctx.rotate(t*.32);
-  arc(ctx,64,ink,28);
-  arc(ctx,62,"#465479",19);
-  arc(ctx,49,light,4);
-  for(let i=0;i<8;i++) {
-    ctx.rotate(tau/8);
-    shape(ctx,"M-9 -81H9L15 -59L5 -47H-7Z","#7485ac");
-    arc(ctx,62,light,5,.25,.58);
+  if (part(ctx,parts.iris,181)) {
+    arc(ctx,49,light,3);
+    halo(ctx,light,0,0,74,.45+.21*Math.cos(t*2));
+  } else {
+    arc(ctx,64,ink,28);
+    arc(ctx,62,"#465479",19);
+    arc(ctx,49,light,4);
+    for(let i=0;i<8;i++) {
+      ctx.rotate(tau/8);
+      shape(ctx,"M-9 -81H9L15 -59L5 -47H-7Z","#7485ac");
+      arc(ctx,62,light,5,.25,.58);
+    }
   }
   for(let i=0;i<3;i++) {
     const age=(t*.53+i/3)%1;
@@ -278,9 +329,10 @@ export function planLandmarks(track) {
 
 export function makeBackdrop(track) {
   const theme=settings[track.id];
+  const terrain=prepareRelief(track.id,theme?.[2]);
   if (!theme) return null;
   const [,,kind,sky,light]=theme;
-  const tile=makeTile(kind,light);
+  let tile;
   const sites=planLandmarks(track);
   return (ctx,camera,width,height,time) => {
     const w=width/camera.zoom, h=height/camera.zoom;
@@ -291,16 +343,36 @@ export function makeBackdrop(track) {
     const wrap=(v,n)=>((v%n)+n)%n;
     const dx=wrap(left*.6-(kind==="water"?time*14:0),tileSize);
     const dy=wrap(top*.6,tileSize);
-    ctx.globalAlpha=.6;
-    for(let x=left-dx;x<left+w;x+=tileSize) {
-      for(let y=top-dy;y<top+h;y+=tileSize) ctx.drawImage(tile,x,y);
+    const opacity = kind==="city" || kind==="water" ? .47 : kind==="embers" ? .31+.04*Math.sin(time*2) : .26;
+    const painted = relief(ctx,terrain,left,top,w,h,opacity,time);
+    if (!painted || kind==="orbit" || kind==="suns") {
+      tile ??= makeTile(kind,light);
+      ctx.globalAlpha=.6;
+      for(let x=left-dx;x<left+w;x+=tileSize) {
+        for(let y=top-dy;y<top+h;y+=tileSize) ctx.drawImage(tile,x,y);
+      }
     }
     ctx.fillStyle=light;
     for(let i=0;i<36;i++) {
       const x=left+wrap(i*317-left*.77+(kind==="embers"?0:time*(i%2?54:-37)),w);
       const y=top+wrap(i*i*139-top*.77-(kind==="embers"?time*47:0),h);
       ctx.globalAlpha=.23+.17*Math.sin(i+time*2);
-      ctx.fillRect(x,y,kind==="city"?13:4,kind==="embers"?8:2);
+      if (kind==="water") {
+        const length=11+10*Math.sin(i+time*3);
+        ctx.fillRect(x-length,y,length*2,1.5);
+        ctx.fillRect(x-4,y+4,length*.7,1);
+      } else ctx.fillRect(x,y,kind==="city"?13:4,kind==="embers"?8:2);
+    }
+    if (kind==="orbit" || kind==="suns") {
+      ctx.globalAlpha=.72;
+      for(let i=0;i<5;i++) {
+        ctx.save();
+        ctx.translate(left+wrap(i*471-left*.78+time*8,w+200)-100,
+          top+wrap(i*319-top*.78,h+200)-100);
+        ctx.rotate(i+time*.12);
+        part(ctx,parts.rocks,100+i*19);
+        ctx.restore();
+      }
     }
     if (kind==="suns") {
       ctx.save();

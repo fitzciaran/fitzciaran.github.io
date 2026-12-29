@@ -1,3 +1,5 @@
+import { armour, part, parts } from "./relief.mjs";
+
 export const hullNames = ["Kestrel", "Firefly", "Bulwark", "Needle", "Ratchet", "Postmark"];
 
 const hulls = [
@@ -58,6 +60,7 @@ export function drawHull(ctx, pilot, color, bank, boost, thrust, time, polarity,
   ctx.clip(body);
   ctx.fillStyle = "#05143145";
   ctx.fillRect(-17, 0, 40, 16);
+  armour(ctx, pilot);
   ctx.fillStyle = "#fffdea";
   ctx.fill(stripes[pilot] ?? stripes[0]);
   ctx.restore();
@@ -75,6 +78,7 @@ export function drawHull(ctx, pilot, color, bank, boost, thrust, time, polarity,
     ctx.translate(-10, pilot === 2 || pilot === 4 ? 10 : 7);
     ctx.fillStyle = "#0a1830";
     ctx.fillRect(-4, -2, 8, 4);
+    part(ctx, parts.engine, 10);
     ctx.fillStyle = thrust ? "#f8ffff" : color;
     ctx.fillRect(-4, -1.3, 2, 2.6);
     if (thrust) {
@@ -92,6 +96,7 @@ export function drawHull(ctx, pilot, color, bank, boost, thrust, time, polarity,
   }
   ctx.fillStyle = "#10223b";
   ctx.fill(canopy);
+  part(ctx, parts.canopy, 22, 2, 0);
   ctx.fillStyle = "#ddfaff";
   ctx.fill(glint);
   if (hit > 0) {

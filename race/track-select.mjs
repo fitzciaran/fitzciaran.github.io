@@ -1,3 +1,4 @@
+import { artRevision } from "./relief.mjs";
 import { cups } from "./arcade.mjs";
 import { createRenderer } from "./render.mjs";
 import { displayTime, medalFor, medalTargets } from "./timing.mjs";
@@ -51,7 +52,7 @@ export function createTrackSelect(el, audio, records) {
   const lock = el("choose-course");
   const full = el("choose-cup");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let cup, course, pilot, unlocked, renderer, lastDraw;
+  let cup, course, pilot, unlocked, renderer, lastDraw, lastArt;
   const cards = [];
   const wrap = (items, current, step) => items[(items.indexOf(current) + step + items.length) % items.length];
 
@@ -187,7 +188,9 @@ export function createTrackSelect(el, audio, records) {
   }).observe(canvas);
 
   function animate(now) {
-    if (lastDraw !== -Infinity && (still.matches || now - lastDraw < 1000 / 30)) return;
+    // A still preview also needs one redraw when a pending bake arrives.
+    if (lastDraw !== -Infinity && (still.matches ? lastArt === artRevision : now - lastDraw < 1000 / 30)) return;
+    lastArt = artRevision;
     renderer.setTrack(course);
     renderer.draw(now, null, [], 0, 0);
     lastDraw = now;
